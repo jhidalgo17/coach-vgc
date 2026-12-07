@@ -620,13 +620,14 @@ function runReplay(txt, demo) {
   let me = Object.keys(R.players).find(k => norm(R.players[k]) === name);
   RP = { R, me: me || (demo ? 'p1' : null), demo: !!demo }; renderReplayOut();
 }
-const enEs = n => { const m = D.mons.find(x => x.en === n || x.en === n.replace(/-\*$/,'')); if (m) return m.es; const k = norm(n); return D.moves[k] ? D.moves[k].es : n; };
+const monEn = n => D.mons.find(x => x.en === n) || D.mons.find(x => x.en === n.replace(/-\*$/,'')) || D.mons.find(x => x.en === n.split('-')[0]);
+const enEs = n => { const m = monEn(n); if (m) return m.es; const k = norm(n); return D.moves[k] ? D.moves[k].es : n; };
 function renderReplayOut() {
   const el = $('#rpOut'); if (!RP) return;
   const { R } = RP;
   if (!RP.me) { el.className = 'card'; el.innerHTML = `<p style="margin:0 0 6px"><b>¿Cuál de los dos jugadores eres tú?</b></p><p class="small mut" style="margin:0 0 10px">Así sé desde qué lado analizar la partida. Lo apunto como tu nombre en Showdown y no te lo vuelvo a preguntar.</p><div class="res">${Object.entries(R.players).map(([k, v]) => `<button data-rpme="${k}">${esc(v)}</button>`).join('')}</div>`; return; }
   const A = Replay.analyse(R, RP.me, enEs); RP.A = A;
-  const sp = n => { const m = D.mons.find(x => x.en === n); return m ? spr(m.id, 40) : esc(n); };
+  const sp = n => { const m = monEn(n); return m ? spr(m.id, 40) : esc(n); };
   el.className = 'card'; el.innerHTML = `${RP.demo ? `<p class="small" style="margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--pan)"><b>Partida de ejemplo</b> (M-D, Showdown), vista desde ${esc(A.players[A.me])}. Sirve para ver qué te da el análisis; no se guarda en tu registro.</p>` : ''}<div class="lbl"><h3>${A.won ? 'Victoria' : 'Derrota'} · ${A.turns} turnos</h3><span class="pill tier ${A.won ? 't-Alta' : 't-Baja'}">${esc(A.players[A.me])} vs ${esc(A.players[A.opp])}</span></div>
     <div class="two" style="gap:10px;margin:10px 0"><div><small class="mut">Tu lead y tus cuatro</small><div class="chips">${A.myLead.map(sp).join('')}<span class="mut">|</span>${A.myBrought.filter(x => !A.myLead.includes(x)).map(sp).join('')}</div></div>
       <div><small class="mut">Su lead y sus cuatro (de seis)</small><div class="chips">${A.oppLead.map(sp).join('')}<span class="mut">|</span>${A.oppBrought.filter(x => !A.oppLead.includes(x)).map(sp).join('')}</div></div></div>
@@ -768,7 +769,7 @@ function bind() {
   $('#rpDemo').onclick = async () => { try { runReplay(await (await fetch('sample.txt')).text(), true); } catch (e) { toast('No se pudo cargar el ejemplo'); } };
   $('#rpOut').addEventListener('click', e => {
     if (e.target.id === 'rpAI') aiReplay();
-    if (e.target.id === 'rpSave' && RP && RP.A) { const A = RP.A; const ids = arr => arr.map(n => { const m = D.mons.find(x => x.en === n); return m ? m.id : norm(n); });
+    if (e.target.id === 'rpSave' && RP && RP.A) { const A = RP.A; const ids = arr => arr.map(n => { const m = monEn(n); return m ? m.id : norm(n); });
       saveGame({ gid: gidNew(), ts: Date.now(), date: dateStr(), mode:'showdown', fmt:S.fmt, game:1, opp: ids(A.oppTeam), plan: ids(A.myBrought), lead: ids(A.myLead), tier:'—', res: A.won ? 'W' : 'L', cause: A.won ? '' : A.cause, src:'replay', rival: A.players[A.opp], flags: A.flags.map(f => 'T' + f.turn + ' ' + f.text), ai: RP.ai || '' });
       e.target.textContent = 'Guardado'; e.target.disabled = true; renderLog(); } });
   let tm = null, left = 90;
