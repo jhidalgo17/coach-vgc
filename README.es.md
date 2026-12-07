@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="https://jhidalgo17.github.io/coach-vgc/"><img alt="Abrir la app" src="https://img.shields.io/badge/Abrir%20la%20app-ec6a47?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
-  <a href="https://github.com/jhidalgo17/coach-vgc/actions/workflows/test.yml"><img alt="Pruebas" src="https://img.shields.io/github/actions/workflow/status/jhidalgo17/coach-vgc/test.yml?style=for-the-badge&label=pruebas"></a>
-  <a href="https://github.com/jhidalgo17/coach-vgc/actions/workflows/update.yml"><img alt="Datos del meta" src="https://img.shields.io/github/actions/workflow/status/jhidalgo17/coach-vgc/update.yml?style=for-the-badge&label=datos%20del%20meta"></a>
+  <a href="https://github.com/jhidalgo17/coach-vgc/actions/workflows/test.yml"><img alt="Pruebas" src="https://github.com/jhidalgo17/coach-vgc/actions/workflows/test.yml/badge.svg" height="28"></a>
+  <a href="https://github.com/jhidalgo17/coach-vgc/actions/workflows/update.yml"><img alt="Datos del meta" src="https://github.com/jhidalgo17/coach-vgc/actions/workflows/update.yml/badge.svg" height="28"></a>
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-2b2f38?style=for-the-badge"></a>
 </p>
 
