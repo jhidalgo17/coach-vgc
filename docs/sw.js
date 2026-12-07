@@ -1,12 +1,12 @@
 // Offline support for the installed app. Page, scripts and data.json: network first (always the latest version); images and icons: cache first.
-const CACHE = 'coach-vgc-v5';
-const CORE = ['./', 'index.html', 'engine.js', 'replay.js', 'calc.js', 'sprites.webp', 'data.json', 'sample.txt', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'coach-vgc-v6';
+const CORE = ['./', 'index.html', 'engine.js', 'replay.js', 'calc.js', 'data.json', 'sample.txt', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.endsWith('data.json') || /\.(html|js)$/.test(url.pathname) || url.pathname.endsWith('/')) {
+  if (url.pathname.endsWith('data.json') || url.pathname.endsWith('sprites.webp') || /\.(html|js)$/.test(url.pathname) || url.pathname.endsWith('/')) {
     e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request)));
     return;
   }

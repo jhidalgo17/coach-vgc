@@ -140,6 +140,8 @@ def main(force=False):
         m['sp'] = i
     atlas.save(SPRITES, 'WEBP', lossless=True, method=6)
     D['rows'] = rows
+    import hashlib
+    D['spv'] = hashlib.sha1(open(SPRITES, 'rb').read()).hexdigest()[:8]
     D['mons'], D['megas'], D['moves'] = mons, megas, moves
     need_ab = set(a for m in mons + megas for a in m['ab'])
     D['abils'] = {k: D['abils'].get(k) or abil_es.get(k, ab_names.get(k, k)) for k in need_ab}

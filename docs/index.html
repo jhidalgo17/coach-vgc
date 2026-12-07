@@ -30,7 +30,7 @@ input,select,textarea{font-size:16px;min-height:44px;border:1px solid var(--line
 textarea{padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:14px;min-height:150px}
 label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
 .mut{color:var(--mut)}.small{font-size:13px}
-.spr{background-image:url(sprites.webp);background-repeat:no-repeat;image-rendering:pixelated;display:block;flex:none}
+.spr{background-image:var(--sprites);background-repeat:no-repeat;image-rendering:pixelated;display:block;flex:none}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;white-space:nowrap}
 .ty{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -747,6 +747,7 @@ function renderAll() { renderHeader(); renderPreview(); renderTeams(); renderLog
   S = { mode:'champions', fmt:'bo1', helper:true, view:'preview', team: JSON.parse(JSON.stringify(D.team)), log:[], games:newGames(), game:0, chosen:null, opp:[], sdName:'', teamFilter:'fmt', calc:null, cell:null };
   applyState(loadLocal());
   S.game = Math.max(0, S.games.findIndex(g => !g.res)); if (S.games.every(g => g.res)) S.game = 2;
+  document.documentElement.style.setProperty('--sprites', `url(sprites.webp?v=${D.spv || D.rows})`);
   $('#sub').textContent = `Vista previa, calculadora, equipos reales y análisis de repeticiones. ${D.v}.`;
   $('#srcLine').textContent = `Uso y sets: ${D.src}. Equipos: ${D.teamsSrc}. Regulación ${D.v}.`;
   bind(); renderAll(); connect();
