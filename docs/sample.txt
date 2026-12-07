@@ -1,0 +1,129 @@
+|player|p1|Project Champion|266|1394
+|player|p2|SunRainCoach|169|1527
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Froslass, L50, F|
+|poke|p1|Heatran, L50, F|
+|poke|p1|Primarina, L50, M|
+|poke|p1|Regidrago, L50|
+|poke|p1|Rillaboom, L50, F|
+|poke|p2|Froslass, L50, F, shiny|
+|poke|p2|Heatran, L50, M, shiny|
+|poke|p2|Rillaboom, L50, F, shiny|
+|poke|p2|Basculegion, L50, M, shiny|
+|poke|p2|Staraptor, L50, F, shiny|
+|poke|p2|Kingambit, L50, M, shiny|
+|teampreview|4
+|start
+|switch|p1a: Froslass|Froslass, L50, F|100/100
+|switch|p1b: Basculegion|Basculegion, L50, M|100/100
+|switch|p2a: Basculegion|Basculegion, L50, M, shiny|100/100
+|switch|p2b: Kingambit|Kingambit, L50, M, shiny|100/100
+|turn|1
+|switch|p1b: Regidrago|Regidrago, L50|100/100
+|move|p1a: Froslass|Protect|p1a: Froslass
+|-singleturn|p1a: Froslass|Protect
+|move|p2a: Basculegion|Last Respects|p1b: Regidrago
+|-damage|p1b: Regidrago|64/100
+|move|p2b: Kingambit|Kowtow Cleave|p1a: Froslass
+|-activate|p1a: Froslass|move: Protect
+|turn|2
+|detailschange|p1a: Froslass|Froslass-Mega, L50, F
+|-mega|p1a: Froslass|Froslass|Froslassite
+|-weather|Snowscape|[from] ability: Snow Warning|[of] p1a: Froslass
+|move|p2a: Basculegion|Last Respects|p1b: Regidrago
+|-damage|p1b: Regidrago|32/100
+|move|p1a: Froslass|Aurora Veil|p1a: Froslass
+|-sidestart|p1: Project Champion|move: Aurora Veil
+|move|p1b: Regidrago|Dragon Pulse|p2a: Basculegion
+|-damage|p2a: Basculegion|12/100
+|move|p2b: Kingambit|Kowtow Cleave|p1a: Froslass
+|-supereffective|p1a: Froslass|1
+|-damage|p1a: Froslass|42/100
+|-weather|Snowscape|[upkeep]
+|turn|3
+|move|p2b: Kingambit|Sucker Punch|p1b: Regidrago
+|-damage|p1b: Regidrago|3/100
+|move|p2a: Basculegion|Last Respects|p1a: Froslass
+|-supereffective|p1a: Froslass|1
+|-damage|p1a: Froslass|5/100
+|move|p1a: Froslass|Blizzard|p2a: Basculegion|[spread] p2a,p2b
+|-resisted|p2a: Basculegion|1
+|-crit|p2a: Basculegion
+|-resisted|p2b: Kingambit|1
+|-damage|p2a: Basculegion|0 fnt
+|-damage|p2b: Kingambit|86/100
+|faint|p2a: Basculegion
+|move|p1b: Regidrago|Earth Power|p2b: Kingambit
+|-supereffective|p2b: Kingambit|1
+|-damage|p2b: Kingambit|50/100g
+|-weather|Snowscape|[upkeep]
+|switch|p2a: Heatran|Heatran, L50, M, shiny|100/100
+|turn|4
+|switch|p1b: Heatran|Heatran, L50, F|100/100
+|move|p2b: Kingambit|Sucker Punch||[still]
+|-fail|p2b: Kingambit
+|move|p1a: Froslass|Blizzard|p2b: Kingambit|[spread] p2a,p2b
+|-resisted|p2a: Heatran|2
+|-resisted|p2b: Kingambit|1
+|-damage|p2a: Heatran|91/100
+|-damage|p2b: Kingambit|38/100
+|move|p2a: Heatran|Flash Cannon|p1b: Heatran
+|-resisted|p1b: Heatran|2
+|-damage|p1b: Heatran|92/100
+|-weather|Snowscape|[upkeep]
+|turn|5
+|move|p1a: Froslass|Aurora Veil||[still]
+|-fail|p1a: Froslass
+|move|p1b: Heatran|Earth Power|p2a: Heatran
+|-supereffective|p2a: Heatran|2
+|-enditem|p2a: Heatran|Shuca Berry|[eat]
+|-enditem|p2a: Heatran|Shuca Berry|[weaken]
+|-damage|p2a: Heatran|36/100
+|move|p2a: Heatran|Earth Power|p1b: Heatran
+|-supereffective|p1b: Heatran|2
+|-enditem|p1b: Heatran|Shuca Berry|[eat]
+|-enditem|p1b: Heatran|Shuca Berry|[weaken]
+|-damage|p1b: Heatran|42/100
+|move|p2b: Kingambit|Kowtow Cleave|p1b: Heatran
+|-damage|p1b: Heatran|7/100
+|-weather|Snowscape|[upkeep]
+|turn|6
+|move|p2b: Kingambit|Sucker Punch|p1b: Heatran
+|-damage|p1b: Heatran|0 fnt
+|faint|p1b: Heatran
+|move|p1a: Froslass|Shadow Ball|p2a: Heatran
+|-damage|p2a: Heatran|1/100
+|move|p2a: Heatran|Earth Power|p1a: Froslass
+|-damage|p1a: Froslass|0 fnt
+|faint|p1a: Froslass
+|-weather|none
+|-sideend|p1: Project Champion|move: Aurora Veil
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100
+|switch|p1b: Regidrago|Regidrago, L50|3/100
+|turn|7
+|move|p1a: Basculegion|Aqua Jet|p2a: Heatran
+|-supereffective|p2a: Heatran|1
+|-damage|p2a: Heatran|0 fnt
+|faint|p2a: Heatran
+|move|p2b: Kingambit|Sucker Punch|p1b: Regidrago
+|-damage|p1b: Regidrago|0 fnt
+|faint|p1b: Regidrago
+|switch|p2a: Staraptor|Staraptor, L50, F, shiny|100/100
+|-ability|p2a: Staraptor|Intimidate|boost
+|-unboost|p1a: Basculegion|atk|1
+|turn|8
+|move|p1a: Basculegion|Aqua Jet|p2b: Kingambit
+|-damage|p2b: Kingambit|25/100
+|move|p2b: Kingambit|Sucker Punch||[still]
+|-fail|p2b: Kingambit
+|move|p2a: Staraptor|Brave Bird|p1a: Basculegion
+|-damage|p1a: Basculegion|36/100
+|-damage|p2a: Staraptor|77/100|[from] Recoil
+|turn|9
+|move|p1a: Basculegion|Aqua Jet|p2b: Kingambit
+|-damage|p2b: Kingambit|12/100
+|move|p2a: Staraptor|Brave Bird|p1a: Basculegion
+|-damage|p1a: Basculegion|0 fnt
+|faint|p1a: Basculegion
+|-damage|p2a: Staraptor|65/100|[from] Recoil
+|win|SunRainCoach

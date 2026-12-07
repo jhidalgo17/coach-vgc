@@ -1,0 +1,16 @@
+{
+  "regulation": "M-D",
+  "regulation_start": "2026-12-02T02:00:00+00:00",
+  "name_regex": "\\bM\\s*-?\\s*/?\\s*D\\b|Reg(ulation)?\\.?\\s*MD\\b",
+  "exclude_regex": "\\bM\\s*-?\\s*C\\b|\\bUU\\b|Off Meta|Cheese",
+  "new_species": ["grumpig", "flygon", "zangoose", "seviper", "kecleon", "regirock", "regice", "registeel", "latias", "latios", "porygonz", "heatran", "regigigas", "cryogonal", "cobalion", "terrakion", "virizion", "greninjabond", "regieleki", "regidrago", "grafaiai", "flamigo", "dondozo", "tatsugiri", "tatsugiridroopy", "tatsugiristretchy"],
+  "new_species_share": 0.15,
+  "usage_days": 14,
+  "teams_days": 7,
+  "min_players": 16,
+  "list_limit": 150,
+  "max_tournaments": 30,
+  "top_per_tournament": 3,
+  "max_teams": 30,
+  "min_teams": 60
+}
