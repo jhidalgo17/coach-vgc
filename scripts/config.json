@@ -3,7 +3,34 @@
   "regulation_start": "2026-12-02T02:00:00+00:00",
   "name_regex": "\\bM\\s*-?\\s*/?\\s*D\\b|Reg(ulation)?\\.?\\s*MD\\b",
   "exclude_regex": "\\bM\\s*-?\\s*C\\b|\\bUU\\b|Off Meta|Cheese",
-  "new_species": ["grumpig", "flygon", "zangoose", "seviper", "kecleon", "regirock", "regice", "registeel", "latias", "latios", "porygonz", "heatran", "regigigas", "cryogonal", "cobalion", "terrakion", "virizion", "greninjabond", "regieleki", "regidrago", "grafaiai", "flamigo", "dondozo", "tatsugiri", "tatsugiridroopy", "tatsugiristretchy"],
+  "new_species": [
+    "grumpig",
+    "flygon",
+    "zangoose",
+    "seviper",
+    "kecleon",
+    "regirock",
+    "regice",
+    "registeel",
+    "latias",
+    "latios",
+    "porygonz",
+    "heatran",
+    "regigigas",
+    "cryogonal",
+    "cobalion",
+    "terrakion",
+    "virizion",
+    "greninjabond",
+    "regieleki",
+    "regidrago",
+    "grafaiai",
+    "flamigo",
+    "dondozo",
+    "tatsugiri",
+    "tatsugiridroopy",
+    "tatsugiristretchy"
+  ],
   "new_species_share": 0.15,
   "usage_days": 14,
   "teams_days": 7,
@@ -12,5 +39,10 @@
   "max_tournaments": 30,
   "top_per_tournament": 3,
   "max_teams": 30,
-  "min_teams": 60
+  "min_teams": 60,
+  "replica_urls": [
+    "https://victoryroad.pro/champions-replica/"
+  ],
+  "max_replicas": 200,
+  "replica_note": "Ojo: la página de Victory Road todavía recoge equipos de M-C; todo lo legal en M-C sigue siéndolo en M-D."
 }

@@ -190,7 +190,7 @@ table{border-collapse:collapse;width:100%}
 .st td,.st th{border-bottom:1px solid var(--line);padding:4px;font-size:13px;text-align:right}.st td:first-child,.st th:first-child{text-align:left}
 </style>
 <section class="view band" id="v-teams" hidden><div class="wrap">
-  <div class="lbl"><h2>Equipos reales de M-D</h2><div class="seg" style="background:var(--pan)" role="group" aria-label="Filtro"><button data-tf="fmt" aria-pressed="true" style="color:var(--ink)">Formato actual</button><button data-tf="all" aria-pressed="false" style="color:var(--ink)">Todos</button></div></div>
+  <div class="lbl"><h2>Equipos reales de M-D</h2><div class="seg" style="background:var(--pan)" role="group" aria-label="Filtro"><button data-tf="fmt" aria-pressed="true" style="color:var(--ink)">Formato actual</button><button data-tf="all" aria-pressed="false" style="color:var(--ink)">Todos</button><button data-tf="rep" aria-pressed="false" style="color:var(--ink)">Réplicas</button></div></div>
   <p class="small mut" id="teamsSrc"></p>
   <div class="tlist" id="tlist"></div>
 </div></section>
@@ -206,7 +206,7 @@ table{border-collapse:collapse;width:100%}
     <div id="rpShow"><p class="small mut">Showdown: abre la repetición, pulsa «Download» y sube el archivo aquí, o añade <b>.log</b> al final del enlace, copia todo y pégalo. También puedes pegarme el enlace en el chat y la analizo yo.</p>
       <label>Tu nombre en Showdown<input id="sdName" autocomplete="off"></label>
       <label style="margin-top:8px">Archivo de la repetición (.html, .log o .json)<input type="file" id="rpFile" accept=".html,.htm,.log,.txt,.json"></label>
-      <label style="margin-top:8px">…o pega el log<textarea id="rpText" placeholder="|player|p1|…"></textarea></label>
+      <label style="margin-top:8px">…o pega el enlace de la repetición o el log<textarea id="rpText" placeholder="https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-…"></textarea></label>
       <div class="res" style="margin-top:8px"><button class="pri" id="rpGo">Analizar</button><button id="rpDemo">Probar con una partida real de M-D</button></div></div>
     <div id="rpChamp" hidden><p class="small mut">Pokémon Champions no permite exportar el registro de un combate. Graba el combate (captura de la Switch), pásame el vídeo en el chat y lo analizo; o apunta aquí lo esencial y quedará en tu registro.</p>
       <label>Qué pasó (turnos clave, errores que viste)<textarea id="chNote" placeholder="T1 abrí Whimsicott + Garchomp, él Indeedee + Kingambit; Sorpresa falló por Campo Psíquico…"></textarea></label>
@@ -235,8 +235,9 @@ table{border-collapse:collapse;width:100%}
 details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg)}summary{cursor:pointer;font-weight:600;min-height:32px}
 </style>
 <section class="view band" id="v-team" hidden><div class="wrap">
-  <div class="lbl"><h2>Mi equipo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="expSD">Copiar Showdown</button><button id="expCH">Copiar Champions</button><button id="resetTeam">Vaciar equipo</button></div></div>
-  <p class="small mut">Puntos de estadística de Champions: 66 en total, máximo 32 por estadística. Las estadísticas a nivel 50 se calculan con la fórmula exacta del juego.</p>
+  <div class="lbl"><h2>Mi equipo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="expSD">Copiar Showdown</button><button id="expFicha">Copiar ficha</button><button id="resetTeam">Vaciar equipo</button></div></div>
+  <div class="card" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0"><label style="flex:1 1 200px">Código réplica de tu equipo en Champions (si lo has publicado)<input id="myCodeIn" autocomplete="off" placeholder="p. ej. 1V4XV BR3Y6" style="text-transform:uppercase"></label><button id="myCode" disabled>Réplica: no disponible</button></div>
+  <p class="small mut">«Copiar ficha» copia el equipo en texto (español, puntos y estadísticas) para montarlo a mano en Champions, que no importa texto. Puntos de estadística de Champions: 66 en total, máximo 32 por estadística. Las estadísticas a nivel 50 se calculan con la fórmula exacta del juego.</p>
   <details style="margin:10px 0"><summary>Pegar equipo (formato Showdown o Champions)</summary>
     <textarea id="paste" placeholder="Whimsicott @ Focus Sash&#10;Ability: Prankster&#10;EVs: 1 HP / 1 Def / 32 SpA / 32 Spe&#10;Timid Nature&#10;- Moonblast&#10;…"></textarea>
     <p class="small mut">Acepta nombres en inglés o en español. En Showdown para Champions los «EVs» son los puntos (0-32).</p><button id="doPaste">Importar</button> <span id="pasteMsg" class="small"></span></details>
@@ -283,7 +284,7 @@ const spSum = sp => SK.reduce((s, k) => s + (+sp[k] || 0), 0);
 
 /* ---------- persistence: account (db) with localStorage fallback ---------- */
 const LS = 'vgc-coach-md-v2';
-const pack = () => ({ mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags]})) });
+const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags]})) });
 let saveT = null, saving = false;
 function save() { try { localStorage.setItem(LS, JSON.stringify(Object.assign(pack(), { log:S.log }))); } catch (e) {}
   if (!DB || !UID) return; clearTimeout(saveT); saveT = setTimeout(async () => { if (saving) return save(); saving = true; try { await DB.doc(`data/users/${UID}/state`).set(Object.assign(pack(), { updated: new Date().toISOString(), version: 2 })); } catch (e) { setSync('No se pudo guardar en tu cuenta; queda en este navegador.'); } saving = false; }, 900); }
@@ -310,7 +311,7 @@ async function connect() {
 }
 function applyState(st) {
   if (!st) return;
-  ['mode','fmt','helper','sdName'].forEach(k => { if (st[k] != null) S[k] = st[k]; });
+  ['mode','fmt','helper','sdName','code'].forEach(k => { if (st[k] != null) S[k] = st[k]; });
   if (st.team && st.team.length === 6) S.team = st.team.map(t => t.sp ? t : Object.assign({}, t, { sp: { spe: 0 }, nat: t.nat || '' }));
   if (st.games) S.games = st.games;
   if (st.opp) { S.opp = []; st.opp.forEach(o => { if (mon(o.id)) S.opp.push({ id:o.id, mega:o.mega, flags:new Set(o.flags) }); }); }
@@ -453,7 +454,7 @@ function sideFromOpp(j) {
   const mega = o.mega ? megaById(o.mega) : null; const bs = (mega || m).bs; const phys = bs[1] >= bs[3];
   const real = D.teams.flatMap(t => t.mons).find(x => x.id === o.id && (!mega || x.it === mega.item));
   const mv = src ? src.mv.filter(([, p]) => p >= 25).map(([x]) => x).filter(x => D.moves[x]) : Object.keys(D.moves).filter(k => m.ty.includes(D.moves[k].t) && D.moves[k].p >= 80 && !k.startsWith('__')).slice(0, 4);
-  return { src:'opp', id:o.id, it: mega ? mega.item : (real ? real.it : src ? src.it[0] : ''), ab: mega ? mega.ab[0] : (src ? src.ab[0] : m.ab[0]), nat: real ? real.nat : phys ? 'adamant' : 'modest', sp: real ? Object.assign({}, real.sp) : (phys ? { hp:2, atk:32, spe:32 } : { hp:2, spa:32, spe:32 }), mv, mega: !!mega, boost:0, status:'', hp:100, guess:true };
+  return { src:'opp', id:o.id, it: mega ? mega.item : (real ? real.it : src ? src.it[0] : ''), ab: mega ? mega.ab[0] : (src ? src.ab[0] : m.ab[0]), nat: real ? real.nat : (src && src.nat ? src.nat[0] : phys ? 'adamant' : 'modest'), sp: real ? Object.assign({}, real.sp) : (phys ? { hp:2, atk:32, spe:32 } : { hp:2, spa:32, spe:32 }), mv, mega: !!mega, boost:0, status:'', hp:100, guess:true };
 }
 function freeSide(id) { const set = D.sets[id], m = mon(id); return { src:'free', id, it: set ? set.it[0] : '', ab: set ? set.ab[0] : m.ab[0], nat: set && set.nat ? set.nat[0] : 'hardy', sp: m.bs[1] >= m.bs[3] ? { hp:2, atk:32, spe:32 } : { hp:2, spa:32, spe:32 }, mv: set ? set.mv.map(x => x[0]).filter(x => D.moves[x]).slice(0, 4) : [], mega: !!(set && set.mega), boost:0, status:'', hp:100, guess:true }; }
 const topIds = () => D.mons.slice().sort((a, b) => usage(b.id) - usage(a.id)).map(m => m.id);
@@ -530,7 +531,18 @@ function exportSD(team) { return team.map(t => { const m = mon(t.id); const ev =
   return `${m.en}${t.it ? ' @ ' + (D.itEn[t.it] || t.it) : ''}\nAbility: ${D.abEn[t.ab] || t.ab}\nLevel: 50\n${ev ? 'EVs: ' + ev + '\n' : ''}${t.nat ? t.nat[0].toUpperCase() + t.nat.slice(1) + ' Nature\n' : ''}${t.mv.map(x => '- ' + (D.moves[x] || {}).n).join('\n')}`; }).join('\n\n'); }
 function exportCH(team) { return team.map(t => { const m = mon(t.id), st = statsOf(t);
   return `${m.es}${t.it ? ' @ ' + itEs(t.it) : ''}\nHabilidad: ${abEs(t.ab)}\nNaturaleza: ${natEs(t.nat)}\nPuntos: ${SK.map((k, i) => SKES[i] + ' ' + (t.sp[k] || 0)).join(' · ')}\nEstadísticas (Nv. 50): ${SK.map(k => st[k]).join(' / ')}\n${t.mv.map(x => '- ' + mvEs(x)).join('\n')}`; }).join('\n\n'); }
+const codeBtn = code => code ? `<button data-code="${esc(code)}">Réplica: ${esc(code)}</button>` : '<button disabled title="Nadie ha publicado el código réplica de este equipo">Réplica: no disponible</button>';
+function renderReplicas() {
+  const R = D.replicas || [];
+  $('#teamsSrc').textContent = R.length ? `${D.replicasSrc || 'Victory Road'}. ${R.length} equipos réplica: en Champions, «Equipos réplica» → introduce el código. Necesitas tener esos Pokémon reclutados. ${D.replicasNote || ''}` : 'Todavía no hay equipos réplica cargados. El robot diario los lee de Victory Road; se actualizan solos.';
+  $('#tlist').innerHTML = R.map(r => `<article class="card tc"><div class="lbl"><div><b>${esc(r.player)}</b></div><span class="badge">${esc(r.flag || '')}</span></div>
+    <div class="small mut">${esc(r.result)}</div>
+    <div class="six">${r.mons.map(x => `<div>${mon(x.id) ? spr(x.id, 48) : ''}<span>${esc(x.mega && megaById(x.mega) ? megaById(x.mega).es : mon(x.id) ? mon(x.id).es : x.id)}</span></div>`).join('')}</div>
+    <div class="acts"><button class="pri" data-code="${esc(r.code)}">Copiar código ${esc(r.code)}</button></div>
+    <div class="small">${r.paste ? `<a href="${esc(r.paste)}" target="_blank" rel="noopener">Ver paste</a> · ` : ''}<a href="https://victoryroad.pro/champions-replica/" target="_blank" rel="noopener">Fuente: Victory Road</a></div></article>`).join('') || '<div class="empty">Sin equipos réplica todavía.</div>';
+}
 function renderTeams() {
+  if (S.teamFilter === 'rep') return renderReplicas();
   const all = S.teamFilter === 'all'; const fmt = S.fmt === 'bo3' ? 'Bo3' : 'Bo1';
   const list = D.teams.filter(t => all || t.fmt === fmt || t.src === 'propio' || (fmt === 'Bo1' && t.note));
   $('#teamsSrc').textContent = `${D.teamsSrc}. ${all ? 'Mostrando todos' : 'Formato ' + fmt}: ${list.length} equipos. Las listas abiertas no publican los puntos de estadística: el reparto es una plantilla estándar: ajústalo en «Mi equipo» si conoces el real.`;
@@ -538,14 +550,15 @@ function renderTeams() {
     return `<article class="card tc"><div class="lbl"><div><b>${esc(t.player)}</b> <span class="small mut">${t.place ? t.place + '.º de ' + t.players : ''} ${t.rec ? '· ' + esc(t.rec) : ''}</span></div><span class="badge">${esc(t.fmt)}${t.note ? ' · ' + esc(t.note) : ''}</span></div>
       <div class="small mut">${esc(t.ev)} · ${esc(t.date)}${t.also ? ' · también: ' + esc(t.also.join(', ')) : ''}</div>
       <div class="six">${t.mons.map(x => `<div>${spr(x.id, 48)}<span>${esc(mon(x.id).es)}</span></div>`).join('')}</div>
-      <div class="acts"><button data-tsd="${idx}">Copiar Showdown</button><button data-tch="${idx}">Copiar Champions</button><button data-tst="${idx}">Estadísticas</button><button data-tuse="${idx}" class="pri">Usar como mi equipo</button></div>
+      <div class="acts"><button data-tsd="${idx}">Copiar Showdown</button>${codeBtn(t.code)}<button data-tst="${idx}">Estadísticas</button><button data-tuse="${idx}" class="pri">Usar como mi equipo</button></div>
       <div id="tst${idx}"></div><a class="small" href="${esc(t.url)}" target="_blank" rel="noopener">Ver fuente ${t.src === 'propio' ? '(pokepast.es)' : '(Limitless)'}</a></article>`; }).join('');
 }
 function teamStats(idx) {
   const t = D.teams[idx], el = $('#tst' + idx); if (el.innerHTML) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="scroll"><table class="st"><thead><tr><th>Pokémon</th>${SKES.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${t.mons.map(x => { const st = statsOf(x); return `<tr><td>${esc(mon(x.id).es)}<br><span class="mut">${esc(natEs(x.nat))} · ${esc(itEs(x.it))}</span></td>${SK.map(k => `<td>${st[k]}<br><span class="mut">${x.sp[k] || 0}</span></td>`).join('')}</tr>`; }).join('')}</tbody></table></div>
     <p class="small mut" style="margin:4px 0 0">Arriba la estadística a nivel 50, debajo los puntos. ${t.mons[0].spReal ? 'Reparto real.' : 'Reparto de plantilla (no publicado por el jugador).'}</p>
-    <div class="small" style="margin-top:6px">${t.mons.map(x => `<b>${esc(mon(x.id).es)}</b> (${esc(abEs(x.ab))}): ${x.mv.map(mvEs).map(esc).join(', ')}`).join('<br>')}</div>`;
+    <div class="small" style="margin-top:6px">${t.mons.map(x => `<b>${esc(mon(x.id).es)}</b> (${esc(abEs(x.ab))}): ${x.mv.map(mvEs).map(esc).join(', ')}`).join('<br>')}</div>
+    <button data-tch="${idx}" style="margin-top:8px;width:100%">Copiar ficha para montarlo a mano en Champions</button>`;
 }
 
 /* ---------- replays ---------- */
@@ -591,7 +604,9 @@ function renderLog() {
 }
 
 /* ---------- my team ---------- */
+function renderMyCode() { const b = $('#myCode'); b.disabled = !S.code; b.textContent = S.code ? 'Copiar código ' + S.code : 'Réplica: no disponible'; if (document.activeElement !== $('#myCodeIn')) $('#myCodeIn').value = S.code || ''; }
 function renderTeam() {
+  renderMyCode();
   const ilist = Object.values(D.items).map(n => `<option value="${esc(n)}">`).join(''), vlist = Object.values(D.moves).filter(m => !m.n.startsWith('STAB')).map(m => `<option value="${esc(m.es)}">`).join('');
   if (!$('#dlm')) document.body.insertAdjacentHTML('beforeend', `<datalist id="dlm">${D.mons.map(m => `<option value="${esc(m.es)}">`).join('')}</datalist><datalist id="dli">${ilist}</datalist><datalist id="dlv">${vlist}</datalist>`);
   if (!S.team.length) { $('#team').innerHTML = `<div class="empty" style="grid-column:1/-1"><p style="margin:0 0 10px">Aún no tienes equipo. Carga uno de los equipos reales del meta y cámbialo a tu gusto, o pega el tuyo arriba.</p><button class="pri" data-goto="teams">Ver equipos del meta</button></div>`; return; }
@@ -633,7 +648,7 @@ function bind() {
   $('#q').onkeydown = e => { if (e.key === 'Enter') { const b = $('#grid .gi[aria-disabled=false]'); if (b) { addOpp(b.dataset.add); $('#q').value = ''; renderBoard(); } } };
   $('#clr').onclick = () => { S.opp = []; S.chosen = null; S.cell = null; renderPreview(); save(); };
   $('#demo').onclick = () => { S.opp = []; ['indeedeef','farigiraf','rillaboom','sneasler','kingambit','incineroar'].forEach(addOpp); };
-  document.addEventListener('click', e => { const t = e.target.closest('[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-tst],[data-tuse],[data-rpme],[data-chres]'); if (!t) return;
+  document.addEventListener('click', e => { const t = e.target.closest('[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-code],[data-tst],[data-tuse],[data-rpme],[data-chres]'); if (!t) return;
     const d = t.dataset;
     if (d.goto) { const b = document.querySelector(`[data-view="${d.goto}"]`); if (b) b.click(); }
     else if (d.add) { addOpp(d.add); $('#q').value = ''; renderBoard(); }
@@ -648,6 +663,7 @@ function bind() {
     else if (d.tocalc) { const [i, j] = d.tocalc.split(',').map(Number); S.calc = null; calcInit(); S.calc.A = sideFromTeam(i); S.calc.B = sideFromOpp(j); S.view = 'calc'; renderHeader(); renderCalc(); scrollTo(0, 0); }
     else if (d.tsd) copy(exportSD(D.teams[+d.tsd].mons));
     else if (d.tch) copy(exportCH(D.teams[+d.tch].mons));
+    else if (d.code) copy(d.code);
     else if (d.tst) teamStats(+d.tst);
     else if (d.tuse) { S.team = JSON.parse(JSON.stringify(D.teams[+d.tuse].mons)); S.calc = null; save(); renderPreview(); toast('Equipo cargado en «Mi equipo»'); }
     else if (d.rpme) { RP.me = d.rpme; S.sdName = RP.R.players[d.rpme]; $('#sdName').value = S.sdName; save(); renderReplayOut(); }
@@ -664,6 +680,7 @@ function bind() {
     if (d.cff) { S.calc.F[d.cff] = t.type === 'checkbox' ? t.checked : t.value; calcRun(); return; }
     if (t.id === 'cMove') { S.calc.move = t.value; S.calc.manual = true; calcRun(); return; }
     if (t.id === 'sdName') { S.sdName = t.value; save(); return; }
+    if (t.id === 'myCodeIn') { const c = (t.value.toUpperCase().match(/[0-9A-Z]{5}/g) || []).join(' '); S.code = c; renderMyCode(); save(); return; }
     if (t.id === 'rpFile' && t.files[0]) { const fr = new FileReader(); fr.onload = () => runReplay(String(fr.result)); fr.readAsText(t.files[0]); return; }
     if (d.t == null) return; const s = S.team[+d.t], f = d.f;
     if (f === 'id') { const m = findMon(t.value); if (m) { const set = D.sets[m.id]; s.id = m.id; s.ab = set ? set.ab[0] : m.ab[0]; s.it = set ? set.it[0] : ''; s.mv = set ? set.mv.map(x => x[0]).filter(x => D.moves[x]).slice(0, 4) : []; } }
@@ -674,14 +691,18 @@ function bind() {
   $('#cswap').onclick = () => { const a = S.calc.A; S.calc.A = S.calc.B; S.calc.B = a; renderCalc(); };
   $('#resetTeam').onclick = () => { if (!S.team.length) return; if (!S.clearArm) { S.clearArm = true; $('#resetTeam').textContent = 'Pulsa otra vez para vaciar'; setTimeout(() => { S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; }, 3000); return; }
     S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; S.team = []; S.calc = null; S.chosen = null; renderTeam(); renderPreview(); save(); };
-  $('#expSD').onclick = () => copy(exportSD(S.team)); $('#expCH').onclick = () => copy(exportCH(S.team));
+  $('#expSD').onclick = () => copy(exportSD(S.team)); $('#expFicha').onclick = () => copy(exportCH(S.team)); $('#myCode').onclick = () => S.code ? copy(S.code) : null;
   $('#doPaste').onclick = () => { const r = parsePaste($('#paste').value); if (r.team.length === 6) { S.team = r.team; S.calc = null; renderTeam(); renderPreview(); save(); $('#pasteMsg').textContent = 'Equipo importado.'; } else $('#pasteMsg').textContent = `Necesito 6 Pokémon legales; he leído ${r.team.length}${r.errs.length ? '. No reconozco: ' + r.errs.join(', ') : ''}.`; };
   $('#newSet').onclick = () => { S.games = newGames(); S.game = 0; S.chosen = null; renderPreview(); save(); };
   $('#wipe').onclick = () => { if (S.log.length && !S.wipeArm) { S.wipeArm = true; $('#wipe').textContent = 'Pulsa otra vez: borra el registro'; setTimeout(() => { S.wipeArm = false; $('#wipe').textContent = 'Borrar'; }, 3000); return; }
     const old = S.log; S.log = []; S.wipeArm = false; $('#wipe').textContent = 'Borrar'; renderLog(); save();
     if (DB && UID) old.forEach(async g => { try { await DB.doc(`data/users/${UID}/state`).collection('games').doc(g.gid).delete(); } catch (e) {} }); };
   $('#copyLog').onclick = () => copy(S.log.map(g => `${g.date} | ${g.mode} ${g.fmt}${g.fmt === 'bo3' ? ' P' + g.game : ''} | rival: ${(g.opp || []).map(id => mon(id) ? mon(id).es : id).join(', ')} | lead: ${(g.lead || []).map(id => mon(id).es).join(' + ')} | 4: ${(g.plan || []).map(id => mon(id).es).join(', ')} | fuerza ${g.tier} | ${g.res === 'W' ? 'victoria' : 'derrota'}${g.cause ? ' (' + g.cause + ')' : ''}${g.note ? ' | ' + g.note : ''}`).join('\n') || 'Sin partidas.');
-  $('#rpGo').onclick = () => runReplay($('#rpText').value);
+  $('#rpGo').onclick = async () => { const v = $('#rpText').value.trim(); const m = v.match(/^https?:\/\/replay\.pokemonshowdown\.com\/([\w-]+)/);
+    if (!m) return runReplay(v);
+    $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'Descargando la repetición…';
+    try { const r = await fetch(`https://replay.pokemonshowdown.com/${m[1]}.json`); if (!r.ok) throw new Error(r.status); runReplay(JSON.stringify(await r.json())); }
+    catch (e) { $('#rpOut').innerHTML = '<div class="empty">No puedo descargar la repetición desde aquí (en la versión de claude.ai está bloqueado). Ábrela, pulsa «Download» y sube el archivo, o añade .log al enlace y pega el texto.</div>'; } };
   $('#rpDemo').onclick = async () => { try { runReplay(await (await fetch('sample.txt')).text()); } catch (e) { toast('No se pudo cargar el ejemplo'); } };
   $('#rpOut').addEventListener('click', e => {
     if (e.target.id === 'rpAI') aiReplay();

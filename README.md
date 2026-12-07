@@ -14,7 +14,7 @@ Herramienta web para preparar partidas de VGC en **Pokémon Champions** y **Show
 ## Datos y actualización automática
 Un GitHub Action (`.github/workflows/update.yml`) se ejecuta cada día:
 1. `scripts/update_base.py` comprueba en Showdown qué Pokémon son legales. Si cambia la regulación, reconstruye la lista, los nombres en español (PokeAPI) y la hoja de sprites 2D.
-2. `scripts/update_meta.py` lee la [API pública de Limitless](https://play.limitlesstcg.com/api) (pocas peticiones al día y espaciadas), calcula el uso de cada Pokémon (total, Bo1 y Bo3), sus sets más comunes y los mejores equipos.
+2. `scripts/update_meta.py` lee la [API pública de Limitless](https://play.limitlesstcg.com/api) (pocas peticiones al día y espaciadas), calcula el uso de cada Pokémon (total, Bo1 y Bo3), sus sets más comunes y los mejores equipos. También lee los equipos réplica de Champions con su código desde [Victory Road](https://victoryroad.pro/champions-replica/).
 
 Al cambiar de regulación, edita `scripts/config.json` (nombre, fecha de inicio y Pokémon nuevos) y lanza el workflow a mano con «Reconstruir».
 

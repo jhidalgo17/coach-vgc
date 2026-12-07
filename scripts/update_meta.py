@@ -10,6 +10,7 @@ Everything else in data.json (roster, moves, names, user's own team) is kept.
 import json, re, sys, time, os, datetime as dt
 from collections import Counter, defaultdict
 from urllib.request import Request, urlopen
+from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'docs', 'data.json')
@@ -32,6 +33,119 @@ def get(path, fixtures=None):
             print('retry', path, e, file=sys.stderr)
             time.sleep(5 * (attempt + 1))
     raise RuntimeError('API unreachable: ' + path)
+
+
+class _VRParser(HTMLParser):
+    """Reads Victory Road's Champions replica tables: heading, flag, player, result, six sprites, code, paste."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows, self.head, self.in_h, self.stop = [], '', False, False
+        self.row = self.cell = None
+    def handle_starttag(self, tag, a):
+        a = dict(a)
+        if tag in ('h2', 'h3'):
+            self.in_h, self.head = True, ''
+        elif tag == 'tr':
+            self.row = []
+        elif tag in ('td', 'th') and self.row is not None:
+            self.cell = {'t': '', 'img': [], 'a': []}
+        elif self.cell is not None:
+            if tag == 'img':
+                self.cell['img'].append((a.get('src') or '', a.get('alt') or a.get('title') or ''))
+            elif tag == 'a' and a.get('href'):
+                self.cell['a'].append(a['href'])
+            elif tag == 'br':
+                self.cell['t'] += '\n'
+    def handle_endtag(self, tag):
+        if tag in ('h2', 'h3'):
+            self.in_h = False
+            if re.search(r'past formats', self.head, re.I):
+                self.stop = True
+        elif tag in ('td', 'th') and self.cell is not None and self.row is not None:
+            self.row.append(self.cell)
+            self.cell = None
+        elif tag == 'tr' and self.row is not None:
+            if not self.stop and len(self.row) >= 5:
+                self.rows.append((self.head.strip(), self.row))
+            self.row = None
+    def handle_data(self, d):
+        if self.in_h:
+            self.head += d
+        if self.cell is not None:
+            self.cell['t'] += d
+
+
+def vr_species(src, legal, megas):
+    slug = src.rsplit('/', 1)[-1].rsplit('.', 1)[0]
+    m = re.match(r'(.+?)-mega(?:-([xyz]))?$', slug)
+    base = norm(m.group(1) if m else slug)
+    alias = {'floette': 'floetteeternal', 'mausholdfour': 'maushold', 'alcremierainbowswirl': 'alcremie', 'kommoo': 'kommoo'}
+    if m and base == 'floette':
+        base = 'floetteeternal'
+    base = alias.get(base, base) if base not in legal else base
+    mega = None
+    if m:
+        sfx = (m.group(2) or '').lower()
+        cands = [x for x in megas if x['base'] in (base, base.replace('eternal', '')) or x['id'].startswith(base)]
+        mega = next((x['id'] for x in cands if (sfx and x['id'].endswith('mega' + sfx)) or (not sfx and x['id'].endswith('mega'))), cands[0]['id'] if cands else None)
+    return base, mega
+
+
+def parse_replicas(html, D):
+    legal = {m['id'] for m in D['mons']}
+    p = _VRParser()
+    p.feed(html)
+    out, seen = [], set()
+    for head, row in p.rows:
+        codes = re.findall(r'\b[0-9A-Z]{5}\b', row[4]['t'])
+        imgs = [s for s, _ in row[3]['img']]
+        if not codes or len(imgs) != 6:
+            continue
+        code = ' '.join(codes)
+        if code in seen:
+            continue
+        seen.add(code)
+        mons = []
+        for src in imgs:
+            base, mega = vr_species(src, legal, D['megas'])
+            mons.append({'id': base, 'mega': mega, 'ok': base in legal})
+        clean = lambda t: re.sub(r'\s+', ' ', t).strip()
+        out.append({'sec': clean(head), 'flag': (row[0]['img'][0][1] if row[0]['img'] else ''), 'player': clean(row[1]['t']),
+                    'result': clean(row[2]['t']), 'mons': mons, 'code': code,
+                    'paste': next((h for h in (row[5]['a'] if len(row) > 5 else []) if h.startswith('https://')), '')})
+    return out
+
+
+def update_replicas(D, html=None):
+    pages = []
+    if html is not None:
+        pages = [html]
+    else:
+        for url in CFG['replica_urls']:
+            try:
+                with urlopen(Request(url, headers={'User-Agent': UA['User-Agent'], 'Accept': 'text/html'}), timeout=40) as r:
+                    pages.append(r.read().decode('utf8', 'replace'))
+                time.sleep(2)
+            except Exception as e:  # noqa: BLE001
+                print('replicas: cannot read', url, e, file=sys.stderr)
+    reps = []
+    for h in pages:
+        reps += parse_replicas(h, D)
+    if not reps:
+        return False
+    D['replicas'] = reps[:CFG['max_replicas']]
+    D['replicasSrc'] = f"Victory Road, equipos réplica de Pokémon Champions; leído el {dt.datetime.now(dt.timezone.utc).strftime('%d-%m-%Y')}"
+    D['replicasNote'] = CFG.get('replica_note', '')
+    tag_codes(D)
+    return True
+
+
+def tag_codes(D):
+    by_six = {}
+    for r in D.get('replicas', []):
+        by_six.setdefault(frozenset(m['id'] for m in r['mons']), r['code'])
+    for t in D.get('teams', []):
+        t['code'] = by_six.get(frozenset(m['id'] for m in t['mons']), t.get('code', ''))
 
 
 def mode_of(details):
@@ -115,7 +229,10 @@ def run(fixtures=None, today=None):
                                    fmt=fmt, note=note, src='limitless', mons=[to_mon(D, m) for m in team]))
 
     if nteams['all'] < CFG['min_teams']:
-        print(f"Only {nteams['all']} teams found; keeping previous data.", file=sys.stderr)
+        print(f"Only {nteams['all']} teams found; keeping previous meta data.", file=sys.stderr)
+        if fixtures is None and update_replicas(D):
+            with open(DATA, 'w', encoding='utf8') as f:
+                json.dump(D, f, ensure_ascii=False, separators=(',', ':'))
         return False
 
     sets = {}
@@ -157,6 +274,10 @@ def run(fixtures=None, today=None):
     D['v'] = f"{CFG['regulation']} · datos del {stamp}"
     if unknown:
         D['unknownSpecies'] = dict(unknown.most_common(10))
+    if fixtures is None:
+        update_replicas(D)
+    else:
+        tag_codes(D)
     with open(DATA, 'w', encoding='utf8') as f:
         json.dump(D, f, ensure_ascii=False, separators=(',', ':'))
     print(D['src'])
