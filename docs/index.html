@@ -235,7 +235,7 @@ table{border-collapse:collapse;width:100%}
 details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg)}summary{cursor:pointer;font-weight:600;min-height:32px}
 </style>
 <section class="view band" id="v-team" hidden><div class="wrap">
-  <div class="lbl"><h2>Mi equipo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="expSD">Copiar Showdown</button><button id="expCH">Copiar Champions</button><button id="resetTeam">Volver al Big Six</button></div></div>
+  <div class="lbl"><h2>Mi equipo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="expSD">Copiar Showdown</button><button id="expCH">Copiar Champions</button><button id="resetTeam">Vaciar equipo</button></div></div>
   <p class="small mut">Puntos de estadística de Champions: 66 en total, máximo 32 por estadística. Las estadísticas a nivel 50 se calculan con la fórmula exacta del juego.</p>
   <details style="margin:10px 0"><summary>Pegar equipo (formato Showdown o Champions)</summary>
     <textarea id="paste" placeholder="Whimsicott @ Focus Sash&#10;Ability: Prankster&#10;EVs: 1 HP / 1 Def / 32 SpA / 32 Spe&#10;Timid Nature&#10;- Moonblast&#10;…"></textarea>
@@ -332,7 +332,7 @@ function renderHeader() {
 function addOpp(id) { if (S.opp.length >= 6 || S.opp.some(o => o.id === id)) return; const s = D.sets[id]; const mega = s && s.mega ? s.mega : null; S.opp.push({ id, mega, flags: Engine.oppDefaults(D, id, mega).flags }); S.chosen = null; renderPreview(); save(); }
 const megaOptions = id => D.megas.filter(x => x.base === id || x.base === id.replace(/eternal$/,'') || (x.base === 'tatsugiri' && id.startsWith('tatsugiri')));
 function analyse() {
-  if (!S.opp.length) { S.res = null; return; }
+  if (!S.opp.length || S.team.length < 4) { S.res = null; return; }
   const games = S.fmt === 'bo3' ? S.games.slice(0, S.game).filter(g => g.res) : [];
   const seen = new Set(games.flatMap(g => g.brought));
   const opp = S.opp.map(o => ({ id:o.id, mega:o.mega, flags:o.flags, w: !games.length ? 1 : seen.has(o.id) ? 1.35 : 0.75 }));
@@ -342,7 +342,7 @@ function renderBoard() {
   const plan = S.res && S.helper ? (S.chosen != null ? S.res.top[S.chosen] : S.res.top[0]) : null;
   $('#oppRow').innerHTML = Array.from({length:6}, (_, i) => { const o = S.opp[i]; if (!o) return `<div class="slot"><span class="mut small">${i+1}</span></div>`;
     const m = mon(o.id); return `<div class="slot f">${o.mega ? '<span class="mg">MEGA</span>' : ''}<button class="ed" data-oe="${i}" aria-label="Ajustar ${esc(m.es)}">${spr(o.id, 64)}<span class="nm">${esc(m.es)}</span></button><button class="x" data-ox="${i}" aria-label="Quitar ${esc(m.es)}">×</button></div>`; }).join('');
-  $('#myRow').innerHTML = S.team.map((t, i) => { const m = mon(t.id); let cls = 'slot f'; if (plan) cls += plan.L.includes(i) ? ' lead' : plan.back.includes(i) ? ' back' : ' out';
+  $('#myRow').innerHTML = !S.team.length ? Array.from({length:6}, () => '<div class="slot"><span class="mut small">—</span></div>').join('') : S.team.map((t, i) => { const m = mon(t.id); let cls = 'slot f'; if (plan) cls += plan.L.includes(i) ? ' lead' : plan.back.includes(i) ? ' back' : ' out';
     return `<div class="${cls}">${megaForItem(t.id, t.it) ? '<span class="mg">MEGA</span>' : ''}${spr(t.id, 56)}<span class="nm">${esc(m ? m.es : t.id)}</span></div>`; }).join('');
   const q = norm($('#q').value);
   let list = D.mons.slice().sort((a, b) => usage(b.id) - usage(a.id) || a.es.localeCompare(b.es, 'es'));
@@ -354,6 +354,7 @@ function renderBoard() {
 function calib() { const c = { Alta:{n:0,w:0}, Media:{n:0,w:0}, Baja:{n:0,w:0} }; S.log.forEach(g => { if (c[g.tier]) { c[g.tier].n++; if (g.res === 'W') c[g.tier].w++; } }); return c; }
 function renderPlans() {
   const el = $('#plans');
+  if (S.team.length < 4) { el.innerHTML = `<div class="empty"><p style="margin:0 0 10px">Primero elige tu equipo: carga uno de los equipos del meta o pega el tuyo.</p><div class="res"><button class="pri" data-goto="teams">Ver equipos del meta</button><button data-goto="team">Pegar mi equipo</button></div></div>`; $('#planNote').textContent = ''; return; }
   if (S.opp.length < 2 || !S.res) { el.innerHTML = `<div class="empty">Añade al menos dos Pokémon del rival (mejor los seis) y aparecerán los tres mejores planes.</div>`; $('#planNote').textContent = ''; return; }
   const r = S.res, best = r.top[0].score, cal = calib();
   el.innerHTML = r.top.map((p, k) => { const pct = Math.max(6, Math.round(100 * p.score / Math.max(best, 0.01)));
@@ -370,7 +371,7 @@ function renderPlans() {
   $('#planNote').textContent = unk ? `${unk} de sus Pokémon no tienen datos de uso: toca su icono y marca lo que diga su hoja.` : 'Sets según uso de torneos y listas reales; corrígelos con su hoja tocando su icono.';
 }
 function renderMatrix() {
-  const r = S.res; if (!r) { $('#matrix').innerHTML = '<p class="mut">Añade rivales para ver los duelos.</p>'; $('#cellInfo').innerHTML = ''; return; }
+  const r = S.res; if (!r) { $('#matrix').innerHTML = `<p class="mut">${S.team.length < 4 ? 'Elige tu equipo para ver los duelos.' : 'Añade rivales para ver los duelos.'}</p>`; $('#cellInfo').innerHTML = ''; return; }
   const head = `<tr><th></th>${r.oppP.map(o => `<th>${spr(o.id, 34)}</th>`).join('')}</tr>`;
   const rows = r.myP.map((m, i) => `<tr><th>${spr(m.id, 34)}</th>${r.M[i].map((c, j) => { const s = Engine.symbol(c.v); return `<td class="c c-${s}${S.cell && S.cell[0] === i && S.cell[1] === j ? ' on' : ''}" data-cell="${i},${j}" tabindex="0">${s === 'o' ? '○' : s === 'x' ? '✕' : '–'}</td>`; }).join('')}</tr>`).join('');
   $('#matrix').innerHTML = `<table class="mx">${head}${rows}</table>`;
@@ -454,7 +455,9 @@ function sideFromOpp(j) {
   const mv = src ? src.mv.filter(([, p]) => p >= 25).map(([x]) => x).filter(x => D.moves[x]) : Object.keys(D.moves).filter(k => m.ty.includes(D.moves[k].t) && D.moves[k].p >= 80 && !k.startsWith('__')).slice(0, 4);
   return { src:'opp', id:o.id, it: mega ? mega.item : (real ? real.it : src ? src.it[0] : ''), ab: mega ? mega.ab[0] : (src ? src.ab[0] : m.ab[0]), nat: real ? real.nat : phys ? 'adamant' : 'modest', sp: real ? Object.assign({}, real.sp) : (phys ? { hp:2, atk:32, spe:32 } : { hp:2, spa:32, spe:32 }), mv, mega: !!mega, boost:0, status:'', hp:100, guess:true };
 }
-function calcInit() { if (S.calc) return; S.calc = { A: sideFromTeam(0), B: S.opp[0] ? sideFromOpp(0) : sideFromTeam(1), move: null, F: { weather:'', terrain:'', helpingHand:false, reflect:false, lightScreen:false, auroraVeil:false, crit:false, single:false, friendGuard:false } }; }
+function freeSide(id) { const set = D.sets[id], m = mon(id); return { src:'free', id, it: set ? set.it[0] : '', ab: set ? set.ab[0] : m.ab[0], nat: set && set.nat ? set.nat[0] : 'hardy', sp: m.bs[1] >= m.bs[3] ? { hp:2, atk:32, spe:32 } : { hp:2, spa:32, spe:32 }, mv: set ? set.mv.map(x => x[0]).filter(x => D.moves[x]).slice(0, 4) : [], mega: !!(set && set.mega), boost:0, status:'', hp:100, guess:true }; }
+const topIds = () => D.mons.slice().sort((a, b) => usage(b.id) - usage(a.id)).map(m => m.id);
+function calcInit() { if (S.calc) return; const t = topIds(); S.calc = { A: S.team.length ? sideFromTeam(0) : freeSide(t[0]), B: S.opp[0] ? sideFromOpp(0) : S.team.length > 1 ? sideFromTeam(1) : freeSide(t[1]), move: null, F: { weather:'', terrain:'', helpingHand:false, reflect:false, lightScreen:false, auroraVeil:false, crit:false, single:false, friendGuard:false } }; }
 function sideForm(s) { return s.mega ? (megaForItem(s.id, s.it) || mon(s.id)) : mon(s.id); }
 function renderSide(key) {
   const s = S.calc[key], m = mon(s.id), f = sideForm(s), st = Engine.stats(f.bs, s.sp, s.nat), left = 66 - spSum(s.sp);
@@ -530,7 +533,7 @@ function exportCH(team) { return team.map(t => { const m = mon(t.id), st = stats
 function renderTeams() {
   const all = S.teamFilter === 'all'; const fmt = S.fmt === 'bo3' ? 'Bo3' : 'Bo1';
   const list = D.teams.filter(t => all || t.fmt === fmt || t.src === 'propio' || (fmt === 'Bo1' && t.note));
-  $('#teamsSrc').textContent = `${D.teamsSrc}. ${all ? 'Mostrando todos' : 'Formato ' + fmt}: ${list.length} equipos. Las listas abiertas no publican los puntos de estadística: salvo en tu Big Six, el reparto es una plantilla estándar marcada como tal.`;
+  $('#teamsSrc').textContent = `${D.teamsSrc}. ${all ? 'Mostrando todos' : 'Formato ' + fmt}: ${list.length} equipos. Las listas abiertas no publican los puntos de estadística: el reparto es una plantilla estándar: ajústalo en «Mi equipo» si conoces el real.`;
   $('#tlist').innerHTML = list.map((t, k) => { const idx = D.teams.indexOf(t);
     return `<article class="card tc"><div class="lbl"><div><b>${esc(t.player)}</b> <span class="small mut">${t.place ? t.place + '.º de ' + t.players : ''} ${t.rec ? '· ' + esc(t.rec) : ''}</span></div><span class="badge">${esc(t.fmt)}${t.note ? ' · ' + esc(t.note) : ''}</span></div>
       <div class="small mut">${esc(t.ev)} · ${esc(t.date)}${t.also ? ' · también: ' + esc(t.also.join(', ')) : ''}</div>
@@ -591,6 +594,7 @@ function renderLog() {
 function renderTeam() {
   const ilist = Object.values(D.items).map(n => `<option value="${esc(n)}">`).join(''), vlist = Object.values(D.moves).filter(m => !m.n.startsWith('STAB')).map(m => `<option value="${esc(m.es)}">`).join('');
   if (!$('#dlm')) document.body.insertAdjacentHTML('beforeend', `<datalist id="dlm">${D.mons.map(m => `<option value="${esc(m.es)}">`).join('')}</datalist><datalist id="dli">${ilist}</datalist><datalist id="dlv">${vlist}</datalist>`);
+  if (!S.team.length) { $('#team').innerHTML = `<div class="empty" style="grid-column:1/-1"><p style="margin:0 0 10px">Aún no tienes equipo. Carga uno de los equipos reales del meta y cámbialo a tu gusto, o pega el tuyo arriba.</p><button class="pri" data-goto="teams">Ver equipos del meta</button></div>`; return; }
   $('#team').innerHTML = S.team.map((t, i) => { const m = mon(t.id) || D.mons[0], f = formOf(t), st = statsOf(t), left = 66 - spSum(t.sp);
     return `<div class="card ed6"><div class="h">${spr(m.id, 56)}<div style="flex:1"><label>Pokémon<input list="dlm" data-t="${i}" data-f="id" value="${esc(m.es)}"></label></div></div>
       <div class="chips">${f.ty.map(tyChip).join('')}${f !== m ? '<span class="pill" style="background:var(--red);color:#fff">Mega</span>' : ''}</div>
@@ -629,9 +633,10 @@ function bind() {
   $('#q').onkeydown = e => { if (e.key === 'Enter') { const b = $('#grid .gi[aria-disabled=false]'); if (b) { addOpp(b.dataset.add); $('#q').value = ''; renderBoard(); } } };
   $('#clr').onclick = () => { S.opp = []; S.chosen = null; S.cell = null; renderPreview(); save(); };
   $('#demo').onclick = () => { S.opp = []; ['indeedeef','farigiraf','rillaboom','sneasler','kingambit','incineroar'].forEach(addOpp); };
-  document.addEventListener('click', e => { const t = e.target.closest('[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-tst],[data-tuse],[data-rpme],[data-chres]'); if (!t) return;
+  document.addEventListener('click', e => { const t = e.target.closest('[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-tst],[data-tuse],[data-rpme],[data-chres]'); if (!t) return;
     const d = t.dataset;
-    if (d.add) { addOpp(d.add); $('#q').value = ''; renderBoard(); }
+    if (d.goto) { const b = document.querySelector(`[data-view="${d.goto}"]`); if (b) b.click(); }
+    else if (d.add) { addOpp(d.add); $('#q').value = ''; renderBoard(); }
     else if (d.ox) { S.opp.splice(+d.ox, 1); S.chosen = null; S.cell = null; renderPreview(); save(); }
     else if (d.oe) openOpp(+d.oe);
     else if (d.choose) { S.chosen = +d.choose; renderBoard(); renderPlans(); }
@@ -667,7 +672,8 @@ function bind() {
     else if (f === 'sp') s.sp[d.k] = Math.max(0, Math.min(32, +t.value || 0));
     S.calc = null; renderTeam(); renderPreview(); save(); });
   $('#cswap').onclick = () => { const a = S.calc.A; S.calc.A = S.calc.B; S.calc.B = a; renderCalc(); };
-  $('#resetTeam').onclick = () => { S.team = JSON.parse(JSON.stringify(D.team)); S.calc = null; renderTeam(); renderPreview(); save(); };
+  $('#resetTeam').onclick = () => { if (!S.team.length) return; if (!S.clearArm) { S.clearArm = true; $('#resetTeam').textContent = 'Pulsa otra vez para vaciar'; setTimeout(() => { S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; }, 3000); return; }
+    S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; S.team = []; S.calc = null; S.chosen = null; renderTeam(); renderPreview(); save(); };
   $('#expSD').onclick = () => copy(exportSD(S.team)); $('#expCH').onclick = () => copy(exportCH(S.team));
   $('#doPaste').onclick = () => { const r = parsePaste($('#paste').value); if (r.team.length === 6) { S.team = r.team; S.calc = null; renderTeam(); renderPreview(); save(); $('#pasteMsg').textContent = 'Equipo importado.'; } else $('#pasteMsg').textContent = `Necesito 6 Pokémon legales; he leído ${r.team.length}${r.errs.length ? '. No reconozco: ' + r.errs.join(', ') : ''}.`; };
   $('#newSet').onclick = () => { S.games = newGames(); S.game = 0; S.chosen = null; renderPreview(); save(); };
