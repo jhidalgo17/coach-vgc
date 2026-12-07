@@ -106,6 +106,8 @@ def main(force=False):
             pre, sfx = name.split('-Mega')[0], name.split('-Mega')[1].strip('-')
             extra = (' ' + FORM.get(pre.split('-', 1)[1], pre.split('-', 1)[1])) if '-' in pre else ''
             rec.update(item=norm(sval('requiredItem', d)), es='Mega ' + base_es + extra + (' ' + sfx if sfx else ''))
+            mrow = pk.get({'meowsticmmega': 'meowsticmalemega', 'meowsticfmega': 'meowsticfemalemega'}.get(k, k))
+            rec['pid'] = int(mrow['id']) if mrow else None
             megas.append(rec)
             continue
         f = name.split('-', 1)[1] if '-' in name and name not in ('Porygon-Z', 'Kommo-o') else ''
@@ -118,10 +120,12 @@ def main(force=False):
     # sprite atlas
     from PIL import Image
     C, cols = 96, 20
-    rows = (len(mons) + cols - 1) // cols
+    rows = (len(mons) + len(megas) + cols - 1) // cols
     atlas = Image.new('RGBA', (C * cols, C * rows), (0, 0, 0, 0))
-    for i, m in enumerate(mons):
+    for i, m in enumerate(mons + megas):
         pid = m.pop('pid')
+        if pid is None:
+            continue
         try:
             im = Image.open(io.BytesIO(urlopen(SPR.format(pid), timeout=60).read())).convert('RGBA')
             im = im.crop(im.getbbox())

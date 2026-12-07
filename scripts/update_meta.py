@@ -191,6 +191,7 @@ def run(fixtures=None, today=None):
     agg = {k: defaultdict(lambda: {'n': 0, 'mv': Counter(), 'it': Counter(), 'ab': Counter(), 'nat': Counter(), 'tm': Counter()}) for k in ('all', 'Bo1', 'Bo3')}
     nteams = Counter()
     picked, unknown, used_tours = [], Counter(), []
+    allsix = []
     for t in tours:
         st = get(f"/tournaments/{t['id']}/standings", fixtures)
         if not is_current_reg(t, st, new_species):
@@ -206,6 +207,7 @@ def run(fixtures=None, today=None):
                     if i not in legal:
                         unknown[i] += 1
                 continue
+            allsix.append(frozenset(ids))
             for key in ('all', fmt):
                 nteams[key] += 1
                 for m, i in zip(team, ids):
@@ -256,6 +258,9 @@ def run(fixtures=None, today=None):
             D['items'][k] = k
             D['itEn'][k] = k
 
+    for t in picked:
+        six = frozenset(m['id'] for m in t['mons'])
+        t['pop'] = round(100 * sum(1 for x in allsix if len(x & six) >= 5) / max(1, len(allsix)), 1)
     # dedupe teams (same player + same six), newest first, own team stays first
     seen, teams = set(), [t for t in D['teams'] if t.get('src') == 'propio']
     for t in sorted(picked, key=lambda x: (-x['players'], x['place'])):

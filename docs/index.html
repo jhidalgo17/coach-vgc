@@ -54,6 +54,8 @@ table{border-collapse:collapse;width:100%}
 .seg{display:flex;background:rgba(0,0,0,.2);border-radius:12px;padding:3px;gap:3px}
 .seg button{border:0;background:transparent;color:#fff;font-weight:600;min-height:40px;padding:0 12px}
 .seg button[aria-pressed=true]{background:#fff;color:#16181d}
+.seg.lite{background:var(--pan)}.seg.lite button{color:var(--ink)}.seg.lite button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.bar2 input{flex:1 1 240px}.bar2 select{flex:0 1 220px}
 .tog{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.2);border-radius:12px;padding:3px 10px 3px 4px;border:0;color:#fff;font-weight:600;min-height:46px}
 .tog i{width:44px;height:26px;border-radius:13px;background:rgba(255,255,255,.35);position:relative;flex:none;transition:background .2s}
 .tog i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
@@ -96,12 +98,12 @@ table{border-collapse:collapse;width:100%}
 .view[hidden]{display:none}
 .board{display:grid;gap:12px}
 .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:860px;width:100%;margin-inline:auto}
-.slot{position:relative;aspect-ratio:1/1.12;border-radius:14px;background:var(--pan);border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center}
+.slot{position:relative;height:118px;overflow:hidden;border-radius:14px;background:var(--pan);border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center}
 .slot.f{border-style:solid;background:var(--bg)}
 .slot .nm{font-size:13px;font-weight:600;line-height:1.1;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .slot .x{position:absolute;top:2px;right:2px;min-height:28px;height:28px;width:28px;padding:0;border-radius:50%;font-size:15px;line-height:1}
 .slot .mg{position:absolute;left:4px;top:4px;font-size:11px;padding:1px 6px;background:var(--red);color:#fff;border-radius:6px;font-weight:700}
-.slot.lead{box-shadow:0 0 0 3px var(--red) inset}.slot.back{box-shadow:0 0 0 3px light-dark(#f59e8b,#7a2b1e) inset}.slot.out{opacity:.38}
+.slot.lead{box-shadow:0 0 0 3px var(--red) inset}.slot.back{box-shadow:0 0 0 3px light-dark(#f59e8b,#7a2b1e) inset}.slot.out{opacity:.38}.slot.nomega .spr{opacity:.45}
 .slot button.ed{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:100%}
 .timer{display:flex;align-items:center;gap:8px}.timer b{font:700 26px "Barlow Condensed";min-width:3ch;text-align:right}.timer.warn b{color:var(--red)}
 .pick{border:1px solid var(--line);border-radius:14px;padding:10px}
@@ -133,14 +135,15 @@ table{border-collapse:collapse;width:100%}
 .g .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}
 .g .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.g .mini button.l{border-color:var(--red);background:var(--pan)}
 .off{background:var(--warnb);border:1px solid var(--warn);color:var(--ink);border-radius:14px;padding:12px 14px}
-@media(max-width:600px){.slot .spr{zoom:.68}.slot .x{width:22px;height:22px;min-height:22px;font-size:12px;top:1px;right:1px}.slot .nm{font-size:11px}.row{gap:5px}.games{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.slot{height:clamp(76px,23vw,96px);border-radius:12px}.slot .spr{zoom:.68}.slot .x{width:22px;height:22px;min-height:22px;font-size:12px;top:1px;right:1px}.slot .nm{font-size:11px}.row{gap:5px}.games{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main>
 <section class="view" id="v-preview">
   <div class="band" style="padding-bottom:6px"><div class="wrap board">
     <div class="lbl"><h2>Rival</h2><div class="timer" id="timer"><span class="mut small">Vista previa</span><b id="tleft">90</b><button id="tgo">Empezar 90 s</button></div></div>
     <div class="row" id="oppRow"></div>
-    <div class="pick"><div class="bar"><input id="q" placeholder="Busca en español o inglés: «Indeedee», «Pelipper»…" autocomplete="off" aria-label="Buscar Pokémon"><button id="clr">Vaciar</button><button id="demo">Ejemplo</button></div>
+    <div id="megaPick"></div>
+    <div class="pick"><div class="bar"><input id="q" placeholder="Busca en español o inglés: «Indeedee», «Pelipper»…" autocomplete="off" aria-label="Buscar Pokémon"><button id="clr">Vaciar</button><button id="demo" title="Carga un rival de prueba para ver cómo funciona">Rival de ejemplo</button></div>
       <div class="grid" id="grid" aria-label="Pokémon legales en M-D"></div><p class="small mut" style="margin:8px 0 0" id="pickInfo"></p></div>
     <div class="vs">— TU EQUIPO —</div><div class="row" id="myRow"></div>
   </div></div>
@@ -190,7 +193,8 @@ table{border-collapse:collapse;width:100%}
 .st td,.st th{border-bottom:1px solid var(--line);padding:4px;font-size:13px;text-align:right}.st td:first-child,.st th:first-child{text-align:left}
 </style>
 <section class="view band" id="v-teams" hidden><div class="wrap">
-  <div class="lbl"><h2>Equipos reales de M-D</h2><div class="seg" style="background:var(--pan)" role="group" aria-label="Filtro"><button data-tf="fmt" aria-pressed="true" style="color:var(--ink)">Formato actual</button><button data-tf="all" aria-pressed="false" style="color:var(--ink)">Todos</button><button data-tf="rep" aria-pressed="false" style="color:var(--ink)">Réplicas</button></div></div>
+  <div class="lbl"><h2>Equipos reales de M-D</h2><div class="seg lite" role="group" aria-label="Filtro"><button data-tf="fmt" aria-pressed="true">Formato actual</button><button data-tf="all" aria-pressed="false">Todos</button><button data-tf="rep" aria-pressed="false">Réplicas</button></div></div>
+  <div class="bar2"><input id="tq" placeholder="Busca por Pokémon, jugador o torneo (p. ej. «Floette Sneasler»)" autocomplete="off" aria-label="Buscar equipos"><select id="tsort" aria-label="Ordenar"><option value="win">Mejor % de victorias</option><option value="pop">Arquetipo más usado</option><option value="new">Más recientes</option><option value="big">Torneo más grande</option></select></div>
   <p class="small mut" id="teamsSrc"></p>
   <div class="tlist" id="tlist"></div>
 </div></section>
@@ -266,9 +270,9 @@ const FLAGES = {fakeout:'Sorpresa',followme:'Señuelo',ragepowder:'Polvo Ira',tr
 const SK = ['hp','atk','def','spa','spd','spe'], SKES = ['PS','Atq','Def','AtEsp','DefEsp','Vel'], SKSD = ['HP','Atk','Def','SpA','SpD','Spe'];
 let D, S, DB = null, UID = null, sampler = null;
 const mon = id => D.mons.find(m => m.id === id);
-const megaById = id => D.megas.find(m => m.id === id);
+const megaById = id => D && D.megas.find(m => m.id === id);
 const megaForItem = (id, it) => D.megas.find(x => x.item === it && (x.base === id || x.base === id.replace(/eternal$/,'') || id.startsWith(x.base)));
-const spr = (id, px) => { const m = mon(id); if (!m) return ''; const c = m.sp % 20, r = Math.floor(m.sp / 20); return `<span class="spr" role="img" aria-label="${esc(m.es)}" style="width:${px}px;height:${px}px;background-size:${px*20}px ${px*(D.rows || 15)}px;background-position:-${c*px}px -${r*px}px"></span>`; };
+const spr = (id, px) => { const m = mon(id) || megaById(id); if (!m || m.sp == null) return ''; const c = m.sp % 20, r = Math.floor(m.sp / 20); return `<span class="spr" role="img" aria-label="${esc(m.es)}" style="width:${px}px;height:${px}px;background-size:${px*20}px ${px*(D.rows || 15)}px;background-position:-${c*px}px -${r*px}px"></span>`; };
 const tyChip = t => `<span class="pill ty" style="background:${TYC[t]}">${TYES[t]}</span>`;
 const abEs = a => D.abils[a] || a, mvEs = m => (D.moves[m] || {}).es || m, itEs = i => D.items[i] || i, natEs = n => D.natures[n] || n;
 const findMon = s => { const n = norm(s); return D.mons.find(m => norm(m.es) === n || norm(m.en) === n || m.id === n); };
@@ -279,6 +283,8 @@ const usage = id => { const s = D.sets[id] || {}; return (S && S.fmt === 'bo3' ?
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 1800); };
 const copy = async t => { try { await navigator.clipboard.writeText(t); toast('Copiado'); } catch (e) { toast('No se pudo copiar'); } };
 const formOf = t => megaForItem(t.id, t.it) || mon(t.id);
+const tspr = (t, px) => spr((megaForItem(t.id, t.it) || {}).id || t.id, px);
+const oMega = o => o.mega && (!S.megaUsed || S.megaUsed === o.id) ? o.mega : null;
 const statsOf = t => Engine.stats(formOf(t).bs, t.sp, t.nat);
 const spSum = sp => SK.reduce((s, k) => s + (+sp[k] || 0), 0);
 
@@ -293,7 +299,7 @@ async function updateGame(g) { save(); if (!DB || !UID) return; try { await DB.d
 const setSync = t => { $('#sync').textContent = t; };
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LS) || 'null') || JSON.parse(localStorage.getItem('vgc-coach-md-v1') || 'null'); } catch (e) { return null; } }
 async function connect() {
-  if (typeof window.claude === 'undefined' || !window.claude.use) { setSync('Versión web: tus datos se guardan en este dispositivo. Datos del meta: ' + D.v + '.'); return; }
+  if (typeof window.claude === 'undefined' || !window.claude.use) { setSync('Versión web: tus datos se guardan en este dispositivo.'); return; }
   try {
     const db = await claude.use('db'), user = await claude.use('user');
     if (!db || !user) { setSync('Sin cuenta: los datos se guardan solo en este navegador.'); return; }
@@ -336,15 +342,17 @@ function analyse() {
   if (!S.opp.length || S.team.length < 4) { S.res = null; return; }
   const games = S.fmt === 'bo3' ? S.games.slice(0, S.game).filter(g => g.res) : [];
   const seen = new Set(games.flatMap(g => g.brought));
-  const opp = S.opp.map(o => ({ id:o.id, mega:o.mega, flags:o.flags, w: !games.length ? 1 : seen.has(o.id) ? 1.35 : 0.75 }));
+  const opp = S.opp.map(o => ({ id:o.id, mega:oMega(o), flags:o.flags, w: !games.length ? 1 : seen.has(o.id) ? 1.35 : 0.75 }));
   try { S.res = Engine.analyse(D, S.team, opp); } catch (e) { console.error(e); S.res = null; }
 }
 function renderBoard() {
   const plan = S.res && S.helper ? (S.chosen != null ? S.res.top[S.chosen] : S.res.top[0]) : null;
   $('#oppRow').innerHTML = Array.from({length:6}, (_, i) => { const o = S.opp[i]; if (!o) return `<div class="slot"><span class="mut small">${i+1}</span></div>`;
-    const m = mon(o.id); return `<div class="slot f">${o.mega ? '<span class="mg">MEGA</span>' : ''}<button class="ed" data-oe="${i}" aria-label="Ajustar ${esc(m.es)}">${spr(o.id, 64)}<span class="nm">${esc(m.es)}</span></button><button class="x" data-ox="${i}" aria-label="Quitar ${esc(m.es)}">×</button></div>`; }).join('');
+    const m = mon(o.id), mg = oMega(o); return `<div class="slot f${S.megaUsed && S.megaUsed !== o.id && o.mega ? ' nomega' : ''}"><button class="ed" data-oe="${i}" aria-label="Ajustar ${esc(m.es)}">${spr(mg || o.id, 64)}<span class="nm">${esc(m.es)}</span></button><button class="x" data-ox="${i}" aria-label="Quitar ${esc(m.es)}">×</button></div>`; }).join('');
   $('#myRow').innerHTML = !S.team.length ? Array.from({length:6}, () => '<div class="slot"><span class="mut small">—</span></div>').join('') : S.team.map((t, i) => { const m = mon(t.id); let cls = 'slot f'; if (plan) cls += plan.L.includes(i) ? ' lead' : plan.back.includes(i) ? ' back' : ' out';
-    return `<div class="${cls}">${megaForItem(t.id, t.it) ? '<span class="mg">MEGA</span>' : ''}${spr(t.id, 56)}<span class="nm">${esc(m ? m.es : t.id)}</span></div>`; }).join('');
+    return `<div class="${cls}">${tspr(t, 56)}<span class="nm">${esc(m ? m.es : t.id)}</span></div>`; }).join('');
+  const oms = S.opp.filter(o => o.mega);
+  $('#megaPick').innerHTML = oms.length >= 2 ? `<div class="card" style="display:grid;gap:8px"><b class="small">El rival lleva ${oms.length} megapiedras y solo una puede megaevolucionar. ¿Cuál lo ha hecho?</b><div class="chips">${oms.map(o => `<button data-mu="${o.id}" aria-pressed="${S.megaUsed === o.id}" style="display:flex;align-items:center;gap:4px;${S.megaUsed === o.id ? 'border-color:var(--red);box-shadow:0 0 0 2px var(--red)' : ''}">${spr(o.mega, 32)}${esc(megaById(o.mega).es)}</button>`).join('')}<button data-mu="" style="${!S.megaUsed ? 'border-color:var(--red);box-shadow:0 0 0 2px var(--red)' : ''}">Aún ninguna</button></div><span class="small mut">${S.megaUsed ? 'El resto se calcula sin megaevolucionar.' : 'Mientras no lo sepas, el coach cuenta lo peor: que cualquiera puede megaevolucionar.'}</span></div>` : '';
   const q = norm($('#q').value);
   let list = D.mons.slice().sort((a, b) => usage(b.id) - usage(a.id) || a.es.localeCompare(b.es, 'es'));
   if (q) list = list.filter(m => norm(m.es).includes(q) || norm(m.en).includes(q));
@@ -362,7 +370,7 @@ function renderPlans() {
     const mine = cal[p.tier]; const rec = mine.n ? `Tu registro con planes «${p.tier}»: ${mine.w}-${mine.n - mine.w} (${Math.round(100*mine.w/mine.n)} %)` : `Aún no tienes partidas con planes «${p.tier}»`;
     const pos = p.why.filter(w => w[0] === '+').slice(0, 4), neg = p.why.filter(w => w[0] === '-').slice(0, 4);
     return `<article class="card plan${S.chosen === k ? ' sel' : ''}"><div class="lbl"><h3>Plan ${k+1}</h3><span class="pill tier t-${p.tier}">Fuerza ${p.tier.toLowerCase()}</span></div>
-      <div class="four"><div><small>Abre</small><div class="ld">${p.L.map(i => spr(S.team[i].id, 60)).join('')}</div></div><div><small>Detrás</small><div class="bk">${p.back.map(i => spr(S.team[i].id, 46)).join('')}</div></div></div>
+      <div class="four"><div><small>Abre</small><div class="ld">${p.L.map(i => tspr(S.team[i], 60)).join('')}</div></div><div><small>Detrás</small><div class="bk">${p.back.map(i => tspr(S.team[i], 46)).join('')}</div></div></div>
       <div class="small"><b>${p.L.map(i => esc(mon(S.team[i].id).es)).join(' + ')}</b> · detrás ${p.back.map(i => esc(mon(S.team[i].id).es)).join(' y ')}</div>
       <div class="meter" title="Puntuación relativa al mejor plan"><i style="width:${pct}%"></i></div>
       <ul class="why">${pos.map(w => `<li class="p">${esc(w[1])}</li>`).join('')}${neg.map(w => `<li class="n">${esc(w[1])}</li>`).join('')}${!pos.length && !neg.length ? '<li class="p">Cubre bien a sus seis por tipos y velocidad</li>' : ''}</ul>
@@ -373,8 +381,8 @@ function renderPlans() {
 }
 function renderMatrix() {
   const r = S.res; if (!r) { $('#matrix').innerHTML = `<p class="mut">${S.team.length < 4 ? 'Elige tu equipo para ver los duelos.' : 'Añade rivales para ver los duelos.'}</p>`; $('#cellInfo').innerHTML = ''; return; }
-  const head = `<tr><th></th>${r.oppP.map(o => `<th>${spr(o.id, 34)}</th>`).join('')}</tr>`;
-  const rows = r.myP.map((m, i) => `<tr><th>${spr(m.id, 34)}</th>${r.M[i].map((c, j) => { const s = Engine.symbol(c.v); return `<td class="c c-${s}${S.cell && S.cell[0] === i && S.cell[1] === j ? ' on' : ''}" data-cell="${i},${j}" tabindex="0">${s === 'o' ? '○' : s === 'x' ? '✕' : '–'}</td>`; }).join('')}</tr>`).join('');
+  const head = `<tr><th></th>${r.oppP.map(o => `<th>${spr(o.mega ? o.mega.id : o.id, 34)}</th>`).join('')}</tr>`;
+  const rows = r.myP.map((m, i) => `<tr><th>${spr(m.mega ? m.mega.id : m.id, 34)}</th>${r.M[i].map((c, j) => { const s = Engine.symbol(c.v); return `<td class="c c-${s}${S.cell && S.cell[0] === i && S.cell[1] === j ? ' on' : ''}" data-cell="${i},${j}" tabindex="0">${s === 'o' ? '○' : s === 'x' ? '✕' : '–'}</td>`; }).join('')}</tr>`).join('');
   $('#matrix').innerHTML = `<table class="mx">${head}${rows}</table>`;
   if (S.cell && r.M[S.cell[0]] && r.M[S.cell[0]][S.cell[1]]) { const [i, j] = S.cell, c = r.M[i][j], m = r.myP[i], o = r.oppP[j];
     $('#cellInfo').innerHTML = `<div class="card" style="display:grid;gap:6px"><b>${esc(m.mon.es)} contra ${esc(o.mon.es)}</b>
@@ -442,7 +450,7 @@ function logResult(res, quick) {
   const p = !quick && S.res ? S.res.top[S.chosen] : null;
   const g = { gid: gidNew(), ts: Date.now(), date: dateStr(), mode:S.mode, fmt:S.fmt, game:S.game + 1, opp:S.opp.map(o => o.id), plan: p ? [...p.L, ...p.back].map(i => S.team[i].id) : [], lead: p ? p.L.map(i => S.team[i].id) : [], tier: p ? p.tier : '—', res, cause:'', src: quick ? 'torneo' : 'coach' };
   if (S.fmt === 'bo3') { const cur = S.games[S.game]; cur.res = res; cur.plan = g.plan; if (S.game < 2) S.game++; }
-  S.chosen = null; saveGame(g); renderPreview(); renderLog(); toast(res === 'W' ? 'Victoria guardada' : 'Derrota guardada');
+  S.chosen = null; S.megaUsed = null; saveGame(g); renderPreview(); renderLog(); toast(res === 'W' ? 'Victoria guardada' : 'Derrota guardada');
 }
 
 /* ---------- calculator ---------- */
@@ -465,7 +473,7 @@ function renderSide(key) {
   const srcOpts = `<option value="">Cargar…</option>${S.team.map((t, i) => `<option value="t${i}">Mi ${esc(mon(t.id).es)}</option>`).join('')}${S.opp.map((o, j) => `<option value="o${j}">Rival: ${esc(mon(o.id).es)}</option>`).join('')}`;
   const abList = (s.mega && megaForItem(s.id, s.it) ? megaForItem(s.id, s.it).ab : m.ab);
   $('#c' + key).innerHTML = `<div class="lbl"><b>${key === 'A' ? 'Atacante' : 'Defensor'}</b><select data-cs="${key}" style="width:auto">${srcOpts}</select></div>
-    <div class="h">${spr(s.id, 56)}<div style="flex:1;display:grid;gap:4px"><input list="dlm" data-c="${key}" data-cf="id" value="${esc(m.es)}" aria-label="Pokémon"><div class="chips">${f.ty.map(tyChip).join('')}${megaForItem(s.id, s.it) ? `<label class="pill" style="display:flex;color:var(--ink);border:1px solid var(--line)"><input type="checkbox" style="width:auto;min-height:0" data-c="${key}" data-cf="mega"${s.mega ? ' checked' : ''}> Mega</label>` : ''}</div></div></div>
+    <div class="h">${spr(s.mega && megaForItem(s.id, s.it) ? megaForItem(s.id, s.it).id : s.id, 56)}<div style="flex:1;display:grid;gap:4px"><input list="dlm" data-c="${key}" data-cf="id" value="${esc(m.es)}" aria-label="Pokémon"><div class="chips">${f.ty.map(tyChip).join('')}${megaForItem(s.id, s.it) ? `<label class="pill" style="display:flex;color:var(--ink);border:1px solid var(--line)"><input type="checkbox" style="width:auto;min-height:0" data-c="${key}" data-cf="mega"${s.mega ? ' checked' : ''}> Mega</label>` : ''}</div></div></div>
     ${s.guess ? '<p class="small" style="margin:0;color:var(--warn)">Reparto supuesto (las hojas abiertas no publican los puntos): ajústalo si lo sabes.</p>' : ''}
     <div class="mv4"><label>Naturaleza<select data-c="${key}" data-cf="nat">${NATS.map(n => `<option value="${n}"${n === s.nat ? ' selected' : ''}>${esc(natEs(n))}</option>`).join('')}</select></label>
       <label>Objeto<input list="dli" data-c="${key}" data-cf="it" value="${esc(itEs(s.it))}"></label>
@@ -532,26 +540,41 @@ function exportSD(team) { return team.map(t => { const m = mon(t.id); const ev =
 function exportCH(team) { return team.map(t => { const m = mon(t.id), st = statsOf(t);
   return `${m.es}${t.it ? ' @ ' + itEs(t.it) : ''}\nHabilidad: ${abEs(t.ab)}\nNaturaleza: ${natEs(t.nat)}\nPuntos: ${SK.map((k, i) => SKES[i] + ' ' + (t.sp[k] || 0)).join(' · ')}\nEstadísticas (Nv. 50): ${SK.map(k => st[k]).join(' / ')}\n${t.mv.map(x => '- ' + mvEs(x)).join('\n')}`; }).join('\n\n'); }
 const codeBtn = code => code ? `<button data-code="${esc(code)}">Réplica: ${esc(code)}</button>` : '<button disabled title="Nadie ha publicado el código réplica de este equipo">Réplica: no disponible</button>';
+const MES = { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, oct:10, nov:11, dic:12 };
+const dateKey = s => { const m = String(s || '').match(/(\d{1,2})[-\/ ](\d{1,2}|[a-z]{3})/i); if (!m) return 0; const mo = isNaN(+m[2]) ? (MES[m[2].toLowerCase()] || 0) : +m[2]; return mo * 100 + +m[1]; };
+const winRate = t => { const n = String(t.rec || '').match(/\d+/g) || []; const w = +n[0] || 0, l = +n[1] || 0; return w + l ? w / (w + l) : 0; };
+const teamWords = (mons, extra) => mons.map(x => { const m = mon(x.id), g = megaById(x.mega || (megaForItem(x.id, x.it) || {}).id); return [m && m.es, m && m.en, x.id, g && g.es, g && g.en].join(' '); }).join(' ') + ' ' + extra;
+const matchQ = (txt, q) => !q.length || q.every(w => norm(txt).includes(w));
+const qWords = () => ($('#tq').value || '').split(/[\s,]+/).map(norm).filter(Boolean);
 function renderReplicas() {
-  const R = D.replicas || [];
-  $('#teamsSrc').textContent = R.length ? `${D.replicasSrc || 'Victory Road'}. ${R.length} equipos réplica: en Champions, «Equipos réplica» → introduce el código. Necesitas tener esos Pokémon reclutados. ${D.replicasNote || ''}` : 'Todavía no hay equipos réplica cargados. El robot diario los lee de Victory Road; se actualizan solos.';
-  $('#tlist').innerHTML = R.map(r => `<article class="card tc"><div class="lbl"><div><b>${esc(r.player)}</b></div><span class="badge">${esc(r.flag || '')}</span></div>
+  const R = D.replicas || [], q = qWords();
+  const list = R.filter(r => matchQ(teamWords(r.mons, r.player + ' ' + r.result), q));
+  $('#tsort').disabled = true;
+  $('#teamsSrc').textContent = R.length ? `${D.replicasSrc || 'Victory Road'}. ${list.length} de ${R.length} equipos réplica, en el orden de Victory Road (finales de torneos grandes, otros top cuts y ladder). En Champions: «Equipos réplica» → introduce el código; necesitas tener esos Pokémon reclutados. ${D.replicasNote || ''}` : 'Todavía no hay equipos réplica cargados. El robot diario los lee de Victory Road; se actualizan solos.';
+  $('#tlist').innerHTML = list.map(r => `<article class="card tc"><div class="lbl"><div><b>${esc(r.player)}</b></div><span class="badge">${esc(r.flag || '')}</span></div>
     <div class="small mut">${esc(r.result)}</div>
-    <div class="six">${r.mons.map(x => `<div>${mon(x.id) ? spr(x.id, 48) : ''}<span>${esc(x.mega && megaById(x.mega) ? megaById(x.mega).es : mon(x.id) ? mon(x.id).es : x.id)}</span></div>`).join('')}</div>
+    <div class="six">${r.mons.map(x => `<div>${spr(x.mega || x.id, 48)}<span>${esc(x.mega && megaById(x.mega) ? megaById(x.mega).es : mon(x.id) ? mon(x.id).es : x.id)}</span></div>`).join('')}</div>
     <div class="acts"><button class="pri" data-code="${esc(r.code)}">Copiar código ${esc(r.code)}</button></div>
-    <div class="small">${r.paste ? `<a href="${esc(r.paste)}" target="_blank" rel="noopener">Ver paste</a> · ` : ''}<a href="https://victoryroad.pro/champions-replica/" target="_blank" rel="noopener">Fuente: Victory Road</a></div></article>`).join('') || '<div class="empty">Sin equipos réplica todavía.</div>';
+    <div class="small">${r.paste ? `<a href="${esc(r.paste)}" target="_blank" rel="noopener">Ver paste</a> · ` : ''}<a href="https://victoryroad.pro/champions-replica/" target="_blank" rel="noopener">Fuente: Victory Road</a></div></article>`).join('') || `<div class="empty">${R.length ? 'Ningún equipo réplica coincide con la búsqueda.' : 'Sin equipos réplica todavía.'}</div>`;
 }
 function renderTeams() {
   if (S.teamFilter === 'rep') return renderReplicas();
-  const all = S.teamFilter === 'all'; const fmt = S.fmt === 'bo3' ? 'Bo3' : 'Bo1';
-  const list = D.teams.filter(t => all || t.fmt === fmt || t.src === 'propio' || (fmt === 'Bo1' && t.note));
-  $('#teamsSrc').textContent = `${D.teamsSrc}. ${all ? 'Mostrando todos' : 'Formato ' + fmt}: ${list.length} equipos. Las listas abiertas no publican los puntos de estadística: el reparto es una plantilla estándar: ajústalo en «Mi equipo» si conoces el real.`;
-  $('#tlist').innerHTML = list.map((t, k) => { const idx = D.teams.indexOf(t);
+  $('#tsort').disabled = false;
+  const all = S.teamFilter === 'all'; const fmt = S.fmt === 'bo3' ? 'Bo3' : 'Bo1', q = qWords(), sort = $('#tsort').value;
+  const inFmt = t => all || t.fmt === fmt || (fmt === 'Bo1' && t.note);
+  const fb = !all && !D.teams.some(inFmt);
+  let list = D.teams.filter(t => (fb || inFmt(t)) && matchQ(teamWords(t.mons, t.player + ' ' + t.ev), q));
+  const key = { win: t => winRate(t) * 1000 + (t.players || 0) / 1000, pop: t => t.pop || 0, new: t => dateKey(t.date), big: t => (t.players || 0) * 100 - (t.place || 0) }[sort] || (t => 0);
+  list = list.slice().sort((a, b) => key(b) - key(a));
+  const how = { win: 'por % de victorias del jugador en ese torneo', pop: 'por % de equipos parecidos en el meta (comparten 5 o más Pokémon)', new: 'del más reciente al más antiguo', big: 'por tamaño del torneo y puesto' }[sort];
+  $('#teamsSrc').textContent = `De dónde salen: ${D.teamsSrc}. ${all ? 'Todos los formatos' : fb ? 'Aún no hay equipos ' + fmt + ' de M-D, así que te enseño todos' : 'Formato ' + fmt}: ${list.length} equipos, ordenados ${how}. Las listas abiertas no publican los puntos: el reparto es una plantilla estándar que puedes ajustar en «Mi equipo».`;
+  $('#tlist').innerHTML = list.map(t => { const idx = D.teams.indexOf(t), wr = winRate(t);
     return `<article class="card tc"><div class="lbl"><div><b>${esc(t.player)}</b> <span class="small mut">${t.place ? t.place + '.º de ' + t.players : ''} ${t.rec ? '· ' + esc(t.rec) : ''}</span></div><span class="badge">${esc(t.fmt)}${t.note ? ' · ' + esc(t.note) : ''}</span></div>
       <div class="small mut">${esc(t.ev)} · ${esc(t.date)}${t.also ? ' · también: ' + esc(t.also.join(', ')) : ''}</div>
-      <div class="six">${t.mons.map(x => `<div>${spr(x.id, 48)}<span>${esc(mon(x.id).es)}</span></div>`).join('')}</div>
+      <div class="chips"><span class="pill" style="background:var(--okb);color:var(--ok)">${Math.round(wr * 100)} % victorias</span>${t.pop != null ? `<span class="pill" style="background:var(--pan)">${String(t.pop).replace('.', ',')} % del meta lo usa parecido</span>` : ''}</div>
+      <div class="six">${t.mons.map(x => `<div>${tspr(x, 48)}<span>${esc(mon(x.id).es)}</span></div>`).join('')}</div>
       <div class="acts"><button data-tsd="${idx}">Copiar Showdown</button>${codeBtn(t.code)}<button data-tst="${idx}">Estadísticas</button><button data-tuse="${idx}" class="pri">Usar como mi equipo</button></div>
-      <div id="tst${idx}"></div><a class="small" href="${esc(t.url)}" target="_blank" rel="noopener">Ver fuente ${t.src === 'propio' ? '(pokepast.es)' : '(Limitless)'}</a></article>`; }).join('');
+      <div id="tst${idx}"></div><a class="small" href="${esc(t.url)}" target="_blank" rel="noopener">Ver fuente (Limitless)</a></article>`; }).join('') || '<div class="empty">Ningún equipo coincide con la búsqueda.</div>';
 }
 function teamStats(idx) {
   const t = D.teams[idx], el = $('#tst' + idx); if (el.innerHTML) { el.innerHTML = ''; return; }
@@ -611,7 +634,7 @@ function renderTeam() {
   if (!$('#dlm')) document.body.insertAdjacentHTML('beforeend', `<datalist id="dlm">${D.mons.map(m => `<option value="${esc(m.es)}">`).join('')}</datalist><datalist id="dli">${ilist}</datalist><datalist id="dlv">${vlist}</datalist>`);
   if (!S.team.length) { $('#team').innerHTML = `<div class="empty" style="grid-column:1/-1"><p style="margin:0 0 10px">Aún no tienes equipo. Carga uno de los equipos reales del meta y cámbialo a tu gusto, o pega el tuyo arriba.</p><button class="pri" data-goto="teams">Ver equipos del meta</button></div>`; return; }
   $('#team').innerHTML = S.team.map((t, i) => { const m = mon(t.id) || D.mons[0], f = formOf(t), st = statsOf(t), left = 66 - spSum(t.sp);
-    return `<div class="card ed6"><div class="h">${spr(m.id, 56)}<div style="flex:1"><label>Pokémon<input list="dlm" data-t="${i}" data-f="id" value="${esc(m.es)}"></label></div></div>
+    return `<div class="card ed6"><div class="h">${tspr(t, 56)}<div style="flex:1"><label>Pokémon<input list="dlm" data-t="${i}" data-f="id" value="${esc(m.es)}"></label></div></div>
       <div class="chips">${f.ty.map(tyChip).join('')}${f !== m ? '<span class="pill" style="background:var(--red);color:#fff">Mega</span>' : ''}</div>
       <div class="mv4"><label>Objeto<input list="dli" data-t="${i}" data-f="it" value="${esc(itEs(t.it))}"></label>
       <label>Habilidad<select data-t="${i}" data-f="ab">${m.ab.map(a => `<option value="${a}"${a === t.ab ? ' selected' : ''}>${esc(abEs(a))}</option>`).join('')}</select></label>
@@ -643,13 +666,15 @@ function bind() {
   $$('[data-fmt]').forEach(b => b.onclick = () => { S.fmt = b.dataset.fmt; renderHeader(); renderPreview(); renderTeams(); save(); });
   $('#helper').onclick = () => { S.helper = !S.helper; renderHeader(); renderPreview(); if (S.view === 'calc') renderCalc(); save(); toast(S.helper ? 'Ayudante activado' : 'Modo torneo: ayudante apagado'); };
   $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'team') renderTeam(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
+  $('#tq').oninput = renderTeams; $('#tsort').onchange = renderTeams;
   $$('[data-tf]').forEach(b => b.onclick = () => { S.teamFilter = b.dataset.tf; $$('[data-tf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTeams(); });
   $('#q').oninput = renderBoard;
   $('#q').onkeydown = e => { if (e.key === 'Enter') { const b = $('#grid .gi[aria-disabled=false]'); if (b) { addOpp(b.dataset.add); $('#q').value = ''; renderBoard(); } } };
-  $('#clr').onclick = () => { S.opp = []; S.chosen = null; S.cell = null; renderPreview(); save(); };
-  $('#demo').onclick = () => { S.opp = []; ['indeedeef','farigiraf','rillaboom','sneasler','kingambit','incineroar'].forEach(addOpp); };
-  document.addEventListener('click', e => { const t = e.target.closest('[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-code],[data-tst],[data-tuse],[data-rpme],[data-chres]'); if (!t) return;
+  $('#clr').onclick = () => { S.megaUsed = null; S.opp = []; S.chosen = null; S.cell = null; renderPreview(); save(); };
+  $('#demo').onclick = () => { S.megaUsed = null; S.opp = []; ['indeedeef','farigiraf','rillaboom','sneasler','kingambit','incineroar'].forEach(addOpp); };
+  document.addEventListener('click', e => { const t = e.target.closest('[data-mu],[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-code],[data-tst],[data-tuse],[data-rpme],[data-chres]'); if (!t) return;
     const d = t.dataset;
+    if (d.mu !== undefined) { S.megaUsed = d.mu || null; S.chosen = null; renderPreview(); return; }
     if (d.goto) { const b = document.querySelector(`[data-view="${d.goto}"]`); if (b) b.click(); }
     else if (d.add) { addOpp(d.add); $('#q').value = ''; renderBoard(); }
     else if (d.ox) { S.opp.splice(+d.ox, 1); S.chosen = null; S.cell = null; renderPreview(); save(); }
