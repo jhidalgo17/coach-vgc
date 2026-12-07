@@ -1,0 +1,895 @@
+{
+"exact": {
+"Coach VGC · Reg M-D": "Coach VGC · Reg M-D",
+"Conectando con tu cuenta…": "Connecting to your account…",
+"Juego": "Game",
+"Formato": "Format",
+"Ayudante activado": "Helper on",
+"Secciones": "Sections",
+"Vista previa": "Team preview",
+"Previa": "Preview",
+"Calculadora": "Calculator",
+"Daño": "Damage",
+"Equipos": "Teams",
+"Repeticiones": "Replays",
+"Partidas": "Games",
+"Registro": "Log",
+"Mi equipo": "My team",
+"Equipo": "Team",
+"Rival": "Opponent",
+"Empezar 90 s": "Start 90 s",
+"Busca en español o inglés: «Indeedee», «Pelipper»…": "Search in English or Spanish: “Indeedee”, “Pelipper”…",
+"Buscar Pokémon": "Search Pokémon",
+"Vaciar": "Clear",
+"Pega la hoja abierta del rival (formato Showdown o Champions)": "Paste your opponent's open team sheet (Showdown or Champions format)",
+"Pegar hoja del rival": "Paste opponent sheet",
+"Carga un rival de prueba para ver cómo funciona": "Load a sample opponent to see how it works",
+"Rival de ejemplo": "Sample opponent",
+"Pokémon legales en M-D": "Pokémon legal in M-D",
+"— TU EQUIPO —": "— YOUR TEAM —",
+"Qué llevar": "What to bring",
+"Duelos uno a uno": "One-on-one matchups",
+"○ le ganas · – depende · ✕ te gana. Toca una casilla para ver el detalle y abrirla en la calculadora.": "○ you win · – it depends · ✕ it wins. Tap a cell for the details and to open it in the calculator.",
+"Reglas de mesa": "Table rules",
+"Lo que el rival puede hacer según su hoja y lo que hay que vigilar.": "What the opponent can do according to their sheet, and what to watch out for.",
+"Modo torneo: ayudante desactivado.": "Tournament mode: helper off.",
+"No se muestran planes, duelos, reglas ni calculadora; solo el temporizador y el registro de la partida. Actívalo de nuevo con el interruptor de arriba cuando entrenes.": "No plans, matchups, rules or calculator are shown; only the timer and the game log. Turn it back on with the switch above when you practise.",
+"Serie Bo3": "Bo3 set",
+"Nueva serie": "New set",
+"En cada partida toca a los suyos: 1 toque = lo trajo, 2 = abrió con él, 3 = quitar. Lo que ya ha traído pesa más, pero suponemos que puede traer los seis.": "In each game tap their Pokémon: 1 tap = brought it, 2 = led with it, 3 = clear. What they have already brought weighs more, but we assume they can bring any of the six.",
+"Calculadora Champions": "Champions calculator",
+"Fórmula de Showdown con los datos de Champions de hoy. Contrastada tirada a tirada con la Calculadora NCP en 9 casos (9 iguales).": "Showdown's formula with today's Champions data. Checked roll by roll against the NCP calculator in 9 cases (all 9 identical).",
+"Ayudante desactivado.": "Helper off.",
+"La calculadora está oculta en modo torneo.": "The calculator is hidden in tournament mode.",
+"Intercambiar atacante y defensor": "Swap attacker and defender",
+"Movimiento y campo": "Move and field",
+"Movimiento": "Move",
+"Equipos reales de M-D": "Real M-D teams",
+"Filtro": "Filter",
+"Formato actual": "Current format",
+"Todos": "All",
+"Réplicas": "Rental teams",
+"Busca por Pokémon, jugador o torneo (p. ej. «Floette Sneasler»)": "Search by Pokémon, player or tournament (e.g. “Floette Sneasler”)",
+"Buscar equipos": "Search teams",
+"Ordenar": "Sort",
+"Mejor % de victorias": "Best win rate",
+"Arquetipo más usado": "Most used archetype",
+"Más recientes": "Most recent",
+"Torneo más grande": "Biggest tournament",
+"Analizar repetición": "Analyse replay",
+"Showdown: abre la repetición, pulsa «Download» y sube el archivo aquí, o añade": "Showdown: open the replay, press “Download” and upload the file here, or add",
+"al final del enlace, copia todo y pégalo.": "to the end of the link, copy everything and paste it.",
+"También puedes pegarme el enlace en el chat del proyecto y la analizo yo.": "You can also paste the link in the project chat and I'll analyse it.",
+"Tu nombre en Showdown": "Your Showdown name",
+"Archivo de la repetición (.html, .log o .json)": "Replay file (.html, .log or .json)",
+"…o pega el enlace de la repetición o el log": "…or paste the replay link or the log",
+"Analizar": "Analyse",
+"Probar con una partida real de M-D": "Try a real M-D game",
+"Pokémon Champions no permite exportar el registro de un combate. Lo más cómodo: marca la partida en la Previa («Partida en curso»), con o sin ayudante. Aquí puedes añadir lo que pasó; se guarda junto al rival y lo que marcaste en la Previa.": "Pokémon Champions can't export a battle log. The easiest way: mark the game in Preview (“Current game”), with or without the helper. Here you can add what happened; it's saved with the opponent and what you marked in Preview.",
+"Si grabas el combate con la Switch, pásame el vídeo en el chat y lo analizo.": "If you record the battle on your Switch, send me the video in the chat and I'll analyse it.",
+"Qué pasó (turnos clave, errores que viste)": "What happened (key turns, mistakes you noticed)",
+"T1 abrí Whimsicott + Garchomp, él Indeedee + Kingambit; Sorpresa falló por Campo Psíquico…": "T1 I led Whimsicott + Garchomp, they led Indeedee + Kingambit; Fake Out failed because of Psychic Terrain…",
+"Guardar victoria": "Save win",
+"Guardar derrota": "Save loss",
+"El análisis aparecerá aquí.": "The analysis will appear here.",
+"Tu registro real": "Your real record",
+"Copia el registro como texto": "Copy the log as text",
+"Copiar registro": "Copy log",
+"Borrar": "Delete",
+"La fuerza del plan es una etiqueta; lo que cuenta es cuánto ganas tú con cada etiqueta. En «Llevé», el borde rojo marca tu lead; en «Rival», los que no trajo salen apagados.": "Plan strength is only a label; what counts is how often you win with each label. In “Brought”, the red outline marks your lead; in “Opponent”, the ones they didn't bring are dimmed.",
+"Fecha": "Date",
+"Llevé": "Brought",
+"Fuerza": "Strength",
+"Resultado": "Result",
+"Causa": "Cause",
+"Copiar Showdown": "Copy Showdown",
+"Copiar ficha": "Copy sheet",
+"Vaciar equipo": "Clear team",
+"Código réplica de tu equipo (opcional)": "Your team's rental code (optional)",
+"Copiar código": "Copy code",
+"«Copiar ficha» copia el equipo en texto (español, puntos y estadísticas) para montarlo a mano en Champions, que no importa texto. Puntos de estadística de Champions: 66 en total, máximo 32 por estadística. Las estadísticas a nivel 50 se calculan con la fórmula exacta del juego.": "“Copy sheet” copies the team as text (points and stats) so you can build it by hand in Champions, which can't import text. Champions stat points: 66 in total, 32 max per stat. Level 50 stats use the game's exact formula.",
+"Pegar equipo (formato Showdown o Champions)": "Paste team (Showdown or Champions format)",
+"Acepta nombres en inglés o en español. En Showdown para Champions los «EVs» son los puntos (0-32).": "English or Spanish names are fine. In Showdown's Champions format, “EVs” are the stat points (0-32).",
+"Importar": "Import",
+"Fuentes": "Sources",
+"Legalidad, estadísticas, movimientos y fórmula de estadísticas: Pokémon Showdown, formatos «[Gen 9 Champions] VGC 2026 Reg M-D» y «(Bo3)», 7-dic-2026. Cálculo de daño: motor de @smogon/calc 0.12 con esos datos. Nombres en español y sprites 2D: PokeAPI.": "Legality, stats, moves and stat formula: Pokémon Showdown, formats “[Gen 9 Champions] VGC 2026 Reg M-D” and “(Bo3)”, 7 Dec 2026. Damage: the @smogon/calc 0.12 engine with that data. Names and 2D sprites: PokeAPI.",
+"Ayúdanos a mejorarlo": "Help us improve it",
+"¿Echas algo en falta o has visto un fallo?": "Missing something or found a bug?",
+"Cuéntanoslo en GitHub": "Tell us on GitHub",
+"(necesitas una cuenta gratuita). Lo revisamos a diario.": "(you need a free account). We check it every day.",
+"Límites": "Limits",
+"La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». En torneos oficiales, usa el modo torneo (ayudante apagado).": "Team preview reasons from types, stats and mechanics; for damage numbers, use the calculator. New Champions abilities the engine doesn't know are marked “approximate”. In official tournaments, use tournament mode (helper off).",
+"Hoja del rival": "Opponent's team sheet",
+"Pega su equipo en formato Showdown (por ejemplo, el pokepaste de su hoja abierta) o en el de Champions. Cargo sus seis con objeto, habilidad y movimientos reales, y el coach y la calculadora dejan de suponer.": "Paste their team in Showdown format (for example, the pokepaste of their open team sheet) or in Champions format. I load their six with their real items, abilities and moves, so the coach and the calculator stop guessing.",
+"Cancelar": "Cancel",
+"Cargar rival": "Load opponent",
+"Atq": "Atk",
+"AtEsp": "SpA",
+"DefEsp": "SpD",
+"Vel": "Spe",
+"PS": "HP",
+"Copiado": "Copied",
+"No se pudo copiar": "Couldn't copy",
+"No se pudo guardar en tu cuenta; queda en este navegador.": "Couldn't save to your account; it stays in this browser.",
+"Partida guardada solo en este navegador.": "Game saved in this browser only.",
+"Versión web: tus datos se guardan en este dispositivo.": "Web version: your data is saved on this device.",
+"Sin cuenta: los datos se guardan solo en este navegador.": "No account: data is saved in this browser only.",
+"Tu cuenta tarda en responder; de momento uso los datos de este navegador.": "Your account is slow to respond; using this browser's data for now.",
+"Guardado en tu cuenta de Claude: lo ves en el móvil y el ordenador, y Claude puede leer tus partidas.": "Saved to your Claude account: you see it on your phone and computer, and Claude can read your games.",
+"Enviar a Claude": "Send to Claude",
+"Sin conexión con tu cuenta: los datos se guardan en este navegador.": "No connection to your account: data is saved in this browser.",
+"Modo torneo": "Tournament mode",
+"Aún ninguna": "None yet",
+"Ningún Pokémon legal coincide.": "No legal Pokémon matches.",
+"Primero elige tu equipo: carga uno de los equipos del meta o pega el tuyo.": "First choose your team: load one of the meta teams or paste yours.",
+"Ver equipos del meta": "See meta teams",
+"Pegar mi equipo": "Paste my team",
+"Añade al menos dos Pokémon del rival (mejor los seis) y aparecerán los tres mejores planes.": "Add at least two of the opponent's Pokémon (ideally all six) and the three best plans will appear.",
+"Elegido.": "Chosen.",
+"Ya está marcado en «Partida en curso»; al acabar, marca el resultado ahí.": "It's already marked in “Current game”; when you finish, mark the result there.",
+"Llevo este plan": "I'm bringing this plan",
+"Puntuación relativa al mejor plan": "Score relative to the best plan",
+"Abre": "Lead",
+"Detrás": "Back",
+"Sets según uso de torneos y listas reales; corrígelos con su hoja tocando su icono.": "Sets based on tournament usage and real lists; correct them from their sheet by tapping their icon.",
+"Calcular daño exacto": "Calculate exact damage",
+"Añade rivales.": "Add opponents.",
+"Campo Psíquico": "Psychic Terrain",
+"Campo Psíquico:": "Psychic Terrain:",
+"Sorpresa, Golpe Bajo, Acua Jet y demás prioridad fallan contra objetivos en el suelo. Abre sin depender de ellos.": "Fake Out, Sucker Punch, Aqua Jet and other priority moves fail against grounded targets. Lead without relying on them.",
+"bloquea tu prioridad contra él y su compañero.": "blocks your priority against it and its partner.",
+"si tumbar al setter deja entrar gratis a su atacante, no lo hagas; agota los turnos con Protección y cambios. Ten a mano Mofa, Sorpresa o Sellar.": "if knocking out the setter lets their attacker in for free, don't; stall the turns with Protect and switches. Keep Taunt, Fake Out or Imprison handy.",
+"dura 4 turnos contando el de uso; si no puedes responder, gasta turnos con Protección.": "lasts 4 turns including the turn it's used; if you can't answer it, stall with Protect.",
+"Intimidación": "Intimidate",
+"Competitivo y Tenacidad la castigan; cuenta la bajada en tus cálculos físicos.": "Defiant and Competitive punish it; account for the drop in your physical calcs.",
+"antes de un ataque en área, mira si la tiene en campo.": "before using a spread move, check whether it's on the field.",
+"Redirección": "Redirection",
+"tus ataques a un solo objetivo irán a él; usa ataques en área o tumba primero al que redirige.": "your single-target attacks will go into it; use spread moves or knock out the redirector first.",
+"Campo de Hierba": "Grassy Terrain",
+"Campo de Hierba:": "Grassy Terrain:",
+"Terremoto hace la mitad a objetivos en el suelo y su Fitoimpulso tiene prioridad.": "Earthquake does half damage to grounded targets and their Grassy Glide gets priority.",
+"Clima": "Weather",
+"Guerra de clima:": "Weather war:",
+"gana el último en entrar. Si su setter puede volver a sacar su clima, retrasa la Mega de Charizard Y.": "the last one in wins. If their setter can bring its weather back, delay Charizard Y's Mega Evolution.",
+"Comandar": "Commander",
+"Dondozo + Tatsugiri:": "Dondozo + Tatsugiri:",
+"en M-D, con Comandar, lo que apunta al hueco de Tatsugiri va a Dondozo y los ataques en área le pegan sin reducción.": "in M-D, with Commander, attacks aimed at Tatsugiri's slot go into Dondozo and spread moves hit it without the spread reduction.",
+"Vozarrón y demás sonido no le afectan.": "Hyper Voice and other sound moves don't affect it.",
+"inmune a tus movimientos de estado (Otra Vez, Mofa…).": "immune to your status moves (Encore, Taunt…).",
+"Bromista:": "Prankster:",
+"tus movimientos de estado con prioridad no afectan a sus Pokémon de tipo Siniestro.": "your status moves boosted by priority don't affect their Dark-type Pokémon.",
+"Golpe Bajo:": "Sucker Punch:",
+"falla si cambian o usan estado. No lo repitas si ya lo han visto.": "fails if they switch or use a status move. Don't repeat it if they've already seen it.",
+"Dos jugadas igual de buenas:": "Two equally good plays:",
+"elige la que hace algo; Protección «por si acaso» suele regalar el turno.": "pick the one that does something; a “just in case” Protect usually gives away the turn.",
+"¿Dudas quién es más rápido?": "Not sure who's faster?",
+"Compruébalo con una jugada segura antes de comprometerte.": "Check with a safe play before committing.",
+"Nada especial detectado.": "Nothing special detected.",
+"Apunta 3 líneas antes de la siguiente.": "Write down 3 lines before the next game.",
+"Ganaste la anterior:": "You won the last one:",
+"espera que adapten su vista previa contra tu lead. Si repites, que sea a propósito; el plan 2 es tu alternativa.": "expect them to adapt their team preview to your lead. If you repeat it, do it on purpose; plan 2 is your alternative.",
+"Perdiste la anterior:": "You lost the last one:",
+"marca la causa (equipo, vista previa, juego o suerte) antes de cambiar nada.": "mark the cause (team, team preview, play or luck) before changing anything.",
+"Ya han traído:": "Already brought:",
+"Abre siempre igual:": "Always leads the same:",
+"prepara la respuesta directa a esa lead.": "prepare the direct answer to that lead.",
+"Partida 1:": "Game 1:",
+"juega tu plan más sólido y apunta qué trae y con qué abre.": "play your most solid plan and note what they bring and lead with.",
+"Tú: qué llevaste": "You: what you brought",
+"Sin equipo propio: se guardarán solo el rival y el resultado.": "No team of your own: only the opponent and the result will be saved.",
+"Lo que trae el rival se marca en la serie Bo3, más abajo.": "What the opponent brings is marked in the Bo3 set, further down.",
+"Rival: qué trajo": "Opponent: what they brought",
+"T2 Protección en el lado equivocado; su Incineroar llevaba Baya Zidra…": "T2 Protect on the wrong side; their Incineroar had a Sitrus Berry…",
+"Notas (opcional)": "Notes (optional)",
+"Gané": "I won",
+"Perdí": "I lost",
+"Megaevolución en su hoja": "Mega Evolution on their sheet",
+"Sin Mega": "No Mega",
+"Hoja real:": "Real sheet:",
+"Marca lo que lleva según su hoja": "Mark what they have according to their sheet",
+"Aplicar": "Apply",
+"Victoria guardada en tu registro": "Win saved to your log",
+"Derrota guardada en tu registro": "Loss saved to your log",
+"Cargar…": "Load…",
+"Naturaleza": "Nature",
+"Objeto": "Item",
+"Habilidad": "Ability",
+"Estado": "Status",
+"Sano": "Healthy",
+"Quemado": "Burned",
+"Envenenado": "Poisoned",
+"Paralizado": "Paralysed",
+"PS actuales %": "Current HP %",
+"Ninguno": "None",
+"Campo": "Field",
+"Clima/campo puestos por las habilidades; cámbialos si no aplica.": "Weather/terrain set by abilities; change them if they don't apply.",
+"KO seguro de un golpe": "Guaranteed OHKO",
+"peor caso": "worst case",
+"la curación del Campo de Hierba": "Grassy Terrain recovery",
+"Restos": "Leftovers",
+"Baya Zidra": "Sitrus Berry",
+"Elige un movimiento de daño.": "Pick a damaging move.",
+"Copiar": "Copy",
+"Sus ataques": "Their attacks",
+"Nadie ha publicado el código réplica de este equipo": "Nobody has published this team's rental code",
+"Réplica: no disponible": "Rental code: not available",
+"campeón": "champion",
+"finalista": "finalist",
+"Todavía no hay equipos réplica cargados. El robot diario los lee de Victory Road; se actualizan solos.": "No rental teams loaded yet. The daily robot reads them from Victory Road; they update automatically.",
+"Ver paste": "View paste",
+"Fuente: Victory Road": "Source: Victory Road",
+"por % de victorias del jugador en ese torneo": "by the player's win rate at that tournament",
+"por % de equipos parecidos en el meta (comparten 5 o más Pokémon)": "by the share of similar teams in the meta (5 or more Pokémon in common)",
+"del más reciente al más antiguo": "from newest to oldest",
+"por tamaño del torneo y puesto": "by tournament size and placing",
+"Estadísticas": "Stats",
+"Usar como mi equipo": "Use as my team",
+"Ver fuente (Limitless)": "View source (Limitless)",
+"Ningún equipo coincide con la búsqueda.": "No team matches your search.",
+"Ningún equipo réplica coincide con la búsqueda.": "No rental team matches your search.",
+"Sin equipos réplica todavía.": "No rental teams yet.",
+"Copiar ficha para montarlo a mano en Champions": "Copy sheet to build it by hand in Champions",
+"No parece un log de Showdown. Sube el archivo descargado o pega el texto del enlace terminado en .log.": "This doesn't look like a Showdown log. Upload the downloaded file or paste the text of the link ending in .log.",
+"¿Cuál de los dos jugadores eres tú?": "Which of the two players are you?",
+"Así sé desde qué lado analizar la partida. Lo apunto como tu nombre en Showdown y no te lo vuelvo a preguntar.": "That way I know which side to analyse. I'll save it as your Showdown name and won't ask again.",
+"Partida de ejemplo": "Sample game",
+"Causa probable según los datos:": "Likely cause according to the data:",
+"Tu lead y tus cuatro": "Your lead and your four",
+"Su lead y sus cuatro (de seis)": "Their lead and their four (of six)",
+"Pensando…": "Thinking…",
+"Demasiadas consultas seguidas; prueba en un rato.": "Too many requests in a row; try again in a while.",
+"No se pudo consultar a Claude desde la página.": "Couldn't ask Claude from the page.",
+"En un chat del proyecto Pokémon escribe «revisa mis partidas»: las paso a tu hoja de matchups y te digo qué patrones veo.": "In a Pokémon project chat, write “review my games”: I'll add them to your matchup sheet and tell you what patterns I see.",
+"Todas tus partidas están ya en tu hoja.": "All your games are already in your sheet.",
+"Alta": "High",
+"Media": "Medium",
+"Baja": "Low",
+"alta": "high",
+"media": "medium",
+"baja": "low",
+"Elige un plan, juega y marca el resultado, o guarda una repetición.": "Pick a plan, play and mark the result, or save a replay.",
+"Tus seis coinciden con el equipo réplica de": "Your six match the rental team of",
+"(comprueba objetos y movimientos al cargarlo).": "(check items and moves when you load it).",
+"En Champions: «Equipos réplica» → introducir código. Pásaselo a quien quieras que juegue tu equipo.": "In Champions: “Rental Teams” → enter code. Share it with anyone you want to play your team.",
+"Solo sirve para tener a mano el código de tu equipo: en Champions, guarda el equipo como réplica, pega aquí el código que te da el juego y podrás copiarlo y compartirlo cuando quieras. Si cargas un equipo del meta que tenga código, se rellena solo.": "It just keeps your team's code at hand: in Champions, save the team as a rental team, paste the code the game gives you here and you can copy and share it whenever you like. If you load a meta team that has a code, it fills in by itself.",
+"Aún no tienes equipo. Carga uno de los equipos reales del meta y cámbialo a tu gusto, o pega el tuyo arriba.": "You don't have a team yet. Load one of the real meta teams and tweak it, or paste yours above.",
+"Modo torneo: ayudante apagado": "Tournament mode: helper off",
+"No he reconocido ningún Pokémon legal. Revisa que cada Pokémon vaya separado por una línea en blanco.": "I didn't recognise any legal Pokémon. Check that each Pokémon is separated by a blank line.",
+"Hoja del rival cargada": "Opponent sheet loaded",
+"Equipo cargado en «Mi equipo»": "Team loaded into “My team”",
+"Guardado en tu registro": "Saved to your log",
+"Pulsa otra vez para vaciar": "Press again to clear",
+"Equipo importado.": "Team imported.",
+"Pulsa otra vez: borra el registro": "Press again: deletes the log",
+"Sin partidas.": "No games.",
+"Ya me has pasado todas tus partidas": "You've already sent me all your games",
+"al final del enlace, copia todo el texto y pégalo aquí.": "to the end of the link, copy all the text and paste it here.",
+"Descargando la repetición…": "Downloading the replay…",
+"No he podido descargar la repetición: revisa que el enlace sea correcto y que tengas conexión. Si sigue fallando, ábrela, pulsa «Download» y sube el archivo, o añade .log al enlace y pega el texto.": "I couldn't download the replay: check that the link is right and that you're online. If it keeps failing, open it, press “Download” and upload the file, or add .log to the link and paste the text.",
+"No se pudo cargar el ejemplo": "Couldn't load the example",
+"Guardado": "Saved",
+"Reiniciar": "Restart",
+"No se han podido cargar los datos. Recarga la página.": "Couldn't load the data. Reload the page.",
+"Terremoto sin dañar al compañero": "Earthquake without hitting its partner",
+"Terremoto golpea a tu compañero de lead": "Earthquake hits your lead partner",
+"Tu lead depende de prioridad y su Campo Psíquico la anula": "Your lead relies on priority and their Psychic Terrain cancels it",
+"Lead preparada para cortar Espacio Raro": "Lead ready to stop Trick Room",
+"Nada para frenar Espacio Raro (Mofa, Sorpresa, Sellar o Espacio Raro propio)": "Nothing to stop Trick Room (Taunt, Fake Out, Imprison or your own Trick Room)",
+"Sin control de velocidad ni prioridad contra su Viento Afín": "No speed control or priority against their Tailwind",
+"Comandar: nadie de tus 4 pega fuerte a Dondozo": "Commander: none of your 4 hits Dondozo hard",
+"vista previa": "team preview",
+"equipo": "team",
+"juego": "play",
+"suerte": "luck",
+"empate": "speed tie",
+"lluvia": "rain",
+"arena": "sand",
+"nieve": "snow",
+"sol": "sun",
+"Victoria": "Win",
+"Derrota": "Loss",
+"sin marcar": "not marked",
+"repetición": "replay",
+"modo torneo": "tournament mode",
+"No megaevolucionaste.": "You didn't Mega Evolve.",
+"lo hiciste tú, cayó su": "you got it, down went their",
+"el rival tumbó a tu": "the opponent knocked out your",
+"Partida en curso": "Current game",
+"Ya está en tu hoja": "Already in your sheet",
+"✓ hoja": "✓ sheet",
+"Aún no tienes partidas con planes de fuerza alta": "You have no games with high-strength plans yet",
+"Sin datos de uso: marca lo que veas en su hoja abierta.": "No usage data: mark what you see on their open team sheet.",
+"Elige": "Pick",
+"Rival cargado.": "Opponent loaded.",
+"sin objeto": "no item",
+"Ver equipos": "See teams",
+"Idioma / Language": "Language",
+"Análisis": "Analysis",
+"Usa": "Uses",
+"Champions no exporta registros": "Champions doesn't export logs",
+"Elige tu equipo para ver los duelos.": "Choose your team to see the matchups.",
+"Reparto supuesto (las hojas abiertas no publican los puntos): ajústalo si lo sabes.": "Assumed spread (open team sheets don't publish stat points): adjust it if you know it.",
+"Psíquico": "Psychic",
+"Eléctrico": "Electric",
+"Hierba": "Grassy",
+"Niebla": "Misty",
+"Lluvia": "Rain",
+"Arena": "Sand",
+"Nieve": "Snow",
+"Sol": "Sun",
+"Sol intenso": "Harsh sun",
+"Crítico": "Critical hit",
+"Reflejo": "Reflect",
+"Pantalla de Luz": "Light Screen",
+"Velo Aurora": "Aurora Veil",
+"Compiescolta": "Friend Guard",
+"Refuerzo": "Helping Hand",
+"Solo un objetivo": "Single target",
+"Atacante": "Attacker",
+"Defensor": "Defender",
+"Cambios Atq/AtEsp": "Atk/SpA boosts",
+"Cambios Def/DefEsp": "Def/SpD boosts",
+"Otros": "Others",
+"Sin KO en 4 golpes": "No KO in 4 hits",
+"(en área, ×0,75)": "(spread, ×0.75)",
+"Partida 1": "Game 1",
+"Partida 2": "Game 2",
+"Partida 3": "Game 3",
+"En juego": "In progress",
+"Partida actual": "Current game",
+"Ir a esta partida": "Go to this game",
+"Arriba la estadística a nivel 50, debajo los puntos. Reparto de plantilla (no publicado por el jugador).": "Level 50 stat on top, stat points below. Template spread (not published by the player).",
+"Arriba la estadística a nivel 50, debajo los puntos.": "Level 50 stat on top, stat points below.",
+"Revísala tú: el log no ve tus intenciones.": "Check it yourself: the log can't see your intentions.",
+". Revísala tú: el log no ve tus intenciones.": ". Check it yourself: the log can't see your intentions.",
+" (ya estaba activo o no se cumplían sus condiciones)": " (it was already active or its conditions weren't met)",
+" por habilidad": " because of an ability",
+"sin mega": "no Mega"
+},
+"patterns": [
+[
+"Fuerza {0}",
+"{0} strength"
+],
+[
+"Tiradas: {0}",
+"Rolls: {0}"
+],
+[
+"Plan {0#}",
+"Plan {0}"
+],
+[
+"{0} · {1#} % de equipos",
+"{0} · {1}% of teams"
+],
+[
+"{0} tras {1}",
+"{0} after {1}"
+],
+[
+"KO seguro en {0#} golpes",
+"Guaranteed {0}HKO"
+],
+[
+"{0#} % de KO de un golpe",
+"{0}% chance to OHKO"
+],
+[
+"{0#} % de KO en {1#} golpes",
+"{0}% chance to {1}HKO"
+],
+[
+"KO posible en {0#} golpes",
+"Possible {0}HKO"
+],
+[
+"· {0} PS de {1}",
+"· {0} HP of {1}"
+],
+[
+"{0} PS de {1}",
+"{0} HP of {1}"
+],
+[
+"Rival: {0}",
+"Opponent: {0}"
+],
+[
+"Mi {0}",
+"My {0}"
+],
+[
+"Set más usado en torneos (Limitless, {0#} equipos): {1}",
+"Most used set in tournaments (Limitless, {0} teams): {1}"
+],
+[
+"Set más usado en torneos (Limitless): {0}",
+"Most used set in tournaments (Limitless): {0}"
+],
+[
+"En {0#} listas reales de esta semana: {1}",
+"In {0} real lists this week: {1}"
+],
+[
+"Set más usado (Pikalytics): {0}",
+"Most used set (Pikalytics): {0}"
+],
+[
+"Hoja real: {0}",
+"Real sheet: {0}"
+],
+[
+"Primer KO en el turno {0}: lo hiciste tú, cayó su {1}.",
+"First KO on turn {0}: you got it, down went their {1}."
+],
+[
+"Primer KO en el turno {0}: el rival tumbó a tu {1}.",
+"First KO on turn {0}: the opponent knocked out your {1}."
+],
+[
+"KOs: tú {0} · él {1}. {2} Suerte: {3} golpes de mala suerte para ti, {4} para él.",
+"KOs: you {0} · them {1}. {2} Luck: {3} unlucky hits for you, {4} for them."
+],
+[
+"KOs: tú {0} · él {1}.",
+"KOs: you {0} · them {1}."
+],
+[
+"Suerte: {0} golpes de mala suerte para ti, {1} para él.",
+"Luck: {0} unlucky hits for you, {1} for them."
+],
+[
+"{0} usó {1} dos turnos seguidos y falló.",
+"{0} used {1} two turns in a row and it failed."
+],
+[
+"{0} usó {1} contra {2}, que se protegió.",
+"{0} used {1} into {2}, which protected."
+],
+[
+"Golpe Bajo de {0} falló: el objetivo no atacó (cambió, se protegió o usó estado).",
+"{0}'s Sucker Punch failed: the target didn't attack (it switched, protected or used a status move)."
+],
+[
+"Sucker Punch de {0} falló: el objetivo no atacó (cambió, se protegió o usó estado).",
+"{0}'s Sucker Punch failed: the target didn't attack (it switched, protected or used a status move)."
+],
+[
+"Sorpresa de {0} falló: solo funciona el primer turno en campo.",
+"{0}'s Fake Out failed: it only works on its first turn on the field."
+],
+[
+"Fake Out de {0} falló: solo funciona el primer turno en campo.",
+"{0}'s Fake Out failed: it only works on its first turn on the field."
+],
+[
+"{0} de {1} falló (ya estaba activo o no se cumplían sus condiciones).",
+"{1}'s {0} failed (it was already active or its conditions weren't met)."
+],
+[
+"{0} de {1} falló por precisión.",
+"{1}'s {0} missed."
+],
+[
+"{0} de {1} falló.",
+"{1}'s {0} failed."
+],
+[
+"{0} de {1} no afectó a {2} (inmune por habilidad).",
+"{1}'s {0} didn't affect {2} (immune because of an ability)."
+],
+[
+"{0} de {1} no afectó a {2} (inmune).",
+"{1}'s {0} didn't affect {2} (immune)."
+],
+[
+"Campo Psíquico bloqueó la prioridad de {0} ({1}).",
+"Psychic Terrain blocked {0}'s priority ({1})."
+],
+[
+"La prioridad de {0} quedó bloqueada ({1}).",
+"{0}'s priority was blocked ({1})."
+],
+[
+"{0} de {1} dañó a tu compañero {2}.",
+"{1}'s {0} hit your partner {2}."
+],
+[
+"Crítico rival: {0} de {1}.",
+"Opponent crit: {1}'s {0}."
+],
+[
+"Doble ataque a {0} mientras se protegía: turno perdido entero.",
+"Double-targeted {0} while it protected: a whole turn wasted."
+],
+[
+"Entrada de {0} recibió un golpe supereficaz ese mismo turno.",
+"{0} switched in and took a super-effective hit that same turn."
+],
+[
+"Causa probable según los datos: {0}. Revísala tú: el log no ve tus intenciones.",
+"Likely cause according to the data: {0}. Check it yourself: the log can't see your intentions."
+],
+[
+"Campo Psíquico: {0} pierden su prioridad ({1})",
+"Psychic Terrain: {0} lose their priority ({1})"
+],
+[
+"Campo Psíquico: {0} pierde su prioridad ({1})",
+"Psychic Terrain: {0} loses its priority ({1})"
+],
+[
+"Campo Psíquico · {0}",
+"Psychic Terrain · {0}"
+],
+[
+"Intimidación · {0}",
+"Intimidate · {0}"
+],
+[
+"Redirección · {0}",
+"Redirection · {0}"
+],
+[
+"Campo de Hierba · {0}",
+"Grassy Terrain · {0}"
+],
+[
+"Espacio Raro · {0}",
+"Trick Room · {0}"
+],
+[
+"Viento Afín · {0}",
+"Tailwind · {0}"
+],
+[
+"Vasta Guardia · {0}",
+"Wide Guard · {0}"
+],
+[
+"Clima · {0}",
+"Weather · {0}"
+],
+[
+"Comandar · {0}",
+"Commander · {0}"
+],
+[
+"· detrás {0}",
+"· back {0}"
+],
+[
+"detrás {0}",
+"back {0}"
+],
+[
+"El rival lleva {0} megapiedras y solo una puede megaevolucionar. ¿Cuál lo ha hecho?",
+"The opponent has {0} Mega Stones and only one can Mega Evolve. Which one did?"
+],
+[
+"{0} de {1} Pokémon legales. Arriba, los más usados en torneos {2} ({3}).",
+"{0} of {1} legal Pokémon. Most used in {2} tournaments on top ({3})."
+],
+[
+"Tu registro con planes de fuerza {0}: {1}-{2} ({3} %)",
+"Your record with {0}-strength plans: {1}-{2} ({3}%)"
+],
+[
+"Aún no tienes partidas con planes de fuerza {0}",
+"You have no games with {0}-strength plans yet"
+],
+[
+"{0} de sus Pokémon no tienen datos de uso: toca su icono y marca lo que diga su hoja.",
+"{0} of their Pokémon have no usage data: tap their icon and mark what their sheet says."
+],
+[
+"Espacio Raro ({0}):",
+"Trick Room ({0}):"
+],
+[
+"Viento Afín ({0}):",
+"Tailwind ({0}):"
+],
+[
+"Intimidación ({0}):",
+"Intimidate ({0}):"
+],
+[
+"Vasta Guardia ({0}):",
+"Wide Guard ({0}):"
+],
+[
+"Redirección ({0}):",
+"Redirection ({0}):"
+],
+[
+"Insonorizar ({0}):",
+"Soundproof ({0}):"
+],
+[
+"Cuerpo Áureo ({0}):",
+"Good as Gold ({0}):"
+],
+[
+"Serie {0} {1}-{2}.",
+"Set {0} {1}-{2}."
+],
+[
+"{0}. Pesan más, pero pueden traer los seis.",
+"{0}. They weigh more, but they can bring any of the six."
+],
+[
+"En {0} listas reales de esta semana",
+"In {0} real lists this week"
+],
+[
+"Set más usado en torneos (Limitless{0})",
+"Most used set in tournaments (Limitless{0})"
+],
+[
+", {0} equipos",
+", {0} teams"
+],
+[
+"Puntos libres: {0} de 66",
+"Free points: {0} of 66"
+],
+[
+"KO seguro en {0} golpes",
+"Guaranteed {0}HKO"
+],
+[
+"{0} % de KO de un golpe",
+"{0}% chance to OHKO"
+],
+[
+"{0} % de KO en {1} golpes",
+"{0}% chance to {1}HKO"
+],
+[
+"KO posible en {0} golpes",
+"Possible {0}HKO"
+],
+[
+"tras {0}",
+"after {0}"
+],
+[
+"· {0} de 16 tiradas debilitan",
+"· {0} of 16 rolls KO"
+],
+[
+"Velocidad: {0} {1} · {2} {3} → {4} (sin Viento Afín ni Espacio Raro)",
+"Speed: {0} {1} · {2} {3} → {4} (without Tailwind or Trick Room)"
+],
+[
+"{0} se mueve antes",
+"{0} moves first"
+],
+[
+"Temporada {0} de la ladder: {1}.º",
+"Ladder season {0}: {1}th"
+],
+[
+"{0}.º",
+"{0}th"
+],
+[
+"De dónde salen: {0}. {1}: {2}, ordenados {3}. Las listas abiertas no publican los puntos: el reparto es una plantilla estándar que puedes ajustar en «Mi equipo».",
+"Where they come from: {0}. {1}: {2}, sorted {3}. Open team lists don't publish stat points: the spread is a standard template you can adjust in “My team”."
+],
+[
+"Formato {0}",
+"{0} format"
+],
+[
+"Todos los formatos",
+"All formats"
+],
+[
+"Aún no hay equipos {0} de M-D, así que te enseño todos",
+"There are no {0} M-D teams yet, so here are all of them"
+],
+[
+"{0} equipos",
+"{0} teams"
+],
+[
+"1 equipo",
+"1 team"
+],
+[
+"{0} % del meta lleva un equipo parecido",
+"{0}% of the meta uses a similar team"
+],
+[
+"{0} % victorias",
+"{0}% wins"
+],
+[
+"{0} (Limitless)",
+"{0} (Limitless)"
+],
+[
+"top 3 de los torneos de M-D de los últimos {0} días con {1}+ jugadores",
+"top 3 of M-D tournaments from the last {0} days with {1}+ players"
+],
+[
+"{0}.º de {1}",
+"{0}th of {1}"
+],
+[
+"también: {0}",
+"also: {0}"
+],
+[
+"Limitless (API pública): {0} equipos de {1} torneos de M-D desde el {2} ({3} en Bo1, {4} en Bo3); actualizado el {5}",
+"Limitless (public API): {0} teams from {1} M-D tournaments since {2} ({3} in Bo1, {4} in Bo3); updated {5}"
+],
+[
+"M-D · datos del {0}",
+"M-D · data from {0}"
+],
+[
+"Vista previa, calculadora, equipos reales y análisis de repeticiones. {0}.",
+"Team preview, damage calculator, real teams and replay analysis. {0}."
+],
+[
+"Uso y sets: {0}. Equipos: {1}. Regulación {2}.",
+"Usage and sets: {0}. Teams: {1}. Regulation {2}."
+],
+[
+"Victory Road, equipos réplica de Pokémon Champions; leído el {0}",
+"Victory Road, Pokémon Champions rental teams; read on {0}"
+],
+[
+"{0}. {1} de {2} equipos réplica, en el orden de Victory Road (finales de torneos grandes, otros top cuts y ladder). En Champions: «Equipos réplica» → introduce el código; necesitas tener esos Pokémon reclutados. {3}",
+"{0}. {1} of {2} rental teams, in Victory Road's order (big tournament finals, other top cuts and ladder). In Champions: “Rental Teams” → enter the code; you need to have those Pokémon recruited. {3}"
+],
+[
+"Ojo: la página de Victory Road todavía recoge equipos de M-C; todo lo legal en M-C sigue siéndolo en M-D.",
+"Note: Victory Road's page still lists M-C teams; everything legal in M-C is still legal in M-D."
+],
+[
+"Copiar código {0}",
+"Copy code {0}"
+],
+[
+"Réplica: {0}",
+"Rental: {0}"
+],
+[
+"Usar {0}",
+"Use {0}"
+],
+[
+"(M-D, Showdown), vista desde {0}. Sirve para ver qué te da el análisis; no se guarda en tu registro.",
+"(M-D, Showdown), seen from {0}'s side. It shows what the analysis gives you; it isn't saved to your log."
+],
+[
+"Primer KO en el turno {0}: {1} {2}.",
+"First KO on turn {0}: {1} {2}."
+],
+[
+"Megaevolucionaste en el turno {0}.",
+"You Mega Evolved on turn {0}."
+],
+[
+"{0} · {1} turnos",
+"{0} · {1} turns"
+],
+[
+"KOs: tú {0} · él {1}. {2} {3} Suerte: {4} golpes de mala suerte para ti, {5} para él.",
+"KOs: you {0} · them {1}. {2} {3} Luck: {4} unlucky hits for you, {5} for them."
+],
+[
+"{0} partidas listas para Claude.",
+"{0} games ready for Claude."
+],
+[
+"1 partida lista para Claude.",
+"1 game ready for Claude."
+],
+[
+"{0} partidas sin pasar a tu hoja. Pulsa «Enviar a Claude».",
+"{0} games not yet in your sheet. Press “Send to Claude”."
+],
+[
+"1 partida sin pasar a tu hoja. Pulsa «Enviar a Claude».",
+"1 game not yet in your sheet. Press “Send to Claude”."
+],
+[
+"{0}-{1} en {2} partidas",
+"{0}-{1} in {2} games"
+],
+[
+"Necesito 6 Pokémon legales; he leído {0}",
+"I need 6 legal Pokémon; I read {0}"
+],
+[
+"Guardado en tu registro, con el rival de la Previa.",
+"Saved to your log, with the opponent from Preview."
+],
+[
+"Rival cargado. No reconocí: {0}",
+"Opponent loaded. I didn't recognise: {0}"
+],
+[
+"En esta versión privada no puedo descargar enlaces. Tres opciones: 1) pégame el enlace en el chat del proyecto y la analizo y guardo yo; 2) abre el enlace, pulsa «Download» y sube el archivo arriba; 3) añade",
+"In this private version I can't download links. Three options: 1) paste the link in the project chat and I'll analyse and save it; 2) open the link, press “Download” and upload the file above; 3) add"
+],
+[
+"Toca cada Pokémon: 1 toque = salió, 2 = abrió, 3 = quitar. Es opcional: si no marcas nada, se guarda igual. {0}",
+"Tap each Pokémon: 1 tap = brought, 2 = led, 3 = clear. It's optional: if you mark nothing, it's saved anyway. {0}"
+],
+[
+"Si eliges un plan, se marca solo.",
+"If you pick a plan, it's marked automatically."
+],
+[
+"Partida en curso · Bo3 P{0}",
+"Current game · Bo3 G{0}"
+],
+[
+"desde las {0}",
+"since {0}"
+],
+[
+"{0} Bo3 P{1}",
+"{0} Bo3 G{1}"
+],
+[
+"vs {0}",
+"vs {0}"
+],
+[
+"Sin respuesta clara a {0}",
+"No clear answer to {0}"
+],
+[
+"{0} amenaza a {1} de tus 4",
+"{0} threatens {1} of your 4"
+],
+[
+"Llevas {0} megapiedras: solo una puede megaevolucionar",
+"You're bringing {0} Mega Stones: only one can Mega Evolve"
+],
+[
+"Respuesta a Espacio Raro: {0}",
+"Answer to Trick Room: {0}"
+],
+[
+"Campo Psíquico: {0} pierden su prioridad",
+"Psychic Terrain: {0} lose their priority"
+],
+[
+"Campo Psíquico: {0} pierde su prioridad",
+"Psychic Terrain: {0} loses its priority"
+],
+[
+"{0} castiga su Intimidación ({1})",
+"{0} punishes their Intimidate ({1})"
+],
+[
+"Vasta Guardia en su lado: {0} de tus 4 dependen de ataques en área",
+"Wide Guard on their side: {0} of your 4 rely on spread moves"
+],
+[
+"Guerra de clima ({0}): megaevoluciona Charizard cuando su setter no pueda volver a cambiar el clima",
+"Weather war ({0}): Mega Evolve Charizard when their setter can't change the weather back"
+],
+[
+"Sorpresa de salida ({0})",
+"Fake Out from the start ({0})"
+],
+[
+"Control de velocidad desde el turno 1 ({0})",
+"Speed control from turn 1 ({0})"
+],
+[
+"Megapiedra: {0}",
+"Mega Stone: {0}"
+]
+]
+}

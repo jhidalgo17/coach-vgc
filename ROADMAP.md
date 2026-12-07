@@ -20,7 +20,7 @@ Cada mejora se publica solo si pasan las pruebas automáticas (`tests/ui_flow.py
 - [ ] Guía de primer uso (tres pasos) para quien abre la app por primera vez.
 
 ## Para llegar a más gente
-- [ ] Versión en inglés (interruptor de idioma) con nombres oficiales en inglés.
+- [x] Versión en inglés (botón ES/EN) con nombres oficiales en inglés. Todo texto nuevo necesita su traducción en `docs/i18n/en.json`; `tests/i18n_scan.py` falla si queda español en modo inglés.
 - [ ] Nombres y textos en otros idiomas de la comunidad (francés, italiano, alemán, portugués).
 - [ ] Página de novedades dentro de la app.
 

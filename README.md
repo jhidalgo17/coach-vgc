@@ -31,3 +31,7 @@ Proyecto de fans sin ánimo de lucro, no afiliado a Nintendo, The Pokémon Compa
 ## Sugerencias y hoja de ruta
 
 ¿Echas algo en falta o has visto un fallo? Abre un [issue](https://github.com/jhidalgo17/coach-vgc/issues/new/choose). Lo que viene está en [ROADMAP.md](ROADMAP.md).
+
+## Idiomas
+
+Español de España e inglés (botón ES/EN). La interfaz está escrita en español; las traducciones viven en `docs/i18n/en.json` y los nombres de Pokémon, movimientos, objetos y habilidades salen de los datos oficiales en inglés. `tests/i18n_scan.py` comprueba que no quede texto en español en modo inglés.

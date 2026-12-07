@@ -7,7 +7,7 @@ def chk(c,msg):
     if not c: issues.append(msg); print('FAIL',msg)
 async def main(scheme):
     async with async_playwright() as p:
-        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme=scheme,permissions=['clipboard-read','clipboard-write']); pg=await ctx.new_page()
+        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme=scheme,permissions=['clipboard-read','clipboard-write']); await ctx.add_init_script("localStorage.setItem('coach-lang','es')"); pg=await ctx.new_page()
         errs=[]; pg.on('pageerror',lambda e: errs.append('PE '+str(e))); pg.on('console',lambda m: errs.append('CE '+m.text) if m.type=='error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(1500)
         hs=await pg.eval_on_selector_all('#myRow .slot','e=>e.map(x=>x.getBoundingClientRect().height)'); chk(len(set(map(round,hs)))==1,f'myRow heights {hs}')

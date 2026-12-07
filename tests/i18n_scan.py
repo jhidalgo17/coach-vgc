@@ -1,0 +1,43 @@
+"""English-mode pass: walk every view and report text that still looks Spanish."""
+import asyncio, os, re, sys
+from playwright.async_api import async_playwright
+URL = os.environ.get('URL', 'http://localhost:8769/')
+WORDS = r"de|del|el|la|los|las|tu|tus|su|sus|con|sin|para|que|un|una|en|es|por|al|lo|le|se|más|está|hay|qué|cómo|partida|partidas|equipo|equipos|rival|turno|turnos|ganas|pierde|pierden|fuerza|alta|baja|tiradas|golpes|ataque|ataques|victorias|victoria|derrota|jugador|torneo|torneos|ver|copiar|usar|nada|ninguno|ninguna|guardar|pega|toca|elige|abre|detrás|lleva|llevar|planes"
+SPANISH = re.compile(r"[áéíóúñ¿¡]|\b(?i:" + WORDS + r")\b|(?<![\w-]) y (?![\w-])")
+ALLOW = re.compile(r"^EN$|Pokémon|Flabébé|Gdańsk|Victory Road|Limitless|PokeAPI|Showdown|Champions|Español|ES\b|Idioma")
+JS = """() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const n = w.currentNode, p = n.parentElement; if (!p || ['SCRIPT','STYLE','TEXTAREA'].includes(p.nodeName) || p.closest('[data-noi18n],[hidden]') ) continue;
+    const t = n.nodeValue.replace(/\\s+/g,' ').trim(); if (t) out.push(t); }
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e => ['placeholder','title','aria-label'].forEach(a => { const v = e.getAttribute(a); if (v) out.push(v); }));
+  return out; }"""
+async def main():
+    found = {}
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900})
+        await ctx.add_init_script("localStorage.setItem('coach-lang','en')"); pg = await ctx.new_page()
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto(URL); await pg.wait_for_timeout(1800)
+        async def scan(tag):
+            for t in await pg.evaluate(JS):
+                s = ALLOW.sub('', t)
+                if SPANISH.search(s): found.setdefault(t, tag)
+        async def view(v): await pg.click(f'[data-view="{v}"]'); await pg.wait_for_timeout(250)
+        for v in ['preview', 'calc', 'teams', 'replays', 'log', 'team']: await view(v); await scan('empty ' + v)
+        await pg.click('#helper'); await view('preview'); await scan('torneo'); await pg.click('#helper')
+        await view('teams'); await pg.click('[data-tuse]'); await view('preview'); await pg.click('#demo'); await pg.wait_for_timeout(400); await scan('preview')
+        await pg.click('[data-choose="1"]'); await pg.wait_for_timeout(200); await scan('chosen')
+        await pg.click('[data-oe="0"]'); await pg.wait_for_timeout(200); await scan('opp dialog'); await pg.keyboard.press('Escape')
+        await pg.click('[data-fmt="bo3"]'); await pg.wait_for_timeout(250); await scan('bo3'); await pg.click('[data-fmt="bo1"]')
+        await view('calc'); await pg.wait_for_timeout(300); await scan('calc')
+        await view('teams'); await pg.click('[data-tst]'); await pg.wait_for_timeout(200); await scan('teams')
+        await pg.click('[data-tf="all"]'); await scan('teams all'); await pg.click('[data-tf="rep"]'); await pg.wait_for_timeout(200); await scan('replicas')
+        await pg.click('[data-mode="showdown"]'); await view('replays'); await pg.click('#rpDemo'); await pg.wait_for_timeout(500); await scan('replay demo')
+        sample = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'sample.txt')).read()
+        await pg.fill('#rpText', sample); await pg.click('#rpGo'); await pg.wait_for_timeout(300); await scan('replay who')
+        await pg.click('[data-mode="champions"]'); await view('preview'); await pg.click('#cur [data-res="L"]'); await pg.wait_for_timeout(200)
+        await view('log'); await scan('log'); await view('team'); await scan('team')
+        await b.close()
+    for t, tag in found.items(): print(f'[{tag}] {t}')
+    print('LEFT', len(found), 'errors', errs)
+    sys.exit(1 if found or errs else 0)
+asyncio.run(main())
