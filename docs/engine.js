@@ -110,6 +110,7 @@
   }
   const symbol = v => v >= 0.55 ? 'o' : v <= -0.55 ? 'x' : '-';
 
+  const yList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
   const has = (P, ids) => P.moves.some(m => ids.includes(m.id));
   const combos4 = n => { const r = []; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) for (let d = c + 1; d < n; d++) r.push([a, b, c, d]); return r; };
 
@@ -140,17 +141,17 @@
       const answers = oppP.map((o, j) => Math.max(...S.map(i => cell(i, j))));
       answers.forEach((a, j) => { score += w[j] * Math.max(-1.5, Math.min(2, a)); });
       const holes = oppP.filter((o, j) => answers[j] < 0.15);
-      if (holes.length) { score -= 0.7 * holes.reduce((s, o) => s + w[oppP.indexOf(o)], 0); why.push(['-', 'Sin respuesta clara a ' + holes.map(o => o.mon.es).join(', ')]); }
+      if (holes.length) { score -= 0.7 * holes.reduce((s, o) => s + w[oppP.indexOf(o)], 0); why.push(['-', 'Sin respuesta clara a ' + yList(holes.map(o => o.mon.es))]); }
       oppP.forEach((o, j) => { const weak = S.filter(i => M[i][j].v <= -0.55).length; if (weak >= 3) { score -= 0.6 * w[j]; why.push(['-', o.mon.es + ' amenaza a ' + weak + ' de tus 4']); } });
       const megas = set.filter(p => p.mega);
       if (megas.length > 1) { score -= 0.55; why.push(['-', 'Llevas ' + megas.length + ' megapiedras: solo una puede megaevolucionar']); }
       if (trSetters) {
         const ans = set.filter(p => has(p, TR_ANSWER));
-        if (ans.length) { score += 0.45; why.push(['+', 'Respuesta a Espacio Raro: ' + ans.map(p => p.mon.es).join(', ')]); }
+        if (ans.length) { score += 0.45; why.push(['+', 'Respuesta a Espacio Raro: ' + yList(ans.map(p => p.mon.es))]); }
         else { score -= 0.6; why.push(['-', 'Nada para frenar Espacio Raro (Mofa, Sorpresa, Sellar o Espacio Raro propio)']); }
       }
       if (twSetters) { const sc = set.filter(p => has(p, SPEED_CTRL) || has(p, PRIO_MOVES)); if (sc.length) score += 0.2; else { score -= 0.3; why.push(['-', 'Sin control de velocidad ni prioridad contra su Viento Afín']); } }
-      if (ctx0.psychic) { const pr = set.filter(p => has(p, ['fakeout','suckerpunch','grassyglide','aquajet','extremespeed','bulletpunch','iceshard','shadowsneak','machpunch'])); if (pr.length) { score -= 0.25 * pr.length; why.push(['-', 'Campo Psíquico: ' + pr.map(p => p.mon.es).join(', ') + (pr.length > 1 ? ' pierden' : ' pierde') + ' su prioridad (Sorpresa, Golpe Bajo, Acua Jet…)']); } }
+      if (ctx0.psychic) { const pr = set.filter(p => has(p, ['fakeout','suckerpunch','grassyglide','aquajet','extremespeed','bulletpunch','iceshard','shadowsneak','machpunch'])); if (pr.length) { score -= 0.25 * pr.length; why.push(['-', 'Campo Psíquico: ' + yList(pr.map(p => p.mon.es)) + (pr.length > 1 ? ' pierden' : ' pierde') + ' su prioridad (Sorpresa, Golpe Bajo, Acua Jet…)']); } }
       if (intim) { set.forEach(p => { if (['defiant','competitive'].includes(p.ab)) { score += 0.15 * intim; why.push(['+', p.mon.es + ' castiga su Intimidación (' + (D.abils[p.ab] || p.ab) + ')']); } }); }
       if (wideguard) { const sp = set.filter(p => p.moves.some(m => SPREAD.includes(m.tg) && m.c !== 'S')).length; if (sp >= 2) { score -= 0.2; why.push(['-', 'Vasta Guardia en su lado: ' + sp + ' de tus 4 dependen de ataques en área']); } }
       if (oppWeather && set.some(p => p.mega && p.mega.id === 'charizardmegay')) { score -= 0.15; why.push(['-', 'Guerra de clima (' + { rain:'lluvia', sand:'arena', snow:'nieve', sun:'sol' }[oppWeather] + '): megaevoluciona Charizard cuando su setter no pueda volver a cambiar el clima']); }
@@ -162,12 +163,12 @@
         let ls = 0; const lw = [];
         oppP.forEach((o, j) => { ls += w[j] * Math.max(cell(L[0], j), cell(L[1], j)) / oppP.length; });
         const fo = LP.filter(p => has(p, ['fakeout']));
-        if (fo.length && !ctx0.psychic) { ls += 0.25; lw.push(['+', 'Sorpresa de salida (' + fo.map(p => p.mon.es).join(', ') + ')']); }
+        if (fo.length && !ctx0.psychic) { ls += 0.25; lw.push(['+', 'Sorpresa de salida (' + yList(fo.map(p => p.mon.es)) + ')']); }
         const sc = LP.filter(p => has(p, SPEED_CTRL));
-        if (sc.length) { ls += 0.25; lw.push(['+', 'Control de velocidad desde el turno 1 (' + sc.map(p => p.mon.es).join(', ') + ')']); }
+        if (sc.length) { ls += 0.25; lw.push(['+', 'Control de velocidad desde el turno 1 (' + yList(sc.map(p => p.mon.es)) + ')']); }
         const eq = LP.find(p => p.moves.some(m => m.id === 'earthquake'));
         if (eq) { const mate = LP.find(p => p !== eq); if (mate && !mate.grounded) { ls += 0.2; lw.push(['+', 'Terremoto sin dañar al compañero']); } else if (mate) { ls -= 0.25; lw.push(['-', 'Terremoto golpea a tu compañero de lead']); } }
-        if (ctx0.psychic) { const pr = LP.filter(p => has(p, ['fakeout','suckerpunch'])); if (pr.length) { ls -= 0.3 * pr.length; lw.push(['-', 'Lead con prioridad contra Campo Psíquico']); } }
+        if (ctx0.psychic) { const pr = LP.filter(p => has(p, ['fakeout','suckerpunch'])); if (pr.length) { ls -= 0.3 * pr.length; lw.push(['-', 'Tu lead depende de prioridad y su Campo Psíquico la anula']); } }
         if (trSetters && LP.some(p => has(p, ['fakeout','taunt','imprison']))) { ls += 0.2; lw.push(['+', 'Lead preparada para cortar Espacio Raro']); }
         if (LP.every(p => p.mega)) { ls -= 0.2; }
         const backAns = oppP.map((o, j) => Math.max(...back.map(i => cell(i, j))));

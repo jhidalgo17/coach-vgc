@@ -374,7 +374,7 @@ function renderPlans() {
   if (S.opp.length < 2 || !S.res) { el.innerHTML = `<div class="empty">Añade al menos dos Pokémon del rival (mejor los seis) y aparecerán los tres mejores planes.</div>`; $('#planNote').textContent = ''; return; }
   const r = S.res, best = r.top[0].score, cal = calib();
   el.innerHTML = r.top.map((p, k) => { const pct = Math.max(6, Math.round(100 * p.score / Math.max(best, 0.01)));
-    const mine = cal[p.tier]; const rec = mine.n ? `Tu registro con planes «${p.tier}»: ${mine.w}-${mine.n - mine.w} (${Math.round(100*mine.w/mine.n)} %)` : `Aún no tienes partidas con planes «${p.tier}»`;
+    const mine = cal[p.tier]; const rec = mine.n ? `Tu registro con planes de fuerza ${p.tier.toLowerCase()}: ${mine.w}-${mine.n - mine.w} (${Math.round(100*mine.w/mine.n)} %)` : `Aún no tienes partidas con planes de fuerza ${p.tier.toLowerCase()}`;
     const pos = p.why.filter(w => w[0] === '+').slice(0, 4), neg = p.why.filter(w => w[0] === '-').slice(0, 4);
     return `<article class="card plan${S.chosen === k ? ' sel' : ''}"><div class="lbl"><h3>Plan ${k+1}</h3><span class="pill tier t-${p.tier}">Fuerza ${p.tier.toLowerCase()}</span></div>
       <div class="four"><div><small>Abre</small><div class="ld">${p.L.map(i => tspr(S.team[i], 60)).join('')}</div></div><div><small>Detrás</small><div class="bk">${p.back.map(i => tspr(S.team[i], 46)).join('')}</div></div></div>
@@ -409,14 +409,14 @@ function renderRules() {
   if (r.twSetters) { const w = who('tailwind'); chip('Viento Afín', w.join(', ')); rule(`<b>Viento Afín (${esc(w.join(', '))}):</b> dura 4 turnos contando el de uso; si no puedes responder, gasta turnos con Protección.`); }
   if (r.intim) { const w = who('intimidate'); chip('Intimidación', w.join(', ')); rule(`<b>Intimidación (${esc(w.join(', '))}):</b> Competitivo y Tenacidad la castigan; cuenta la bajada en tus cálculos físicos.`); }
   if (r.wideguard) { const w = who('wideguard'); chip('Vasta Guardia', w.join(', ')); rule(`<b>Vasta Guardia (${esc(w.join(', '))}):</b> antes de un ataque en área, mira si la tiene en campo.`); }
-  if (r.redirect) { const w = who('followme').concat(who('ragepowder')); chip('Redirección', w.join(', ')); rule(`<b>Redirección (${esc(w.join(', '))}):</b> tus ataques a un objetivo irán a él; ataques en área o tumba primero al que redirige.`); }
+  if (r.redirect) { const w = who('followme').concat(who('ragepowder')); chip('Redirección', w.join(', ')); rule(`<b>Redirección (${esc(w.join(', '))}):</b> tus ataques a un solo objetivo irán a él; usa ataques en área o tumba primero al que redirige.`); }
   if (r.ctx.grassy) { chip('Campo de Hierba', who('grassysurge').join(', ')); rule('<b>Campo de Hierba:</b> Terremoto hace la mitad a objetivos en el suelo y su Fitoimpulso tiene prioridad.'); }
   if (r.oppWeather) { chip('Clima', { rain:'lluvia', sand:'arena', snow:'nieve', sun:'sol' }[r.oppWeather]); if (S.team.some(t => t.it === 'charizarditey')) rule('<b>Guerra de clima:</b> gana el último en entrar. Si su setter puede volver a sacar su clima, retrasa la Mega de Charizard Y.'); }
   if (r.commander) { chip('Comandar'); rule('<b>Dondozo + Tatsugiri:</b> en M-D, con Comandar, lo que apunta al hueco de Tatsugiri va a Dondozo y los ataques en área le pegan sin reducción.'); }
   const fo = who('fakeout'); if (fo.length) chip('Sorpresa', fo.join(', '));
   if (who('soundproof').length) rule(`<b>Insonorizar (${esc(who('soundproof').join(', '))}):</b> Vozarrón y demás sonido no le afectan.`);
   if (who('goodasgold').length) rule(`<b>Cuerpo Áureo (${esc(who('goodasgold').join(', '))}):</b> inmune a tus movimientos de estado (Otra Vez, Mofa…).`);
-  if (r.oppP.some(o => o.types.includes('Dark')) && S.team.some(t => t.ab === 'prankster')) rule('<b>Bromista:</b> tus movimientos de estado con prioridad no afectan a sus tipo Siniestro.');
+  if (r.oppP.some(o => o.types.includes('Dark')) && S.team.some(t => t.ab === 'prankster')) rule('<b>Bromista:</b> tus movimientos de estado con prioridad no afectan a sus Pokémon de tipo Siniestro.');
   if (S.team.some(t => t.mv.includes('suckerpunch'))) rule('<b>Golpe Bajo:</b> falla si cambian o usan estado. No lo repitas si ya lo han visto.');
   rule('<b>Dos jugadas igual de buenas:</b> elige la que hace algo; Protección «por si acaso» suele regalar el turno.');
   rule('<b>¿Dudas quién es más rápido?</b> Compruébalo con una jugada segura antes de comprometerte.');
@@ -442,7 +442,7 @@ function cycle(B, L, id, max) { if (L.includes(id)) { L.splice(L.indexOf(id), 1)
 function renderCur() {
   const el = $('#cur'); if (!S.cur) S.cur = curNew(); const c = S.cur;
   if (!S.opp.length) { el.hidden = true; return; } el.hidden = false;
-  const bo3 = S.fmt === 'bo3', mine = S.team.length ? `<div><b class="small">Tú: qué llevaste</b><div class="mini">${S.team.map(t => { const st = c.lead.includes(t.id) ? 'l' : c.brought.includes(t.id) ? 'b' : ''; return `<button class="${st}" data-cm="${t.id}" aria-label="${esc(mon(t.id).es)}">${tspr(t, 40)}</button>`; }).join('')}</div></div>` : '<p class="small mut" style="margin:0">Sin equipo propio: se guardará solo el rival y el resultado.</p>';
+  const bo3 = S.fmt === 'bo3', mine = S.team.length ? `<div><b class="small">Tú: qué llevaste</b><div class="mini">${S.team.map(t => { const st = c.lead.includes(t.id) ? 'l' : c.brought.includes(t.id) ? 'b' : ''; return `<button class="${st}" data-cm="${t.id}" aria-label="${esc(mon(t.id).es)}">${tspr(t, 40)}</button>`; }).join('')}</div></div>` : '<p class="small mut" style="margin:0">Sin equipo propio: se guardarán solo el rival y el resultado.</p>';
   const theirs = bo3 ? '<p class="small mut" style="margin:0">Lo que trae el rival se marca en la serie Bo3, más abajo.</p>' : `<div><b class="small">Rival: qué trajo</b><div class="mini">${S.opp.map(o => { const st = c.oL.includes(o.id) ? 'l' : c.oB.includes(o.id) ? 'b' : ''; return `<button class="${st}" data-co="${o.id}" aria-label="${esc(mon(o.id).es)}">${spr(oMega(o) || o.id, 40)}</button>`; }).join('')}</div></div>`;
   el.innerHTML = `<div class="lbl"><h3>Partida en curso${bo3 ? ' · Bo3 P' + (S.game + 1) : ''}</h3><span class="small mut">${c.start ? 'desde las ' + new Date(c.start).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' }) : ''}</span></div>
     <p class="small mut" style="margin:0">Toca cada Pokémon: 1 toque = salió, 2 = abrió, 3 = quitar. Es opcional: si no marcas nada, se guarda igual. ${S.helper ? 'Si eliges un plan, se marca solo.' : ''}</p>
@@ -457,7 +457,7 @@ function openOpp(i) {
   const src = st ? (o.mega && st.alt && st.alt.mega === o.mega ? st.alt : (st.mega && st.alt && !o.mega ? st.alt : st)) : null;
   $('#dlg').innerHTML = `<form method="dialog" style="display:grid;gap:12px"><div style="display:flex;gap:10px;align-items:center">${spr(o.id, 64)}<div><h3>${esc(m.es)}</h3><div class="chips">${m.ty.map(tyChip).join('')}</div></div></div>
     ${megas.length ? `<label>Megaevolución en su hoja<select id="dMega"><option value="">Sin Mega</option>${megas.map(x => `<option value="${x.id}"${o.mega === x.id ? ' selected' : ''}>${esc(x.es)}</option>`).join('')}</select></label>` : ''}
-    ${src ? `<p class="small mut" style="margin:0">${src.src === 'lists' ? `En ${src.n} listas reales de esta semana` : 'Set más usado (Pikalytics)'}: ${esc(itEs(src.it[0]))} ${src.it[1]} % · ${esc(abEs(src.ab[0]))} · ${src.mv.slice(0,6).map(([x,p]) => esc(mvEs(x)) + ' ' + p + ' %').join(', ')}</p>` : '<p class="small mut" style="margin:0">Sin datos de uso: marca lo que veas en su hoja abierta.</p>'}
+    ${src ? `<p class="small mut" style="margin:0">${src.src === 'lists' ? `En ${src.n} listas reales de esta semana` : src.src === 'limitless' ? `Set más usado en torneos (Limitless${src.n ? ', ' + src.n + ' equipos' : ''})` : 'Set más usado (Pikalytics)'}: ${esc(itEs(src.it[0]))} ${src.it[1]} % · ${esc(abEs(src.ab[0]))} · ${src.mv.slice(0,6).map(([x,p]) => esc(mvEs(x)) + ' ' + p + ' %').join(', ')}</p>` : '<p class="small mut" style="margin:0">Sin datos de uso: marca lo que veas en su hoja abierta.</p>'}
     <div><b class="small">Marca lo que lleva según su hoja</b><div class="chips" style="margin-top:6px">${all.map(f => `<label class="pill" style="border:1px solid var(--line);padding:6px 10px;min-height:36px;display:flex;color:var(--ink)"><input type="checkbox" style="width:auto;min-height:0" data-fl="${f}"${o.flags.has(f) ? ' checked' : ''}> ${esc(FLAGES[f] || abEs(f))}</label>`).join('')}</div></div>
     <button value="ok" class="pri">Aplicar</button></form>`;
   const dlg = $('#dlg'); dlg.showModal();
@@ -573,13 +573,19 @@ const winRate = t => { const n = String(t.rec || '').match(/\d+/g) || []; const 
 const teamWords = (mons, extra) => mons.map(x => { const m = mon(x.id), g = megaById(x.mega || (megaForItem(x.id, x.it) || {}).id); return [m && m.es, m && m.en, x.id, g && g.es, g && g.en].join(' '); }).join(' ') + ' ' + extra;
 const matchQ = (txt, q) => !q.length || q.every(w => norm(txt).includes(w));
 const qWords = () => ($('#tq').value || '').split(/[\s,]+/).map(norm).filter(Boolean);
+const MESES = { January:'ene', February:'feb', March:'mar', April:'abr', May:'may', June:'jun', July:'jul', August:'ago', September:'sep', October:'oct', November:'nov', December:'dic' };
+const esResult = s => String(s || '')
+  .replace(/\((\w+) (\d+)(?:st|nd|rd|th)\)/g, (m, mo, d) => MESES[mo] ? `(${d} ${MESES[mo]})` : m)
+  .replace(/^Season (\S+) (\d+)(?:st|nd|rd|th)/, 'Temporada $1 de la ladder: $2.º')
+  .replace(/ (Champion|Finalist|Top \d+|\d+(?:st|nd|rd|th))( \(|$)/, ' · $1$2').replace(/\bChampion\b/g, 'campeón').replace(/\bFinalist\b/g, 'finalista')
+  .replace(/\b(\d+)(?:st|nd|rd|th)\b/g, '$1.º');
 function renderReplicas() {
   const R = D.replicas || [], q = qWords();
   const list = R.filter(r => matchQ(teamWords(r.mons, r.player + ' ' + r.result), q));
   $('#tsort').disabled = true;
   $('#teamsSrc').textContent = R.length ? `${D.replicasSrc || 'Victory Road'}. ${list.length} de ${R.length} equipos réplica, en el orden de Victory Road (finales de torneos grandes, otros top cuts y ladder). En Champions: «Equipos réplica» → introduce el código; necesitas tener esos Pokémon reclutados. ${D.replicasNote || ''}` : 'Todavía no hay equipos réplica cargados. El robot diario los lee de Victory Road; se actualizan solos.';
   $('#tlist').innerHTML = list.map(r => `<article class="card tc"><div class="lbl"><div><b>${esc(r.player)}</b></div><span class="badge">${esc(r.flag || '')}</span></div>
-    <div class="small mut">${esc(r.result)}</div>
+    <div class="small mut">${esc(esResult(r.result))}</div>
     <div class="six">${r.mons.map(x => `<div>${spr(x.mega || x.id, 48)}<span>${esc(x.mega && megaById(x.mega) ? megaById(x.mega).es : mon(x.id) ? mon(x.id).es : x.id)}</span></div>`).join('')}</div>
     <div class="acts"><button class="pri" data-code="${esc(r.code)}">Copiar código ${esc(r.code)}</button></div>
     <div class="small">${r.paste ? `<a href="${esc(r.paste)}" target="_blank" rel="noopener">Ver paste</a> · ` : ''}<a href="https://victoryroad.pro/champions-replica/" target="_blank" rel="noopener">Fuente: Victory Road</a></div></article>`).join('') || `<div class="empty">${R.length ? 'Ningún equipo réplica coincide con la búsqueda.' : 'Sin equipos réplica todavía.'}</div>`;
@@ -594,11 +600,11 @@ function renderTeams() {
   const key = { win: t => winRate(t) * 1000 + (t.players || 0) / 1000, pop: t => t.pop || 0, new: t => dateKey(t.date), big: t => (t.players || 0) * 100 - (t.place || 0) }[sort] || (t => 0);
   list = list.slice().sort((a, b) => key(b) - key(a));
   const how = { win: 'por % de victorias del jugador en ese torneo', pop: 'por % de equipos parecidos en el meta (comparten 5 o más Pokémon)', new: 'del más reciente al más antiguo', big: 'por tamaño del torneo y puesto' }[sort];
-  $('#teamsSrc').textContent = `De dónde salen: ${D.teamsSrc}. ${all ? 'Todos los formatos' : fb ? 'Aún no hay equipos ' + fmt + ' de M-D, así que te enseño todos' : 'Formato ' + fmt}: ${list.length === 1 ? '1 equipo' : list.length + ' equipos'}, ordenados ${how}. Las listas abiertas no publican los puntos: el reparto es una plantilla estándar que puedes ajustar en «Mi equipo».`;
+  $('#teamsSrc').textContent = `De dónde salen: ${D.teamsSrc.replace(/^Limitless: (.*)$/, '$1 (Limitless)')}. ${all ? 'Todos los formatos' : fb ? 'Aún no hay equipos ' + fmt + ' de M-D, así que te enseño todos' : 'Formato ' + fmt}: ${list.length === 1 ? '1 equipo' : list.length + ' equipos'}, ordenados ${how}. Las listas abiertas no publican los puntos: el reparto es una plantilla estándar que puedes ajustar en «Mi equipo».`;
   $('#tlist').innerHTML = list.map(t => { const idx = D.teams.indexOf(t), wr = winRate(t);
     return `<article class="card tc"><div class="lbl"><div><b>${esc(t.player)}</b> <span class="small mut">${t.place ? t.place + '.º de ' + t.players : ''} ${t.rec ? '· ' + esc(t.rec) : ''}</span></div><span class="badge">${esc(t.fmt)}${t.note ? ' · ' + esc(t.note) : ''}</span></div>
       <div class="small mut">${esc(t.ev)} · ${esc(t.date)}${t.also ? ' · también: ' + esc(t.also.join(', ')) : ''}</div>
-      <div class="chips"><span class="pill" style="background:var(--okb);color:var(--ok)">${Math.round(wr * 100)} % victorias</span>${t.pop != null ? `<span class="pill" style="background:var(--pan)">${String(t.pop).replace('.', ',')} % del meta lo usa parecido</span>` : ''}</div>
+      <div class="chips"><span class="pill" style="background:var(--okb);color:var(--ok)">${Math.round(wr * 100)} % victorias</span>${t.pop != null ? `<span class="pill" style="background:var(--pan)">${String(t.pop).replace('.', ',')} % del meta lleva un equipo parecido</span>` : ''}</div>
       <div class="six">${t.mons.map(x => `<div>${tspr(x, 48)}<span>${esc(mon(x.id).es)}</span></div>`).join('')}</div>
       <div class="acts"><button data-tsd="${idx}">Copiar Showdown</button>${codeBtn(t.code)}<button data-tst="${idx}">Estadísticas</button><button data-tuse="${idx}" class="pri">Usar como mi equipo</button></div>
       <div id="tst${idx}"></div><a class="small" href="${esc(t.url)}" target="_blank" rel="noopener">Ver fuente (Limitless)</a></article>`; }).join('') || '<div class="empty">Ningún equipo coincide con la búsqueda.</div>';
@@ -774,7 +780,7 @@ function bind() {
     if (typeof window.claude !== 'undefined') { $('#rpOut').className = 'empty'; $('#rpOut').innerHTML = 'En esta versión privada no puedo descargar enlaces. Tres opciones: 1) pégame el enlace en el chat del proyecto y la analizo y guardo yo; 2) abre el enlace, pulsa «Download» y sube el archivo arriba; 3) añade <b>.log</b> al final del enlace, copia todo el texto y pégalo aquí.'; return; }
     $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'Descargando la repetición…';
     try { const r = await fetch(`https://replay.pokemonshowdown.com/${m[1]}.json`); if (!r.ok) throw new Error(r.status); runReplay(JSON.stringify(await r.json())); }
-    catch (e) { $('#rpOut').innerHTML = '<div class="empty">No puedo descargar la repetición desde aquí (en la versión de claude.ai está bloqueado). Ábrela, pulsa «Download» y sube el archivo, o añade .log al enlace y pega el texto.</div>'; } };
+    catch (e) { $('#rpOut').innerHTML = '<div class="empty">No he podido descargar la repetición: revisa que el enlace sea correcto y que tengas conexión. Si sigue fallando, ábrela, pulsa «Download» y sube el archivo, o añade .log al enlace y pega el texto.</div>'; } };
   $('#rpDemo').onclick = async () => { try { runReplay(await (await fetch('sample.txt')).text(), true); } catch (e) { toast('No se pudo cargar el ejemplo'); } };
   $('#rpOut').addEventListener('click', e => {
     if (e.target.id === 'rpAI') aiReplay();
@@ -798,7 +804,7 @@ function renderAll() { renderHeader(); renderPreview(); renderTeams(); renderLog
   if (typeof window.claude !== 'undefined') document.body.classList.add('inclaude');
   document.documentElement.style.setProperty('--sprites', `url(sprites.webp?v=${D.spv || D.rows})`);
   $('#sub').textContent = `Vista previa, calculadora, equipos reales y análisis de repeticiones. ${D.v}.`;
-  $('#srcLine').textContent = `Uso y sets: ${D.src}. Equipos: ${D.teamsSrc}. Regulación ${D.v}.`;
+  $('#srcLine').textContent = `Uso y sets: ${D.src}. Equipos: ${D.teamsSrc.replace(/^Limitless: (.*)$/, '$1 (Limitless)')}. Regulación ${D.v}.`;
   bind(); renderAll(); connect();
   if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 })();
