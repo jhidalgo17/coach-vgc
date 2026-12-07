@@ -1,0 +1,17 @@
+name: Reportar un fallo
+description: Algo no funciona o da un resultado incorrecto
+labels: [fallo]
+body:
+  - type: textarea
+    id: que
+    attributes: { label: ¿Qué ha pasado?, description: "Qué esperabas y qué ha salido. Si es un cálculo de daño, pon los dos sets." }
+    validations: { required: true }
+  - type: textarea
+    id: pasos
+    attributes: { label: Pasos para repetirlo, placeholder: "1. Modo Champions, Bo3\n2. Rival: …\n3. …" }
+  - type: dropdown
+    id: donde
+    attributes: { label: ¿Dónde?, options: [Móvil, Ordenador, App instalada] }
+  - type: textarea
+    id: captura
+    attributes: { label: Captura (opcional), description: Arrastra aquí una imagen. }

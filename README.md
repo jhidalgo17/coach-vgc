@@ -27,3 +27,7 @@ npx esbuild scripts/calc-entry.js --bundle --minify --format=iife --outfile=docs
 
 ## Avisos
 Proyecto de fans sin ánimo de lucro, no afiliado a Nintendo, The Pokémon Company, Game Freak ni Creatures. Pokémon y sus nombres son marcas de sus respectivos dueños. Los sprites proceden de PokeAPI. El código está bajo licencia MIT.
+
+## Sugerencias y hoja de ruta
+
+¿Echas algo en falta o has visto un fallo? Abre un [issue](https://github.com/jhidalgo17/coach-vgc/issues/new/choose). Lo que viene está en [ROADMAP.md](ROADMAP.md).

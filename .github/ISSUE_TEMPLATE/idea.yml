@@ -1,0 +1,11 @@
+name: Proponer una mejora
+description: Algo que echas en falta o que se podría hacer mejor
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: ¿Qué te gustaría?, description: Cuéntalo como jugador; no hace falta saber programar. }
+    validations: { required: true }
+  - type: textarea
+    id: para
+    attributes: { label: ¿Para qué lo usarías?, placeholder: "En la vista previa de un Bo3, para…" }

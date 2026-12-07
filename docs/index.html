@@ -145,7 +145,7 @@ table{border-collapse:collapse;width:100%}
     <div class="lbl"><h2>Rival</h2><div class="timer" id="timer"><span class="mut small">Vista previa</span><b id="tleft">90</b><button id="tgo">Empezar 90 s</button></div></div>
     <div class="row" id="oppRow"></div>
     <div id="megaPick"></div>
-    <div class="pick"><div class="bar"><input id="q" placeholder="Busca en español o inglés: «Indeedee», «Pelipper»…" autocomplete="off" aria-label="Buscar Pokémon"><button id="clr">Vaciar</button><button id="demo" title="Carga un rival de prueba para ver cómo funciona">Rival de ejemplo</button></div>
+    <div class="pick"><div class="bar"><input id="q" placeholder="Busca en español o inglés: «Indeedee», «Pelipper»…" autocomplete="off" aria-label="Buscar Pokémon"><button id="clr">Vaciar</button><button id="oppPaste" title="Pega la hoja abierta del rival (formato Showdown o Champions)">Pegar hoja del rival</button><button id="demo" title="Carga un rival de prueba para ver cómo funciona">Rival de ejemplo</button></div>
       <div class="grid" id="grid" aria-label="Pokémon legales en M-D"></div><p class="small mut" style="margin:8px 0 0" id="pickInfo"></p></div>
     <div class="vs">— TU EQUIPO —</div><div class="row" id="myRow"></div>
     <div class="card cur" id="cur" hidden></div>
@@ -257,9 +257,15 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
 <footer class="band foot" style="background:var(--pan)"><div class="wrap two">
   <div><h3>Fuentes</h3><p class="mut" id="srcLine"></p>
     <p class="mut">Legalidad, estadísticas, movimientos y fórmula de estadísticas: Pokémon Showdown, formatos «[Gen 9 Champions] VGC 2026 Reg M-D» y «(Bo3)», 7-dic-2026. Cálculo de daño: motor de @smogon/calc 0.12 con esos datos. Nombres en español y sprites 2D: PokeAPI.</p></div>
-  <div><h3>Límites</h3><p class="mut">La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». En torneos oficiales, usa el modo torneo (ayudante apagado).</p></div>
+  <div><h3>Ayúdanos a mejorarlo</h3><p class="mut">¿Echas algo en falta o has visto un fallo? <a href="https://github.com/jhidalgo17/coach-vgc/issues/new/choose" target="_blank" rel="noopener">Cuéntanoslo en GitHub</a> (necesitas una cuenta gratuita). Lo revisamos a diario.</p>
+  <h3>Límites</h3><p class="mut">La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». En torneos oficiales, usa el modo torneo (ayudante apagado).</p></div>
 </div></footer>
 </main>
+<dialog id="pasteDlg"><form method="dialog" style="display:grid;gap:10px;min-width:min(520px,86vw)"><h3 style="margin:0">Hoja del rival</h3>
+<p class="small mut" style="margin:0">Pega su equipo en formato Showdown (por ejemplo, el pokepaste de su hoja abierta) o en el de Champions. Cargo sus seis con objeto, habilidad y movimientos reales, y el coach y la calculadora dejan de suponer.</p>
+<textarea id="oppTxt" rows="10" placeholder="Incineroar @ Baya Zidra&#10;Ability: Intimidate&#10;- Fake Out&#10;- Parting Shot&#10;…"></textarea>
+<p class="small" id="oppErr" style="margin:0"></p>
+<div class="res"><button value="cancel" formnovalidate>Cancelar</button><button class="pri" id="oppLoad" value="ok">Cargar rival</button></div></form></dialog>
 <dialog id="dlg"></dialog><div class="toast" id="toast"></div>
 
 <script src="engine.js"></script><script src="replay.js"></script><script src="calc.js"></script>
@@ -294,7 +300,7 @@ const spSum = sp => SK.reduce((s, k) => s + (+sp[k] || 0), 0);
 
 /* ---------- persistence: account (db) with localStorage fallback ---------- */
 const LS = 'vgc-coach-md-v2';
-const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, sendReq:S.sendReq || null, cur:S.cur || null, megaUsed:S.megaUsed || null, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags]})) });
+const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, sendReq:S.sendReq || null, cur:S.cur || null, megaUsed:S.megaUsed || null, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags], sheet:o.sheet || null})) });
 let saveT = null, saving = false;
 function save() { try { localStorage.setItem(LS, JSON.stringify(Object.assign(pack(), { log:S.log }))); } catch (e) {}
   if (!DB || !UID) return; clearTimeout(saveT); saveT = setTimeout(async () => { if (saving) return save(); saving = true; try { await DB.doc(`data/users/${UID}/state`).set(Object.assign(pack(), { updated: new Date().toISOString(), version: 2 })); } catch (e) { setSync('No se pudo guardar en tu cuenta; queda en este navegador.'); } saving = false; }, 900); }
@@ -325,7 +331,7 @@ function applyState(st) {
   ['mode','fmt','helper','sdName','code'].forEach(k => { if (st[k] != null) S[k] = st[k]; });
   if (st.team && st.team.length === 6) S.team = st.team.map(t => t.sp ? t : Object.assign({}, t, { sp: { spe: 0 }, nat: t.nat || '' }));
   if (st.games) S.games = st.games;
-  if (st.opp) { S.opp = []; st.opp.forEach(o => { if (mon(o.id)) S.opp.push({ id:o.id, mega:o.mega, flags:new Set(o.flags) }); }); }
+  if (st.opp) { S.opp = []; st.opp.forEach(o => { if (mon(o.id)) S.opp.push({ id:o.id, mega:o.mega, flags:new Set(o.flags), sheet:o.sheet || undefined }); }); }
   if (st.log) S.log = st.log;
   if (st.sendReq) S.sendReq = st.sendReq;
   if (st.cur) S.cur = st.cur; if (st.megaUsed !== undefined) S.megaUsed = st.megaUsed;
@@ -343,6 +349,16 @@ function renderHeader() {
 }
 
 /* ---------- preview ---------- */
+function loadOppSheet(txt) {
+  const { team, errs } = parsePaste(txt); if (!team.length) return errs;
+  S.opp = []; S.megaUsed = null; S.cur = curNew(); S.chosen = null; S.cell = null; S.calc = null;
+  for (const t of team) {
+    if (S.opp.some(o => o.id === t.id)) continue; const mg = megaForItem(t.id, t.it);
+    const flags = new Set(t.mv); flags.add(mg ? mg.ab[0] : t.ab);
+    S.opp.push({ id:t.id, mega: mg ? mg.id : null, flags, sheet:{ it:t.it, ab:t.ab, nat:t.nat, sp:t.sp, mv:t.mv } });
+  }
+  renderPreview(); save(); return errs;
+}
 function addOpp(id) { if (S.opp.length >= 6 || S.opp.some(o => o.id === id)) return; const s = D.sets[id]; const mega = s && s.mega ? s.mega : null; S.opp.push({ id, mega, flags: Engine.oppDefaults(D, id, mega).flags }); S.chosen = null; renderPreview(); save(); }
 const megaOptions = id => D.megas.filter(x => x.base === id || x.base === id.replace(/eternal$/,'') || (x.base === 'tatsugiri' && id.startsWith('tatsugiri')));
 function analyse() {
@@ -457,7 +473,7 @@ function openOpp(i) {
   const src = st ? (o.mega && st.alt && st.alt.mega === o.mega ? st.alt : (st.mega && st.alt && !o.mega ? st.alt : st)) : null;
   $('#dlg').innerHTML = `<form method="dialog" style="display:grid;gap:12px"><div style="display:flex;gap:10px;align-items:center">${spr(o.id, 64)}<div><h3>${esc(m.es)}</h3><div class="chips">${m.ty.map(tyChip).join('')}</div></div></div>
     ${megas.length ? `<label>Megaevolución en su hoja<select id="dMega"><option value="">Sin Mega</option>${megas.map(x => `<option value="${x.id}"${o.mega === x.id ? ' selected' : ''}>${esc(x.es)}</option>`).join('')}</select></label>` : ''}
-    ${src ? `<p class="small mut" style="margin:0">${src.src === 'lists' ? `En ${src.n} listas reales de esta semana` : src.src === 'limitless' ? `Set más usado en torneos (Limitless${src.n ? ', ' + src.n + ' equipos' : ''})` : 'Set más usado (Pikalytics)'}: ${esc(itEs(src.it[0]))} ${src.it[1]} % · ${esc(abEs(src.ab[0]))} · ${src.mv.slice(0,6).map(([x,p]) => esc(mvEs(x)) + ' ' + p + ' %').join(', ')}</p>` : '<p class="small mut" style="margin:0">Sin datos de uso: marca lo que veas en su hoja abierta.</p>'}
+    ${o.sheet ? `<p class="small" style="margin:0"><b>Hoja real:</b> ${esc(itEs(o.sheet.it) || 'sin objeto')} · ${esc(abEs(o.sheet.ab))} · ${o.sheet.mv.map(x => esc(D.moves[x] ? D.moves[x].es : x)).join(', ')}</p>` : src ? `<p class="small mut" style="margin:0">${src.src === 'lists' ? `En ${src.n} listas reales de esta semana` : src.src === 'limitless' ? `Set más usado en torneos (Limitless${src.n ? ', ' + src.n + ' equipos' : ''})` : 'Set más usado (Pikalytics)'}: ${esc(itEs(src.it[0]))} ${src.it[1]} % · ${esc(abEs(src.ab[0]))} · ${src.mv.slice(0,6).map(([x,p]) => esc(mvEs(x)) + ' ' + p + ' %').join(', ')}</p>` : '<p class="small mut" style="margin:0">Sin datos de uso: marca lo que veas en su hoja abierta.</p>'}
     <div><b class="small">Marca lo que lleva según su hoja</b><div class="chips" style="margin-top:6px">${all.map(f => `<label class="pill" style="border:1px solid var(--line);padding:6px 10px;min-height:36px;display:flex;color:var(--ink)"><input type="checkbox" style="width:auto;min-height:0" data-fl="${f}"${o.flags.has(f) ? ' checked' : ''}> ${esc(FLAGES[f] || abEs(f))}</label>`).join('')}</div></div>
     <button value="ok" class="pri">Aplicar</button></form>`;
   const dlg = $('#dlg'); dlg.showModal();
@@ -487,6 +503,7 @@ function sideFromOpp(j) {
   const o = S.opp[j], m = mon(o.id), st = D.sets[o.id];
   const src = st ? (o.mega && st.alt && st.alt.mega === o.mega ? st.alt : (st.mega && st.alt && !o.mega ? st.alt : st)) : null;
   const mega = o.mega ? megaById(o.mega) : null; const bs = (mega || m).bs; const phys = bs[1] >= bs[3];
+  if (o.sheet) { const h = o.sheet, sp = Object.keys(h.sp || {}).length ? Object.assign({}, h.sp) : (phys ? { hp:2, atk:32, spe:32 } : { hp:2, spa:32, spe:32 }); return { src:'opp', id:o.id, it:h.it, ab: mega ? mega.ab[0] : h.ab, nat: h.nat !== 'hardy' ? h.nat : (phys ? 'adamant' : 'modest'), sp, mv:h.mv.filter(x => D.moves[x]), mega: !!mega, boost:0, status:'', hp:100, guess: !Object.keys(h.sp || {}).length }; }
   const real = D.teams.flatMap(t => t.mons).find(x => x.id === o.id && (!mega || x.it === mega.item));
   const mv = src ? src.mv.filter(([, p]) => p >= 25).map(([x]) => x).filter(x => D.moves[x]) : Object.keys(D.moves).filter(k => m.ty.includes(D.moves[k].t) && D.moves[k].p >= 80 && !k.startsWith('__')).slice(0, 4);
   return { src:'opp', id:o.id, it: mega ? mega.item : (real ? real.it : src ? src.it[0] : ''), ab: mega ? mega.ab[0] : (src ? src.ab[0] : m.ab[0]), nat: real ? real.nat : (src && src.nat ? src.nat[0] : phys ? 'adamant' : 'modest'), sp: real ? Object.assign({}, real.sp) : (phys ? { hp:2, atk:32, spe:32 } : { hp:2, spa:32, spe:32 }), mv, mega: !!mega, boost:0, status:'', hp:100, guess:true };
@@ -709,6 +726,10 @@ function bind() {
   $$('[data-fmt]').forEach(b => b.onclick = () => { S.fmt = b.dataset.fmt; renderHeader(); renderPreview(); renderTeams(); save(); });
   $('#helper').onclick = () => { S.helper = !S.helper; renderHeader(); renderPreview(); if (S.view === 'calc') renderCalc(); save(); toast(S.helper ? 'Ayudante activado' : 'Modo torneo: ayudante apagado'); };
   $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'team') renderTeam(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
+  $('#oppPaste').onclick = () => { $('#oppErr').textContent = ''; $('#pasteDlg').showModal(); $('#oppTxt').focus(); };
+  $('#oppLoad').onclick = e => { const txt = $('#oppTxt').value; if (!txt.trim()) { e.preventDefault(); return; } const errs = loadOppSheet(txt);
+    if (!S.opp.length) { e.preventDefault(); $('#oppErr').textContent = 'No he reconocido ningún Pokémon legal. Revisa que cada Pokémon vaya separado por una línea en blanco.'; return; }
+    $('#oppTxt').value = ''; toast(errs.length ? `Rival cargado. No reconocí: ${errs.join(', ')}` : 'Hoja del rival cargada'); };
   $('#tq').oninput = renderTeams; $('#tsort').onchange = renderTeams;
   $$('[data-tf]').forEach(b => b.onclick = () => { S.teamFilter = b.dataset.tf; $$('[data-tf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTeams(); });
   $('#q').oninput = renderBoard;
