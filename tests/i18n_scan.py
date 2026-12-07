@@ -2,13 +2,13 @@
 import asyncio, os, re, sys
 from playwright.async_api import async_playwright
 URL = os.environ.get('URL', 'http://localhost:8769/')
-WORDS = r"de|del|el|la|los|las|tu|tus|su|sus|con|sin|para|que|un|una|en|es|por|al|lo|le|se|más|está|hay|qué|cómo|partida|partidas|equipo|equipos|rival|turno|turnos|ganas|pierde|pierden|fuerza|alta|baja|tiradas|golpes|ataque|ataques|victorias|victoria|derrota|jugador|torneo|torneos|ver|copiar|usar|nada|ninguno|ninguna|guardar|pega|toca|elige|abre|detrás|lleva|llevar|planes"
+WORDS = r"de|del|el|la|los|las|tu|tus|su|sus|con|sin|para|que|un|una|en|es|por|al|lo|le|se|más|está|hay|qué|cómo|partida|partidas|equipo|equipos|rival|turno|turnos|ganas|pierde|pierden|fuerza|alta|baja|tiradas|golpes|ataque|ataques|victorias|victoria|derrota|jugador|torneo|torneos|ver|copiar|usar|nada|ninguno|ninguna|guardar|pega|toca|elige|abre|detrás|lleva|llevar|planes|mi|registro|guardar|sorpresa|golpe|bajo|campo|espacio|raro|viento|guardia|juego|fecha|llevé|resultado|causa"
 SPANISH = re.compile(r"[áéíóúñ¿¡]|\b(?i:" + WORDS + r")\b|(?<![\w-]) y (?![\w-])")
 ALLOW = re.compile(r"^EN$|Pokémon|Flabébé|Gdańsk|Victory Road|Limitless|PokeAPI|Showdown|Champions|Español|ES\b|Idioma")
 JS = """() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) { const n = w.currentNode, p = n.parentElement; if (!p || ['SCRIPT','STYLE','TEXTAREA'].includes(p.nodeName) || p.closest('[data-noi18n],[hidden]') ) continue;
     const t = n.nodeValue.replace(/\\s+/g,' ').trim(); if (t) out.push(t); }
-  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e => ['placeholder','title','aria-label'].forEach(a => { const v = e.getAttribute(a); if (v) out.push(v); }));
+  document.querySelectorAll('[placeholder],[title],[aria-label],[data-l]').forEach(e => ['placeholder','title','aria-label','data-l'].forEach(a => { const v = e.getAttribute(a); if (v) out.push(v); }));
   return out; }"""
 async def main():
     found = {}

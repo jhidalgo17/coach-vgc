@@ -307,6 +307,13 @@
 "Análisis": "Analysis",
 "Usa": "Uses",
 "Champions no exporta registros": "Champions doesn't export logs",
+"Guardar en mi registro": "Save to my log",
+"Analizar con Claude": "Analyse with Claude",
+"Guardada en tu registro": "Saved to your log",
+"Sorpresa, Golpe Bajo, Acua Jet…": "Fake Out, Sucker Punch, Aqua Jet…",
+"Fuerza alta": "High strength",
+"Fuerza media": "Medium strength",
+"Fuerza baja": "Low strength",
 "Elige tu equipo para ver los duelos.": "Choose your team to see the matchups.",
 "Reparto supuesto (las hojas abiertas no publican los puntos): ajústalo si lo sabes.": "Assumed spread (open team sheets don't publish stat points): adjust it if you know it.",
 "Psíquico": "Psychic",
@@ -348,8 +355,40 @@
 },
 "patterns": [
 [
+"Golpes de mala suerte: {0} para ti, {1} para él.",
+"Unlucky hits: {0} for you, {1} for them."
+],
+[
+"KOs: tú {0} · él {1}. {2} {3}",
+"KOs: you {0} · them {1}. {2} {3}"
+],
+[
+"{0}.º de {1}",
+"{0} of {1}"
+],
+[
+"{0#}th de {1#}",
+"{0}th of {1}"
+],
+[
+"{0#}st de {1#}",
+"{0}st of {1}"
+],
+[
+"{0#}nd de {1#}",
+"{0}nd of {1}"
+],
+[
+"{0#}rd de {1#}",
+"{0}rd of {1}"
+],
+[
 "Fuerza {0}",
 "{0} strength"
+],
+[
+"Sorpresa · {0}",
+"Fake Out · {0}"
 ],
 [
 "Tiradas: {0}",
@@ -714,10 +753,6 @@
 [
 "top 3 de los torneos de M-D de los últimos {0} días con {1}+ jugadores",
 "top 3 of M-D tournaments from the last {0} days with {1}+ players"
-],
-[
-"{0}.º de {1}",
-"{0}th of {1}"
 ],
 [
 "también: {0}",

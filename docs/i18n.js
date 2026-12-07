@@ -55,7 +55,7 @@
   I.t = s => lang === 'en' ? tr(String(s)) : s;
 
   const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE']);
-  const ATTR = ['placeholder', 'title', 'aria-label'];
+  const ATTR = ['placeholder', 'title', 'aria-label', 'data-l'];
   function walk(root) {
     if (!root) return;
     if (root.nodeType === 3) { const p = root.parentNode; if (p && !SKIP.has(p.nodeName) && !(p.closest && p.closest('[data-noi18n]'))) { const v = tr(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; } return; }
