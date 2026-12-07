@@ -244,7 +244,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
 </style>
 <section class="view band" id="v-team" hidden><div class="wrap">
   <div class="lbl"><h2>Mi equipo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="expSD">Copiar Showdown</button><button id="expFicha">Copiar ficha</button><button id="resetTeam">Vaciar equipo</button></div></div>
-  <div class="card" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0"><label style="flex:1 1 200px">Código réplica de tu equipo en Champions (si lo has publicado)<input id="myCodeIn" autocomplete="off" placeholder="p. ej. 1V4XV BR3Y6" style="text-transform:uppercase"></label><button id="myCode" disabled>Réplica: no disponible</button></div>
+  <div class="card" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0"><label style="flex:1 1 200px">Código réplica de tu equipo (opcional)<input id="myCodeIn" autocomplete="off" placeholder="p. ej. 1V4XV BR3Y6" style="text-transform:uppercase"></label><button id="myCode" class="pri" hidden>Copiar código</button><p class="small mut" id="myCodeHelp" style="flex-basis:100%;margin:0"></p></div>
   <p class="small mut">«Copiar ficha» copia el equipo en texto (español, puntos y estadísticas) para montarlo a mano en Champions, que no importa texto. Puntos de estadística de Champions: 66 en total, máximo 32 por estadística. Las estadísticas a nivel 50 se calculan con la fórmula exacta del juego.</p>
   <details style="margin:10px 0"><summary>Pegar equipo (formato Showdown o Champions)</summary>
     <textarea id="paste" placeholder="Whimsicott @ Focus Sash&#10;Ability: Prankster&#10;EVs: 1 HP / 1 Def / 32 SpA / 32 Spe&#10;Timid Nature&#10;- Moonblast&#10;…"></textarea>
@@ -656,7 +656,15 @@ function renderLog() {
 }
 
 /* ---------- my team ---------- */
-function renderMyCode() { const b = $('#myCode'); b.disabled = !S.code; b.textContent = S.code ? 'Copiar código ' + S.code : 'Réplica: no disponible'; if (document.activeElement !== $('#myCodeIn')) $('#myCodeIn').value = S.code || ''; }
+const sixKey = mons => mons.map(x => x.id).sort().join(',');
+function renderMyCode() {
+  const b = $('#myCode'); b.hidden = !S.code; b.textContent = 'Copiar código ' + (S.code || '');
+  if (document.activeElement !== $('#myCodeIn')) $('#myCodeIn').value = S.code || '';
+  const k = S.team.length === 6 ? sixKey(S.team) : '', hit = k && !S.code ? [...(D.replicas || []), ...D.teams.filter(t => t.code)].find(t => sixKey(t.mons) === k) : null;
+  $('#myCodeHelp').innerHTML = hit ? `Tus seis coinciden con el equipo réplica de <b>${esc(hit.player)}</b>: <button data-usecode="${esc(hit.code)}">Usar ${esc(hit.code)}</button> (comprueba objetos y movimientos al cargarlo).`
+    : S.code ? 'En Champions: «Equipos réplica» → introducir código. Pásaselo a quien quieras que juegue tu equipo.'
+    : 'Solo sirve para tener a mano el código de tu equipo: en Champions, guarda el equipo como réplica, pega aquí el código que te da el juego y podrás copiarlo y compartirlo cuando quieras. Si cargas un equipo del meta que tenga código, se rellena solo.';
+}
 function renderTeam() {
   renderMyCode();
   const ilist = Object.values(D.items).map(n => `<option value="${esc(n)}">`).join(''), vlist = Object.values(D.moves).filter(m => !m.n.startsWith('STAB')).map(m => `<option value="${esc(m.es)}">`).join('');
@@ -701,7 +709,7 @@ function bind() {
   $('#q').onkeydown = e => { if (e.key === 'Enter') { const b = $('#grid .gi[aria-disabled=false]'); if (b) { addOpp(b.dataset.add); $('#q').value = ''; renderBoard(); } } };
   $('#clr').onclick = () => { S.megaUsed = null; S.cur = curNew(); S.opp = []; S.chosen = null; S.cell = null; renderPreview(); save(); };
   $('#demo').onclick = () => { S.megaUsed = null; S.cur = curNew(); S.opp = []; ['indeedeef','farigiraf','rillaboom','sneasler','kingambit','incineroar'].forEach(addOpp); };
-  document.addEventListener('click', e => { const t = e.target.closest('[data-mu],[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-code],[data-tst],[data-tuse],[data-rpme],[data-chres],[data-cm],[data-co]'); if (!t) return;
+  document.addEventListener('click', e => { const t = e.target.closest('[data-mu],[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-code],[data-tst],[data-tuse],[data-rpme],[data-chres],[data-cm],[data-co],[data-usecode]'); if (!t) return;
     const d = t.dataset;
     if (d.mu !== undefined) { S.megaUsed = d.mu || null; S.chosen = null; renderPreview(); return; }
     if (d.goto) { const b = document.querySelector(`[data-view="${d.goto}"]`); if (b) b.click(); }
@@ -718,12 +726,13 @@ function bind() {
     else if (d.tocalc) { const [i, j] = d.tocalc.split(',').map(Number); S.calc = null; calcInit(); S.calc.A = sideFromTeam(i); S.calc.B = sideFromOpp(j); S.view = 'calc'; renderHeader(); renderCalc(); scrollTo(0, 0); }
     else if (d.tsd) copy(exportSD(D.teams[+d.tsd].mons));
     else if (d.tch) copy(exportCH(D.teams[+d.tch].mons));
+    else if (d.usecode) { S.code = d.usecode; renderMyCode(); save(); }
     else if (d.code) copy(d.code);
     else if (d.tst) teamStats(+d.tst);
-    else if (d.tuse) { S.team = JSON.parse(JSON.stringify(D.teams[+d.tuse].mons)); S.calc = null; save(); renderPreview(); toast('Equipo cargado en «Mi equipo»'); }
+    else if (d.tuse) { S.team = JSON.parse(JSON.stringify(D.teams[+d.tuse].mons)); S.code = D.teams[+d.tuse].code || ''; renderMyCode(); S.calc = null; save(); renderPreview(); toast('Equipo cargado en «Mi equipo»'); }
     else if (d.rpme) { RP.me = d.rpme; if (!RP.demo) S.sdName = RP.R.players[d.rpme]; $('#sdName').value = S.sdName; save(); renderReplayOut(); }
     else if (d.chres) { const note = $('#chNote').value.trim(); logResult(d.chres, note); $('#chNote').value = ''; $('#chMsg').textContent = 'Guardado en tu registro' + (S.log[S.log.length - 1].opp.length ? ', con el rival de la Previa.' : '.'); } });
-  document.addEventListener('input', e => { if (e.target.id === 'curNote' && S.cur) { S.cur.note = e.target.value; save(); } });
+  document.addEventListener('input', e => { if (e.target.id === 'curNote' && S.cur) { S.cur.note = e.target.value; save(); } if (e.target.id === 'myCodeIn') { S.code = (e.target.value.toUpperCase().match(/[0-9A-Z]{5}/g) || []).slice(0, 2).join(' '); renderMyCode(); save(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.cell) e.target.click(); });
   document.addEventListener('change', e => { const t = e.target, d = t.dataset;
     if (d.cause) { const g = S.log.find(x => x.gid === d.cause); if (g) { g.cause = t.value; updateGame(g); } return; }
@@ -746,7 +755,7 @@ function bind() {
     S.calc = null; renderTeam(); renderPreview(); save(); });
   $('#cswap').onclick = () => { const a = S.calc.A; S.calc.A = S.calc.B; S.calc.B = a; renderCalc(); };
   $('#resetTeam').onclick = () => { if (!S.team.length) return; if (!S.clearArm) { S.clearArm = true; $('#resetTeam').textContent = 'Pulsa otra vez para vaciar'; setTimeout(() => { S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; }, 3000); return; }
-    S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; S.team = []; S.calc = null; S.chosen = null; renderTeam(); renderPreview(); save(); };
+    S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; S.team = []; S.code = ''; S.calc = null; S.chosen = null; renderTeam(); renderPreview(); save(); };
   $('#expSD').onclick = () => copy(exportSD(S.team)); $('#expFicha').onclick = () => copy(exportCH(S.team)); $('#myCode').onclick = () => S.code ? copy(S.code) : null;
   $('#doPaste').onclick = () => { const r = parsePaste($('#paste').value); if (r.team.length === 6) { S.team = r.team; S.calc = null; renderTeam(); renderPreview(); save(); $('#pasteMsg').textContent = 'Equipo importado.'; } else $('#pasteMsg').textContent = `Necesito 6 Pokémon legales; he leído ${r.team.length}${r.errs.length ? '. No reconozco: ' + r.errs.join(', ') : ''}.`; };
   $('#newSet').onclick = () => { S.games = newGames(); S.game = 0; S.chosen = null; renderPreview(); save(); };
