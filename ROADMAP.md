@@ -6,7 +6,7 @@ Cada mejora se publica solo si pasan las pruebas automáticas (`tests/ui_flow.py
 
 ## Prioridad alta: lo que se usa en cada partida
 - [x] Pegar la hoja abierta del rival (Showdown o Champions) para cargar sus seis con objeto, habilidad y movimientos reales.
-- [ ] Escalones de velocidad: tu equipo frente a los 30 más usados, con Viento Afín, Espacio Raro, Pañuelo Elección, parálisis y −1 de Tumba Rocas/Viento Hielo.
+- [x] Escalones de velocidad: tu equipo frente a los 30 más usados, con Viento Afín, Espacio Raro, Pañuelo Elección, parálisis y −1 de Tumba Rocas/Viento Hielo.
 - [ ] Hoja de daños de un vistazo: tus seis contra sus seis con el mejor ataque de cada uno (quién hace KO a quién de un golpe o de dos).
 - [ ] Temporizador de la vista previa con vibración a los 30 y 10 segundos.
 - [ ] Notas por rival en Bo3 entre partidas («abrió con…», «guarda Espacio Raro detrás»), visibles al empezar la partida siguiente.

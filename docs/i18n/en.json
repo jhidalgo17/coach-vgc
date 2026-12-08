@@ -351,7 +351,23 @@
 ". Revísala tú: el log no ve tus intenciones.": ". Check it yourself: the log can't see your intentions.",
 " (ya estaba activo o no se cumplían sus condiciones)": " (it was already active or its conditions weren't met)",
 " por habilidad": " because of an ability",
-"sin mega": "no Mega"
+"sin mega": "no Mega",
+"Escalones de velocidad": "Speed tiers",
+"Los escalones de velocidad están ocultos en modo torneo.": "Speed tiers are hidden in tournament mode.",
+"Tu equipo frente a los 30 Pokémon más usados del formato. Rival: velocidad con 32 puntos y naturaleza que la sube; «neutra», con naturaleza neutra. Naturaleza más habitual según los equipos de Limitless. Fórmula y modificadores de Pokémon Showdown.": "Your team against the format's 30 most used Pokémon. Opponents: Speed with 32 points and a Speed-boosting nature (“neutral” shows it with a neutral nature). Most common nature from Limitless team lists. Formula and modifiers from Pokémon Showdown.",
+"Tu lado": "Your side",
+"Su lado": "Their side",
+"Espacio Raro": "Trick Room",
+"Viento Afín (×2)": "Tailwind (×2)",
+"Pañuelo Elección (×1,5)": "Choice Scarf (×1.5)",
+"Viento Afín y Pañuelo (×3)": "Tailwind and Scarf (×3)",
+"−1 Vel. (Tumba Rocas, Viento Hielo, Electrotela)": "−1 Spe (Rock Tomb, Icy Wind, Electroweb)",
+"Parálisis (×0,5)": "Paralysis (×0.5)",
+"Añade tu equipo arriba para verlo en la escalera.": "Add your team above to see it on the ladder.",
+"Tu equipo": "Your team",
+"empate de velocidad": "speed tie",
+"Contra su velocidad máxima.": "Against their maximum Speed.",
+"En Espacio Raro, contra su velocidad mínima (0 puntos y naturaleza que la baja).": "Under Trick Room, against their minimum Speed (0 points and a Speed-lowering nature)."
 },
 "patterns": [
 [
@@ -925,6 +941,30 @@
 [
 "Megapiedra: {0}",
 "Mega Stone: {0}"
+],
+[
+"{0#} pts",
+"{0} pts"
+],
+[
+"neutra con 0 pts {0#}",
+"neutral, 0 pts {0}"
+],
+[
+"neutra {0#}",
+"neutral {0}"
+],
+[
+"más usada: {0}",
+"most common: {0}"
+],
+[
+"adelanta a {0#} de 30",
+"outspeeds {0} of 30"
+],
+[
+"se mueve antes que {0#} de 30",
+"moves before {0} of 30"
 ]
 ]
 }

@@ -95,6 +95,16 @@ async def main(scheme):
         # equipo
         await pg.click('[data-view="team"]'); await pg.wait_for_timeout(200)
         await pg.screenshot(path=out+f'team_{scheme}.png')
+        # speed tiers: 30 meta rows + my 6, Showdown modifier maths, Trick Room order, hidden in tournament mode
+        chk(await pg.locator('#ladder li').count()==36 and await pg.locator('#ladder li[data-me]').count()==6,'speed ladder 30+6')
+        chk(await pg.evaluate("[speedMod(167,'scarf'),speedMod(167,'tw'),speedMod(167,'m1'),speedMod(167,'par'),speedMod(167,'twscarf'),speedMod(100,'',true)]")==[250,334,111,83,501,150],'speed modifiers')
+        v0=await pg.evaluate("[...document.querySelectorAll('#ladder li')].map(l=>+l.querySelector('.v').textContent)"); chk(v0==sorted(v0,reverse=True),'ladder sorted fast first')
+        await pg.select_option('#spMe','tw'); await pg.wait_for_timeout(100); chk('de 30' in await pg.inner_text('#spdSum'),'speed summary')
+        await pg.check('#spTR'); await pg.wait_for_timeout(100)
+        v1=await pg.evaluate("[...document.querySelectorAll('#ladder li')].map(l=>+l.querySelector('.v').textContent)"); chk(v1==sorted(v1),'trick room ladder slow first')
+        await pg.locator('#ladder').scroll_into_view_if_needed(); await pg.screenshot(path=out+f'speed_{scheme}.png')
+        sw=await pg.evaluate('document.documentElement.scrollWidth'); chk(sw<=390,f'no horizontal scroll on team view {sw}')
+        await pg.click('#helper'); await pg.wait_for_timeout(150); chk(not await pg.is_visible('#ladder') and await pg.is_visible('#spdOff'),'speed hidden in torneo'); await pg.click('#helper')
         print(scheme,'errors',errs[:8]); issues.extend(errs)
         await b.close()
 async def run():

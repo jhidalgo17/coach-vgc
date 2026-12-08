@@ -242,6 +242,15 @@ table{border-collapse:collapse;width:100%}
 .mv4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .left{font-size:13px;font-weight:600}.left.badl{color:var(--bad)}
 details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg)}summary{cursor:pointer;font-weight:600;min-height:32px}
+.ladder{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.ladder li{display:grid;grid-template-columns:3.2em 32px minmax(0,1fr);gap:8px;align-items:center;padding:3px 8px;border-radius:10px}
+.ladder li b.v{font:700 20px "Barlow Condensed";text-align:right}
+.ladder li.me{background:var(--pan);box-shadow:3px 0 0 var(--red) inset}
+.ladder li.tie b.v{color:var(--warn)}
+.ladder .nm{font-weight:600;line-height:1.15}.ladder .nm small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.spdctl{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.spdctl .chk{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--ink)}.spdctl .chk input{width:20px;min-height:20px}
+@media(max-width:600px){.spdctl{grid-template-columns:1fr 1fr}.spdctl .chk{grid-column:1/-1}}
 </style>
 <section class="view band" id="v-team" hidden><div class="wrap">
   <div class="lbl"><h2>Mi equipo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="expSD">Copiar Showdown</button><button id="expFicha">Copiar ficha</button><button id="resetTeam">Vaciar equipo</button></div></div>
@@ -251,6 +260,12 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
     <textarea id="paste" placeholder="Whimsicott @ Focus Sash&#10;Ability: Prankster&#10;EVs: 1 HP / 1 Def / 32 SpA / 32 Spe&#10;Timid Nature&#10;- Moonblast&#10;…"></textarea>
     <p class="small mut">Acepta nombres en inglés o en español. En Showdown para Champions los «EVs» son los puntos (0-32).</p><button id="doPaste">Importar</button> <span id="pasteMsg" class="small"></span></details>
   <div class="team" id="team"></div>
+  <div class="lbl" style="margin-top:22px"><h2>Escalones de velocidad</h2></div>
+  <div id="spdOff" class="off" hidden style="margin-top:10px"><b>Ayudante desactivado.</b> Los escalones de velocidad están ocultos en modo torneo.</div>
+  <div id="spdOn"><p class="small mut" style="margin:4px 0 10px">Tu equipo frente a los 30 Pokémon más usados del formato. Rival: velocidad con 32 puntos y naturaleza que la sube; «neutra», con naturaleza neutra. Naturaleza más habitual según los equipos de Limitless. Fórmula y modificadores de Pokémon Showdown.</p>
+    <div class="spdctl"><label>Tu lado<select id="spMe"></select></label><label>Su lado<select id="spOp"></select></label><label class="chk"><input type="checkbox" id="spTR"> Espacio Raro</label></div>
+    <p class="small" id="spdSum" style="margin:10px 0 0"></p>
+    <ol class="ladder" id="ladder"></ol></div>
 </div></section>
 
 <style>.foot{font-size:14px}.foot ul{padding-left:18px;margin:6px 0}dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);max-width:min(560px,94vw);width:100%;padding:16px}dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -690,8 +705,35 @@ function renderMyCode() {
     : S.code ? 'En Champions: «Equipos réplica» → introducir código. Pásaselo a quien quieras que juegue tu equipo.'
     : 'Solo sirve para tener a mano el código de tu equipo: en Champions, guarda el equipo como réplica, pega aquí el código que te da el juego y podrás copiarlo y compartirlo cuando quieras. Si cargas un equipo del meta que tenga código, se rellena solo.';
 }
+// Speed tiers: my team vs the 30 most used. Modifiers follow Showdown: stage drop floors stat/1.5,
+// Tailwind/Choice Scarf chain in 4096ths with pokeRound, paralysis floors x0.5 last.
+const SPMODS = [['', 'Normal'], ['tw', 'Viento Afín (×2)'], ['scarf', 'Pañuelo Elección (×1,5)'], ['twscarf', 'Viento Afín y Pañuelo (×3)'], ['m1', '−1 Vel. (Tumba Rocas, Viento Hielo, Electrotela)'], ['par', 'Parálisis (×0,5)']];
+function speedMod(v, mode, scarf) {
+  if (mode === 'm1') v = Math.floor(v * 2 / 3);
+  const ch = []; if (mode === 'tw' || mode === 'twscarf') ch.push(8192); if (scarf || mode === 'scarf' || mode === 'twscarf') ch.push(6144);
+  if (ch.length) { const m = ch.reduce((a, x) => (a * x + 2048) >> 12, 4096); v = Math.floor((v * m + 2047) / 4096); }
+  if (mode === 'par') v = Math.floor(v / 2);
+  return v;
+}
+function renderSpeed() {
+  const on = S.helper; $('#spdOn').hidden = !on; $('#spdOff').hidden = on; if (!on) return;
+  const P = S.spd || (S.spd = { me:'', op:'', tr:false });
+  [['#spMe', P.me], ['#spOp', P.op]].forEach(([q, v]) => { const e = $(q); if (!e.options.length) e.innerHTML = SPMODS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join(''); e.value = v; });
+  $('#spTR').checked = P.tr;
+  const rows = [];
+  S.team.forEach(t => { const f = formOf(t); if (!f) return; const scarf = t.it === 'choicescarf'; const base = statsOf(t).spe;
+    rows.push({ me:true, id:(megaForItem(t.id, t.it) || {}).id || t.id, nm:f.es, v:speedMod(base, P.me, scarf), sub:['Tu equipo', natEs(t.nat || 'hardy'), (t.sp.spe || 0) + ' pts'].concat(scarf ? [itEs('choicescarf')] : []) }); });
+  const meta = topIds().slice(0, 30).map(id => { const set = D.sets[id] || {}, mg = set.mega ? megaById(set.mega) : null, f = mg || mon(id), b = f.bs[5];
+    const hi = speedMod(P.tr ? Engine.stat(b, 0, -1) : Engine.stat(b, 32, 1), P.op), alt = speedMod(P.tr ? Engine.stat(b, 0, 0) : Engine.stat(b, 32, 0), P.op);
+    return { me:false, id:f.id, nm:f.es, v:hi, alt, sub:['Base ' + b, (P.tr ? 'neutra con 0 pts ' : 'neutra ') + alt].concat(set.nat ? [`más usada: ${natEs(set.nat[0])} ${set.nat[1]} %`] : []) }; });
+  const all = rows.concat(meta).sort((a, b) => P.tr ? a.v - b.v || b.me - a.me : b.v - a.v || b.me - a.me);
+  const vals = new Set(meta.map(r => r.v));
+  $('#ladder').innerHTML = all.map(r => `<li class="${r.me ? 'me' : ''}${r.me && vals.has(r.v) ? ' tie' : ''}"${r.me ? ' data-me' : ''}><b class="v">${r.v}</b>${spr(r.id, 32)}<span class="nm">${esc(r.nm)}<small>${r.sub.concat(r.me && vals.has(r.v) ? ['empate de velocidad'] : []).map(x => `<span>${esc(x)}</span>`).join(' · ')}</small></span></li>`).join('');
+  $('#spdSum').innerHTML = !rows.length ? 'Añade tu equipo arriba para verlo en la escalera.'
+    : rows.map(r => `<span><b>${esc(r.nm)}</b> <span>${P.tr ? 'se mueve antes que' : 'adelanta a'} ${meta.filter(m => P.tr ? r.v < m.v : r.v > m.v).length} de 30</span></span>`).join(' · ') + `<span class="mut" style="display:block">${P.tr ? 'En Espacio Raro, contra su velocidad mínima (0 puntos y naturaleza que la baja).' : 'Contra su velocidad máxima.'}</span>`;
+}
 function renderTeam() {
-  renderMyCode();
+  renderMyCode(); renderSpeed();
   const ilist = Object.values(D.items).map(n => `<option value="${esc(n)}">`).join(''), vlist = Object.values(D.moves).filter(m => !m.n.startsWith('STAB')).map(m => `<option value="${esc(m.es)}">`).join('');
   if (!$('#dlm')) document.body.insertAdjacentHTML('beforeend', `<datalist id="dlm">${D.mons.map(m => `<option value="${esc(m.es)}">`).join('')}</datalist><datalist id="dli">${ilist}</datalist><datalist id="dlv">${vlist}</datalist>`);
   if (!S.team.length) { $('#team').innerHTML = `<div class="empty" style="grid-column:1/-1"><p style="margin:0 0 10px">Aún no tienes equipo. Carga uno de los equipos reales del meta y cámbialo a tu gusto, o pega el tuyo arriba.</p><button class="pri" data-goto="teams">Ver equipos del meta</button></div>`; return; }
@@ -726,7 +768,7 @@ function parsePaste(txt) {
 function bind() {
   $$('[data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; renderHeader(); save(); });
   $$('[data-fmt]').forEach(b => b.onclick = () => { S.fmt = b.dataset.fmt; renderHeader(); renderPreview(); renderTeams(); save(); });
-  $('#helper').onclick = () => { S.helper = !S.helper; renderHeader(); renderPreview(); if (S.view === 'calc') renderCalc(); save(); toast(S.helper ? 'Ayudante activado' : 'Modo torneo: ayudante apagado'); };
+  $('#helper').onclick = () => { S.helper = !S.helper; renderHeader(); renderPreview(); if (S.view === 'calc') renderCalc(); renderSpeed(); save(); toast(S.helper ? 'Ayudante activado' : 'Modo torneo: ayudante apagado'); };
   $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'team') renderTeam(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
   $('#oppPaste').onclick = () => { $('#oppErr').textContent = ''; $('#pasteDlg').showModal(); $('#oppTxt').focus(); };
   $('#oppLoad').onclick = e => { const txt = $('#oppTxt').value; if (!txt.trim()) { e.preventDefault(); return; } const errs = loadOppSheet(txt);
@@ -776,6 +818,7 @@ function bind() {
     if (t.id === 'sdName') { S.sdName = t.value; save(); return; }
     if (t.id === 'myCodeIn') { const c = (t.value.toUpperCase().match(/[0-9A-Z]{5}/g) || []).join(' '); S.code = c; renderMyCode(); save(); return; }
     if (t.id === 'rpFile' && t.files[0]) { const fr = new FileReader(); fr.onload = () => runReplay(String(fr.result)); fr.readAsText(t.files[0]); return; }
+    if (t.id === 'spMe' || t.id === 'spOp' || t.id === 'spTR') { S.spd[t.id === 'spMe' ? 'me' : t.id === 'spOp' ? 'op' : 'tr'] = t.id === 'spTR' ? t.checked : t.value; renderSpeed(); return; }
     if (d.t == null) return; const s = S.team[+d.t], f = d.f;
     if (f === 'id') { const m = findMon(t.value); if (m) { const set = D.sets[m.id]; s.id = m.id; s.ab = set ? set.ab[0] : m.ab[0]; s.it = set ? set.it[0] : ''; s.mv = set ? set.mv.map(x => x[0]).filter(x => D.moves[x]).slice(0, 4) : []; } }
     else if (f === 'it') s.it = findItem(t.value); else if (f === 'ab' || f === 'nat') s[f] = t.value;
