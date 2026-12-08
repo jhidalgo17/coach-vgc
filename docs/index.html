@@ -61,17 +61,21 @@ table{border-collapse:collapse;width:100%}
 .tog i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
 .tog[aria-checked=true] i{background:#16181d}.tog[aria-checked=true] i::after{left:21px}
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs .wrap{display:flex;gap:2px;overflow-x:auto;padding:0 max(4vw,10px)}
-.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;font-weight:600;white-space:nowrap;color:var(--mut);padding:0 12px;flex:none}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
-.tabs svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.tabs .wrap{display:flex;gap:8px;justify-content:center;padding:6px max(4vw,10px)}
+.tabs button{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:transparent;font-weight:700;color:var(--mut);padding:8px 16px}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--pan)}
+.tabs svg{width:18px;height:18px}
+.tabs .playbtn{background:var(--red);color:#fff;padding:8px 22px}.tabs .playbtn:hover{filter:brightness(1.06)}
+.subtabs .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,10px) 0}
+.subtabs button{border-radius:999px;padding:6px 14px;min-height:36px;font-weight:600;white-space:nowrap;background:transparent;border:1px solid var(--line);color:var(--mut)}
+.subtabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--mut)}
 .sync{font-size:12px;opacity:.9}.tabs .sh{display:none}
 @media(max-width:700px){
   .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
-  .tabs .wrap{justify-content:space-between;padding:0 4px}
-  .tabs button{display:flex;flex-direction:column;align-items:center;font-size:11px;padding:6px 4px 4px;min-height:56px;border-bottom:0;border-top:3px solid transparent;flex:1}
-  .tabs button[aria-selected=true]{border-top-color:var(--red)}
-  .tabs svg{margin:0 0 2px;width:22px;height:22px}.tabs .lg{display:none}.tabs .sh{display:inline}
+  .tabs .wrap{justify-content:space-around;padding:6px 8px}
+  .tabs button{flex-direction:column;gap:2px;font-size:12px;padding:6px 14px;border-radius:14px;min-height:52px}
+  .tabs .playbtn{padding:6px 26px}.tabs svg{width:22px;height:22px}
   body{padding-bottom:76px}
 }
 </style>
@@ -83,17 +87,21 @@ table{border-collapse:collapse;width:100%}
   <div class="sw">
     <div class="seg" role="group" aria-label="Juego"><button data-mode="champions" aria-pressed="true">Champions</button><button data-mode="showdown" aria-pressed="false">Showdown</button></div>
     <div class="seg" role="group" aria-label="Formato"><button data-fmt="bo1" aria-pressed="true">Bo1</button><button data-fmt="bo3" aria-pressed="false">Bo3</button></div>
-    <button class="tog" id="helper" role="switch" aria-checked="true"><i></i><span id="helperTxt">Ayudante activado</span></button>
   </div>
 </div></header>
-<nav class="tabs" aria-label="Secciones"><div class="wrap" role="tablist">
-  <button role="tab" data-view="preview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3"/></svg><span class="lg">Vista previa</span><span class="sh">Previa</span></button>
-  <button role="tab" data-view="calc" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg><span class="lg">Calculadora</span><span class="sh">Daño</span></button>
-  <button role="tab" data-view="teams" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M4 10h16M9 5v14"/></svg>Equipos</button>
-  <button role="tab" data-view="replays" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H4z"/><path d="M10 8l4 2-4 2z"/><path d="M8 20h8"/></svg><span class="lg">Repeticiones</span><span class="sh">Partidas</span></button>
-  <button role="tab" data-view="log" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>Registro</button>
-  <button role="tab" data-view="team" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lg">Mi equipo</span><span class="sh">Equipo</span></button>
+<nav class="tabs" aria-label="Secciones"><div class="wrap">
+  <button data-group="prep" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3"/></svg><span>Preparar</span></button>
+  <button data-play class="playbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Jugar</span></button>
+  <button data-group="review" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg><span>Repasar</span></button>
 </div></nav>
+<div class="subtabs" role="tablist"><div class="wrap">
+  <button role="tab" data-g="prep" data-view="preview" aria-selected="true">Rival</button>
+  <button role="tab" data-g="prep" data-view="calc" aria-selected="false">Daño</button>
+  <button role="tab" data-g="prep" data-view="teams" aria-selected="false">Equipos</button>
+  <button role="tab" data-g="review" data-view="replays" aria-selected="false">Repeticiones</button>
+  <button role="tab" data-g="review" data-view="log" aria-selected="false">Registro</button>
+  <button role="tab" data-g="prep" data-view="team" aria-selected="false">Mi equipo</button>
+</div></div>
 
 <style>
 .view[hidden]{display:none}
@@ -135,6 +143,25 @@ table{border-collapse:collapse;width:100%}
 .g .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .g .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}
 .band.top h1,#sub{padding-right:64px}.lang{position:absolute;top:12px;right:0;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:600 12px/1 inherit;cursor:pointer;opacity:.85}.lang:hover{opacity:1;background:rgba(255,255,255,.12)}.lang svg{width:14px;height:14px}
+#play{width:100%;max-width:640px;height:100%;max-height:100dvh;margin:auto;padding:0;border:0;background:var(--bg);color:var(--ink)}
+@media(min-width:700px){#play{height:auto;max-height:92dvh;border-radius:18px;border:1px solid var(--line)}}
+#play::backdrop{background:rgba(0,0,0,.55)}
+.phd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.phd .x,.ps .x{border:0;background:var(--pan);border-radius:999px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
+.seg.sm button{padding:6px 10px;font-size:13px}
+.pbd{padding:14px;display:grid;gap:12px}.pt{font-size:18px;margin:4px 0 0}
+.opp6,.mine6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;justify-items:center}
+.mine6 button{all:unset;cursor:pointer;display:grid;justify-items:center;border-radius:12px;padding:4px;border:2px solid transparent;width:100%;box-sizing:border-box}.mine6 button small{min-height:14px;font-size:11px;color:var(--mut)}
+.mine6 button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.mine6 button.l{border-color:var(--red);background:var(--pan)}.mine6 button.l small{color:var(--red);font-weight:700}
+.why{margin:0;padding-left:0;display:grid;gap:4px}.cta{min-height:52px;font-size:17px;width:100%}
+.why li{border:0;padding:0;background:none;list-style:none;position:relative;padding-left:20px}.why li::before{position:absolute;left:0;font-weight:800}.why li.g::before{content:'＋';color:var(--ok)}.why li.b::before{content:'－';color:var(--red)}
+@media(max-width:600px){.band.top h1{font-size:26px}#sub .desc{display:none}}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ps{border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px}.ps.empty{border-style:dashed}
+.ps .lbl b{display:flex;align-items:center;gap:4px;font-size:14px}.hpc{display:flex;flex-wrap:wrap;gap:4px}.hpc button{padding:4px 6px;font-size:12px;border-radius:8px;min-height:30px}
+.hpc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pk{display:flex;flex-wrap:wrap;gap:2px}.pk button{all:unset;cursor:pointer;border-radius:8px;border:2px solid transparent}.pk button[aria-pressed=true]{border-color:var(--red)}
+.chips.fl button{font-size:13px;padding:6px 10px}.chips.fl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.adv{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:10px}.pill.warn{background:var(--badb,#fde2e2);color:var(--bad)}
 .oc{display:none}.inclaude .oc{display:inline}
 .cur{margin-top:14px;display:grid;gap:10px}.cur .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.cur .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}.cur .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.cur .mini button.l{border-color:var(--red);background:var(--pan)}.cur textarea{min-height:60px}
 .g .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.g .mini button.l{border-color:var(--red);background:var(--pan)}
@@ -155,11 +182,11 @@ table{border-collapse:collapse;width:100%}
   <div class="band" style="padding-top:10px"><div class="wrap" id="helpOn">
     <div class="lbl"><h2>Qué llevar</h2><span class="small mut" id="planNote"></span></div>
     <div id="plans" class="plans"></div>
-    <div class="two" style="margin-top:24px">
+    <details class="more" style="margin-top:20px"><summary>Duelos uno a uno y reglas de mesa</summary><div class="two" style="margin-top:12px">
       <div><h2>Duelos uno a uno</h2><p class="small mut">○ le ganas · – depende · ✕ te gana. Toca una casilla para ver el detalle y abrirla en la calculadora.</p><div class="scroll" id="matrix"></div><div id="cellInfo" class="small" style="margin-top:8px"></div></div>
       <div><h2>Reglas de mesa</h2><p class="small mut">Lo que el rival puede hacer según su hoja y lo que hay que vigilar.</p><div id="alerts" class="chips"></div><ul class="rules" id="rules"></ul></div>
-    </div>
-  </div><div class="wrap" id="helpOff" hidden><div class="off"><b>Modo torneo: ayudante desactivado.</b> No se muestran planes, duelos, reglas ni calculadora; solo el temporizador y el registro de la partida. Actívalo de nuevo con el interruptor de arriba cuando entrenes.</div>
+    </div></details>
+  </div>
 </div></div>
   <div class="band" id="bo3" hidden><div class="wrap">
     <div class="lbl"><h2>Serie Bo3</h2><button id="newSet">Nueva serie</button></div>
@@ -182,7 +209,7 @@ table{border-collapse:collapse;width:100%}
 </style>
 <section class="view band" id="v-calc" hidden><div class="wrap">
   <div class="lbl"><h2>Calculadora Champions</h2><span class="small mut">Fórmula de Showdown con los datos de Champions de hoy. Contrastada tirada a tirada con la Calculadora NCP en 9 casos (9 iguales).</span></div>
-  <div id="calcOff" class="off" hidden style="margin-top:10px"><b>Ayudante desactivado.</b> La calculadora está oculta en modo torneo.</div>
+  <div id="calcOff" hidden></div>
   <div id="calcOn"><div class="cgrid" style="margin-top:12px"><div class="card cside" id="cA"></div><button class="swap" id="cswap" aria-label="Intercambiar atacante y defensor">⇄</button><div class="card cside" id="cB"></div></div>
   <div class="card" style="margin-top:12px;display:grid;gap:10px"><div class="lbl"><b>Movimiento y campo</b></div>
     <select id="cMove" aria-label="Movimiento"></select>
@@ -217,7 +244,7 @@ table{border-collapse:collapse;width:100%}
       <label style="margin-top:8px">Archivo de la repetición (.html, .log o .json)<input type="file" id="rpFile" accept=".html,.htm,.log,.txt,.json"></label>
       <label style="margin-top:8px">…o pega el enlace de la repetición o el log<textarea id="rpText" placeholder="https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-…"></textarea></label>
       <div class="res" style="margin-top:8px"><button class="pri" id="rpGo">Analizar</button><button id="rpDemo">Probar con una partida real de M-D</button></div></div>
-    <div id="rpChamp" hidden><p class="small mut">Pokémon Champions no permite exportar el registro de un combate. Lo más cómodo: marca la partida en la Previa («Partida en curso»), con o sin ayudante. Aquí puedes añadir lo que pasó; se guarda junto al rival y lo que marcaste en la Previa. <span class="oc">Si grabas el combate con la Switch, pásame el vídeo en el chat y lo analizo.</span></p>
+    <div id="rpChamp" hidden><p class="small mut">Pokémon Champions no permite exportar el registro de un combate. Lo más cómodo: juega la partida con el botón «Jugar», con consejos o «Solo apuntar». Aquí puedes añadir una partida a mano; se guarda con el rival que tengas en Preparar. <span class="oc">Si grabas el combate con la Switch, pásame el vídeo en el chat y lo analizo.</span></p>
       <label>Qué pasó (turnos clave, errores que viste)<textarea id="chNote" placeholder="T1 abrí Whimsicott + Garchomp, él Indeedee + Kingambit; Sorpresa falló por Campo Psíquico…"></textarea></label>
       <div class="res" style="margin-top:8px"><button class="win" data-chres="W">Guardar victoria</button><button class="loss" data-chres="L">Guardar derrota</button></div><p id="chMsg" class="small"></p></div>
   </div>
@@ -262,7 +289,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
     <p class="small mut">Acepta nombres en inglés o en español, y Megas como «Charizard-Mega-Y». También puedes pegar el enlace de pokepast.es. En Showdown para Champions los «EVs» son los puntos (0-32).</p><button id="doPaste">Importar</button> <span id="pasteMsg" class="small"></span></details>
   <div class="team" id="team"></div>
   <div class="lbl" style="margin-top:22px"><h2>Escalones de velocidad</h2></div>
-  <div id="spdOff" class="off" hidden style="margin-top:10px"><b>Ayudante desactivado.</b> Los escalones de velocidad están ocultos en modo torneo.</div>
+  <div id="spdOff" hidden></div>
   <div id="spdOn"><p class="small mut" style="margin:4px 0 10px">Tu equipo frente a los 30 Pokémon más usados del formato. Rival: velocidad con 32 puntos y naturaleza que la sube; «neutra», con naturaleza neutra. Naturaleza más habitual según los equipos de Limitless. Fórmula y modificadores de Pokémon Showdown.</p>
     <div class="spdctl"><label>Tu lado<select id="spMe"></select></label><label>Su lado<select id="spOp"></select></label><label class="chk"><input type="checkbox" id="spTR"> Espacio Raro</label></div>
     <p class="small" id="spdSum" style="margin:10px 0 0"></p>
@@ -275,9 +302,12 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
   <div><h3>Fuentes</h3><p class="mut" id="srcLine"></p>
     <p class="mut">Legalidad, estadísticas, movimientos y fórmula de estadísticas: Pokémon Showdown, formatos «[Gen 9 Champions] VGC 2026 Reg M-D» y «(Bo3)», 7-dic-2026. Cálculo de daño: motor de @smogon/calc 0.12 con esos datos. Nombres en español y sprites 2D: PokeAPI.</p></div>
   <div><h3>Ayúdanos a mejorarlo</h3><p class="mut">¿Echas algo en falta o has visto un fallo? <a href="https://github.com/jhidalgo17/coach-vgc/issues/new/choose" target="_blank" rel="noopener">Cuéntanoslo en GitHub</a> (necesitas una cuenta gratuita). Lo revisamos a diario.</p>
-  <h3>Límites</h3><p class="mut">La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». En torneos oficiales, usa el modo torneo (ayudante apagado).</p></div>
+  <h3>Límites</h3><p class="mut">La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». El ayudante turno a turno es para entrenar: en los torneos no se permite ayuda externa durante la partida.</p></div>
 </div></footer>
 </main>
+<dialog id="play" aria-label="Ayudante de partida"><div class="phd"><div><b id="playStep">Paso 1 de 3</b></div>
+  <div class="seg lite sm" role="group" aria-label="Modo"><button data-pcoach="1" aria-pressed="true">Con consejos</button><button data-pcoach="0" aria-pressed="false">Solo apuntar</button></div>
+  <button class="x" id="playClose" aria-label="Cerrar">✕</button></div><div id="playBody" class="pbd"></div></dialog>
 <dialog id="pasteDlg"><form method="dialog" style="display:grid;gap:10px;min-width:min(520px,86vw)"><h3 style="margin:0">Hoja del rival</h3>
 <p class="small mut" style="margin:0">Pega su equipo en formato Showdown (o el enlace de su pokepaste) o en el de Champions. Cargo sus seis con objeto, habilidad y movimientos reales, y el coach y la calculadora dejan de suponer.</p>
 <textarea id="oppTxt" rows="10" placeholder="Incineroar @ Baya Zidra&#10;Ability: Intimidate&#10;- Fake Out&#10;- Parting Shot&#10;…"></textarea>
@@ -317,7 +347,7 @@ const spSum = sp => SK.reduce((s, k) => s + (+sp[k] || 0), 0);
 
 /* ---------- persistence: account (db) with localStorage fallback ---------- */
 const LS = 'vgc-coach-md-v2';
-const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, sendReq:S.sendReq || null, cur:S.cur || null, megaUsed:S.megaUsed || null, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags], sheet:o.sheet || null})) });
+const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, sendReq:S.sendReq || null, cur:S.cur || null, megaUsed:S.megaUsed || null, play:S.play || null, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags], sheet:o.sheet || null})) });
 let saveT = null, saving = false;
 function save() { try { localStorage.setItem(LS, JSON.stringify(Object.assign(pack(), { log:S.log }))); } catch (e) {}
   if (!DB || !UID) return; clearTimeout(saveT); saveT = setTimeout(async () => { if (saving) return save(); saving = true; try { await DB.doc(`data/users/${UID}/state`).set(Object.assign(pack(), { updated: new Date().toISOString(), version: 2 })); } catch (e) { setSync('No se pudo guardar en tu cuenta; queda en este navegador.'); } saving = false; }, 900); }
@@ -351,17 +381,19 @@ function applyState(st) {
   if (st.opp) { S.opp = []; st.opp.forEach(o => { if (mon(o.id)) S.opp.push({ id:o.id, mega:o.mega, flags:new Set(o.flags), sheet:o.sheet || undefined }); }); }
   if (st.log) S.log = st.log;
   if (st.sendReq) S.sendReq = st.sendReq;
-  if (st.cur) S.cur = st.cur; if (st.megaUsed !== undefined) S.megaUsed = st.megaUsed;
+  if (st.cur) S.cur = st.cur; if (st.play) S.play = st.play; if (st.megaUsed !== undefined) S.megaUsed = st.megaUsed;
 }
 
 /* ---------- header switches & tabs ---------- */
 function renderHeader() {
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
   $$('[data-fmt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fmt === S.fmt)));
-  $('#helper').setAttribute('aria-checked', String(S.helper)); $('#helperTxt').textContent = S.helper ? 'Ayudante activado' : 'Modo torneo';
-  $$('[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === S.view)));
+  S.helper = true;
+  const grp = ['replays','log'].includes(S.view) ? 'review' : 'prep'; if (grp === 'prep') S.lastPrep = S.view; else S.lastRev = S.view;
+  $$('[data-group]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.group === grp)));
+  $$('.subtabs [data-view]').forEach(b => { b.hidden = b.dataset.g !== grp; b.setAttribute('aria-selected', String(b.dataset.view === S.view)); });
   $$('.view').forEach(v => v.hidden = v.id !== 'v-' + S.view);
-  $('#helpOn').hidden = !S.helper; $('#helpOff').hidden = S.helper; $('#calcOn').hidden = !S.helper; $('#calcOff').hidden = S.helper;
+  $('#helpOn').hidden = !S.helper; $('#calcOn').hidden = !S.helper; $('#calcOff').hidden = S.helper;
   $('#bo3').hidden = S.fmt !== 'bo3'; $('#rpShow').hidden = S.mode !== 'showdown'; $('#rpRight').hidden = S.mode !== 'showdown'; $('#rpChamp').hidden = S.mode !== 'champions';
 }
 
@@ -376,7 +408,7 @@ function loadOppSheet(txt) {
   }
   renderPreview(); save(); return errs;
 }
-function addOpp(id) { if (S.opp.length >= 6 || S.opp.some(o => o.id === id)) return; const s = D.sets[id]; const mega = s && s.mega ? s.mega : null; S.opp.push({ id, mega, flags: Engine.oppDefaults(D, id, mega).flags }); S.chosen = null; renderPreview(); save(); }
+function addOpp(id) { if (S.opp.length >= 6 || S.opp.some(o => o.id === id)) return; const s = D.sets[id]; const mega = s && s.mega ? s.mega : null; S.opp.push({ id, mega, flags: Engine.oppDefaults(D, id, mega).flags }); S.chosen = null; renderPreview(); save(); if (S.opp.length === 6 && S.team.length >= 4) { S.play = null; openPlay(); } }
 const megaOptions = id => D.megas.filter(x => x.base === id || x.base === id.replace(/eternal$/,'') || (x.base === 'tatsugiri' && id.startsWith('tatsugiri')));
 function analyse() {
   if (!S.opp.length || S.team.length < 4) { S.res = null; return; }
@@ -415,7 +447,7 @@ function renderPlans() {
       <div class="meter" title="Puntuación relativa al mejor plan"><i style="width:${pct}%"></i></div>
       <ul class="why">${pos.map(w => `<li class="p">${esc(w[1])}</li>`).join('')}${neg.map(w => `<li class="n">${esc(w[1])}</li>`).join('')}${!pos.length && !neg.length ? '<li class="p">Cubre bien a sus seis por tipos y velocidad</li>' : ''}</ul>
       <p class="small mut" style="margin:0">${rec}</p>
-      ${S.chosen === k ? `<p class="small" style="margin:0"><b>Elegido.</b> Ya está marcado en «Partida en curso»; al acabar, marca el resultado ahí.</p>` : `<button data-choose="${k}">Llevo este plan</button>`}</article>`; }).join('');
+      ${S.chosen === k ? `<p class="small" style="margin:0"><b>Elegido.</b> Pulsa «Jugar» y el ayudante empieza con este plan.</p>` : `<button data-choose="${k}">Llevo este plan</button>`}</article>`; }).join('');
   const unk = S.opp.filter(o => !D.sets[o.id]).length;
   $('#planNote').textContent = unk ? `${unk} de sus Pokémon no tienen datos de uso: toca su icono y marca lo que diga su hoja.` : 'Sets según uso de torneos y listas reales; corrígelos con su hoja tocando su icono.';
 }
@@ -473,15 +505,12 @@ function renderBo3() {
 const curNew = () => ({ brought:[], lead:[], oB:[], oL:[], note:'', start:null });
 function cycle(B, L, id, max) { if (L.includes(id)) { L.splice(L.indexOf(id), 1); B.splice(B.indexOf(id), 1); } else if (B.includes(id)) { if (L.length < 2) L.push(id); else B.splice(B.indexOf(id), 1); } else if (B.length < max) B.push(id); }
 function renderCur() {
-  const el = $('#cur'); if (!S.cur) S.cur = curNew(); const c = S.cur;
+  const el = $('#cur'); if (!S.cur) S.cur = curNew();
   if (!S.opp.length) { el.hidden = true; return; } el.hidden = false;
-  const bo3 = S.fmt === 'bo3', mine = S.team.length ? `<div><b class="small">Tú: qué llevaste</b><div class="mini">${S.team.map(t => { const st = c.lead.includes(t.id) ? 'l' : c.brought.includes(t.id) ? 'b' : ''; return `<button class="${st}" data-cm="${t.id}" aria-label="${esc(mon(t.id).es)}">${tspr(t, 40)}</button>`; }).join('')}</div></div>` : '<p class="small mut" style="margin:0">Sin equipo propio: se guardarán solo el rival y el resultado.</p>';
-  const theirs = bo3 ? '<p class="small mut" style="margin:0">Lo que trae el rival se marca en la serie Bo3, más abajo.</p>' : `<div><b class="small">Rival: qué trajo</b><div class="mini">${S.opp.map(o => { const st = c.oL.includes(o.id) ? 'l' : c.oB.includes(o.id) ? 'b' : ''; return `<button class="${st}" data-co="${o.id}" aria-label="${esc(mon(o.id).es)}">${spr(oMega(o) || o.id, 40)}</button>`; }).join('')}</div></div>`;
-  el.innerHTML = `<div class="lbl"><h3>Partida en curso${bo3 ? ' · Bo3 P' + (S.game + 1) : ''}</h3><span class="small mut">${c.start ? 'desde las ' + new Date(c.start).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' }) : ''}</span></div>
-    <p class="small mut" style="margin:0">Toca cada Pokémon: 1 toque = salió, 2 = abrió, 3 = quitar. Es opcional: si no marcas nada, se guarda igual. ${S.helper ? 'Si eliges un plan, se marca solo.' : ''}</p>
-    ${mine}${theirs}
-    <label>Notas (opcional)<textarea id="curNote" placeholder="T2 Protección en el lado equivocado; su Incineroar llevaba Baya Zidra…">${esc(c.note)}</textarea></label>
-    <div class="res"><button class="win" data-res="W">Gané</button><button class="loss" data-res="L">Perdí</button></div>`;
+  const going = S.play && S.play.step > 1;
+  el.innerHTML = `<div class="lbl"><h3>${going ? `Partida en curso · turno ${S.play.turn}` : 'Lista para jugar'}</h3></div>
+    <p class="small mut" style="margin:0">${going ? 'Sigue donde lo dejaste.' : 'El ayudante te dice qué llevar y, cada turno, qué hacer con tus dos Pokémon. Con «Solo apuntar» registras la partida sin consejos.'}</p>
+    <button class="pri cta" data-play>${going ? 'Volver a la partida' : 'Jugar esta partida'}</button>`;
 }
 function renderPreview() { analyse(); renderBoard(); renderCur(); if (S.helper) { renderPlans(); renderMatrix(); renderRules(); } renderBo3(); }
 function openOpp(i) {
@@ -499,6 +528,192 @@ function openOpp(i) {
 }
 const gidNew = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const dateStr = () => { const d = new Date(); return d.toLocaleDateString('es-ES', { day:'2-digit', month:'2-digit' }) + ' ' + d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' }); };
+/* ---------- live helper (Jugar) ---------- */
+const PROTECTS = ['protect','detect','spikyshield','kingsshield','banefulbunker','silktrap','burningbulwark'];
+const REDIRECT = ['followme','ragepowder'];
+const WEATHER_AB = { drought:'Sun', drizzle:'Rain', sandstream:'Sand', snowwarning:'Snow', megasol:'Sun' }, TERRAIN_AB = { grassysurge:'Grassy', psychicsurge:'Psychic', electricsurge:'Electric', mistysurge:'Misty' };
+const SPEED_AB = { chlorophyll:'Sun', swiftswim:'Rain', sandrush:'Sand', slushrush:'Snow' };
+const playNew = () => ({ step:1, turn:1, coach:true, me:[null, null], op:[null, null], hp:{}, ko:{}, onField:{}, lastProtect:{}, seen:[], myMega:false, opMega:null, tw:{ me:0, op:0 }, tr:0, weather:'', terrain:'', fieldAuto:true });
+function playSide(side, idx) {
+  if (side === 'me') { const s = sideFromTeam(idx); s.hp = S.play.hp['m' + idx] == null ? 100 : S.play.hp['m' + idx]; return s; }
+  const o = S.opp[idx], s = sideFromOpp(idx);
+  if (o.mega && S.play.opMega !== o.id) { s.mega = false; const m = megaById(o.mega); if (m) s.ab = (o.sheet && o.sheet.ab) || mon(o.id).ab[0]; }
+  s.hp = S.play.hp['o' + idx] == null ? 100 : S.play.hp['o' + idx]; return s;
+}
+const playAb = s => s.mega && megaForItem(s.id, s.it) ? megaForItem(s.id, s.it).ab[0] : s.ab;
+const grounded = s => !sideForm(s).ty.includes('Flying') && playAb(s) !== 'levitate' && s.it !== 'airballoon';
+function playField() {
+  const P = S.play; if (!P.fieldAuto) return { weather:P.weather, terrain:P.terrain };
+  const act = P.me.filter(x => x != null).map(i => playSide('me', i)).concat(P.op.filter(x => x != null).map(j => playSide('op', j)));
+  const abs = act.map(playAb); return { weather: abs.map(a => WEATHER_AB[a]).find(Boolean) || '', terrain: abs.map(a => TERRAIN_AB[a]).find(Boolean) || '' };
+}
+function playSpeed(s, side, F) {
+  let v = Engine.stats(sideForm(s).bs, s.sp, s.nat).spe;
+  if (S.play.tw[side === 'me' ? 'me' : 'op'] > 0) v *= 2;
+  if (s.it === 'choicescarf') v = Math.floor(v * 1.5);
+  if (SPEED_AB[playAb(s)] && SPEED_AB[playAb(s)] === F.weather) v *= 2;
+  if (s.status === 'par') v = Math.floor(v / 2);
+  return v;
+}
+function playCalc(A, B, mv, F, spread) {
+  const M = D.moves[mv];
+  try { return ChampCalc.damage(calcSide(A, true), calcSide(B, false), { name: M.n, bp: M.p || undefined, type: M.t, cat: M.c === 'P' ? 'Physical' : 'Special' }, { weather:F.weather, terrain:F.terrain, spread: spread ? true : undefined, tailwind:false }); }
+  catch (e) { return { error: String(e) }; }
+}
+const pct = r => r.pmin >= 100 ? '' : `${fmtPct(r.pmin)}–${fmtPct(Math.min(100, r.pmax))} %`;
+const fmtPct = v => (Math.round(v * 10) / 10).toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'es-ES');
+// Advice for the current turn: threats against each of your actives, then the best pair of actions.
+function playAdvice() {
+  const P = S.play, F = playField(), out = { me:[], threats:[], order:[], notes:[] };
+  const mine = P.me.map(i => i == null || P.ko['m' + i] ? null : { i, s: playSide('me', i) });
+  const foes = P.op.map(j => j == null || P.ko['o' + j] ? null : { j, s: playSide('op', j) });
+  const tr = P.tr > 0;
+  const all = [];
+  mine.forEach(x => x && all.push({ side:'me', nm: mon(x.s.id).es, v: playSpeed(x.s, 'me', F), x }));
+  foes.forEach(x => x && all.push({ side:'op', nm: mon(x.s.id).es, v: playSpeed(x.s, 'op', F), x }));
+  all.sort((a, b) => tr ? a.v - b.v : b.v - a.v); out.order = all;
+  const faster = (a, b) => tr ? a.v < b.v : a.v > b.v;
+  const spOf = (side, x) => all.find(e => e.side === side && e.x === x);
+  // threats: each foe's best hit on each of your actives
+  const threat = {}; foes.forEach(fx => { if (!fx) return; mine.forEach(mx => { if (!mx) return;
+    let best = null; for (const mv of fx.s.mv) { const M = D.moves[mv]; if (!M || M.c === 'S') continue;
+      const spread = ['allAdjacentFoes','allAdjacent'].includes(M.tg); const r = playCalc(fx.s, mx.s, mv, F, spread); if (r.error) continue;
+      const blocked = M.pr > 0 && F.terrain === 'Psychic' && grounded(mx.s);
+      if (!blocked && (!best || r.ohko > best.r.ohko || (r.ohko === best.r.ohko && r.pmax > best.r.pmax))) best = { mv, r, prio: M.pr > 0 }; }
+    if (!best) return; const fast = best.prio || faster(spOf('op', fx), spOf('me', mx));
+    const key = 'm' + mx.i; if (!threat[key] || best.r.ohko > threat[key].r.ohko) threat[key] = { foe: fx, ...best, fast };
+    if (best.r.ohko >= 0.5) out.threats.push({ foe: mon(fx.s.id).es, me: mon(mx.s.id).es, mv: best.mv, r: best.r, fast }); }); });
+  // options per active
+  const opts = mine.map(mx => { if (!mx) return []; const o = [], onF = P.onField['m' + mx.i] || 0, th = threat['m' + mx.i];
+    for (const mv of mx.s.mv) { const M = D.moves[mv]; if (!M) continue;
+      if (M.c !== 'S') { const spread = ['allAdjacentFoes','allAdjacent'].includes(M.tg);
+        if (mv === 'fakeout' && onF > 0) continue;
+        const targets = foes.filter(Boolean); if (!targets.length) continue;
+        const runs = spread ? [targets] : targets.map(t => [t]);
+        for (const tg of runs) { let val = 0, why = [], hits = [], blocked = false;
+          for (const t of tg) { if (M.pr > 0 && F.terrain === 'Psychic' && grounded(t.s)) { blocked = true; continue; }
+            const r = playCalc(mx.s, t.s, mv, F, spread); if (r.error) continue;
+            const tThreat = Object.values(threat).some(z => z.foe === t) ? 15 : 0;
+            val += r.ohko * 100 + Math.min(100, r.pmax / Math.max(1, t.s.hp) * 100) * 0.35 + tThreat * r.ohko;
+            hits.push({ t, r }); }
+          if (mv === 'fakeout' && hits.length) val += 40;
+          if (spread && M.tg === 'allAdjacent') { const ally = mine.find(z => z && z !== mx); if (ally && !(ally.s.mv && false) && !sideForm(ally.s).ty.includes('Flying') && playAb(ally.s) !== 'levitate' && !(M.t === 'Ground' && false)) { val -= 25; why.push('ally'); } }
+          if (blocked && !hits.length) { o.push({ mv, val: -1, blocked:true, tg }); continue; }
+          o.push({ mv, val, hits, spread, tg, why }); } }
+      else if (PROTECTS.includes(mv)) { if (P.lastProtect['m' + mx.i]) continue; const danger = th && th.fast && th.r.ohko >= 0.5;
+        o.push({ mv, val: danger ? 70 + th.r.ohko * 30 : 5, protect:true, th }); }
+      else if (mv === 'tailwind') { const need = P.tw.me <= 0 && all.some(e => e.side === 'op' && e.v > Math.min(...all.filter(z => z.side === 'me').map(z => z.v))) && !tr;
+        if (P.tw.me <= 0) o.push({ mv, val: need ? 55 : 10, support:true }); }
+      else if (mv === 'trickroom') { const slow = all.filter(z => z.side === 'me').every(z => all.filter(y => y.side === 'op').every(y => y.v > z.v));
+        o.push({ mv, val: tr ? -1 : slow ? 60 : 8, support:true }); }
+      else if (REDIRECT.includes(mv)) { const ally = mine.find(z => z && z !== mx); const at = ally && threat['m' + ally.i];
+        o.push({ mv, val: at && at.r.ohko >= 0.5 ? 50 : 6, support:true, ally }); } }
+    return o.sort((a, b) => b.val - a.val).slice(0, 6); });
+  // choose the best pair (avoid wasting both attacks on a target the faster one already KOs)
+  let best = null;
+  const A = opts[0].length ? opts[0] : [null], B = opts[1].length ? opts[1] : [null];
+  // an attack only counts if its user survives to move: a faster foe that KOs it stops it, unless the partner KOs that foe first
+  const live = (o, mx, other, ox) => { if (!o || o.protect || !mx) return { v: o ? o.val : 0 }; const th = threat['m' + mx.i]; if (!th || !th.fast || th.r.ohko < 0.5) return { v: o.val };
+    const cover = other && other.hits && other.hits.find(h => h.t === th.foe && (h.r.ohko >= 0.9) && faster(spOf('me', ox), spOf('op', th.foe)));
+    const p = th.r.ohko * (cover ? 1 - cover.r.ohko : 1); return { v: o.val * (1 - p), cover: cover ? mon(ox.s.id).es : null }; };
+  for (const a of A) for (const b of B) { const la = live(a, mine[0], b, mine[1]), lb = live(b, mine[1], a, mine[0]); let v = la.v + lb.v;
+    if (a && b && a.hits && b.hits && !a.spread && !b.spread && a.hits[0] && b.hits[0] && a.hits[0].t === b.hits[0].t) {
+      const ka = a.hits[0].r.ohko, kb = b.hits[0].r.ohko; v -= Math.min(ka, kb) * 60; }
+    if (!best || v > best.v) best = { v, a, b, ca: la.cover, cb: lb.cover }; }
+  mine.forEach((mx, k) => { if (!mx) { out.me.push(null); return; } const pick = k === 0 ? best && best.a : best && best.b;
+    const alt = opts[k].find(o => o !== pick && o.val > 0);
+    out.me.push({ i: mx.i, s: mx.s, pick, alt, th: threat['m' + mx.i], cover: best && (k === 0 ? best.ca : best.cb), mega: !P.myMega && !!megaForItem(mx.s.id, mx.s.it) }); });
+  out.field = F; return out;
+}
+function playLine(o, who) {
+  if (!o) return 'Sin una jugada clara: valora cambiar.';
+  const nm = mvEs(o.mv);
+  if (o.protect) return o.th && o.th.r.ohko >= 0.5 ? `${nm}: ${mon(o.th.foe.s.id).es} es más rápido y te hace KO con ${mvEs(o.th.mv)} (${Math.round(o.th.r.ohko * 100)} %).` : `${nm}.`;
+  if (o.support) { if (o.mv === 'tailwind') return `${nm}: su lado es más rápido; con Viento Afín te mueves antes 4 turnos.`;
+    if (o.mv === 'trickroom') return `${nm}: tus dos son más lentos que los suyos.`;
+    return `${nm}: protege a ${o.ally ? mon(o.ally.s.id).es : 'tu compañero'}, que está amenazado.`; }
+  if (!o.hits || !o.hits.length) return `${nm}.`;
+  const parts = o.hits.map(h => `${mon(h.t.s.id).es}${pct(h.r) ? ' ' + pct(h.r) : ''}${h.r.ohko >= 1 ? (pct(h.r) ? ' · ' : ' · ') + 'KO seguro' : h.r.ohko > 0 ? ` · ${Math.round(h.r.ohko * 100)} % de KO` : ''}`);
+  return `${nm} → ${parts.join(' y ')}${o.mv === 'fakeout' ? ' (le hace retroceder)' : ''}${o.why && o.why.includes('ally') ? '. Ojo: también golpea a tu compañero.' : '.'}`;
+}
+
+function openPlay() {
+  if (!S.play) S.play = playNew(); if (!S.cur) S.cur = curNew();
+  if (S.res && S.res.top[0] && !S.cur.brought.length) { const p = S.res.top[S.chosen != null ? S.chosen : 0]; S.cur.brought = [...p.L, ...p.back].map(i => S.team[i].id); S.cur.lead = p.L.map(i => S.team[i].id); }
+  if (!S.cur.start) S.cur.start = Date.now();
+  renderPlay(); const d = $('#play'); if (!d.open) d.showModal(); save();
+}
+const hpChips = (key) => { const v = S.play.ko[key] ? 'ko' : String(S.play.hp[key] == null ? 100 : S.play.hp[key]);
+  return `<div class="hpc">${['100','75','50','25','ko'].map(x => `<button data-php="${key}:${x}" aria-pressed="${v === x}">${x === 'ko' ? 'KO' : x + ' %'}</button>`).join('')}</div>`; };
+function playSlot(side, k) {
+  const P = S.play, idx = P[side][k], pool = side === 'me' ? S.team.map((t, i) => i).filter(i => S.cur.brought.includes(S.team[i].id)) : S.opp.map((o, j) => j);
+  const busy = P[side].filter((x, n) => n !== k && x != null), key = (side === 'me' ? 'm' : 'o') + idx;
+  const pick = `<div class="pk">${pool.filter(x => !busy.includes(x) && !P.ko[(side === 'me' ? 'm' : 'o') + x]).map(x => { const id = side === 'me' ? S.team[x].id : S.opp[x].id;
+    const sp = side === 'me' ? tspr(S.team[x], 40) : spr(S.play.opMega === S.opp[x].id ? S.opp[x].mega : id, 40);
+    return `<button data-pslot="${side}:${k}:${x}" aria-pressed="${x === idx}" aria-label="${esc(mon(id).es)}">${sp}</button>`; }).join('')}</div>`;
+  if (idx == null) return `<div class="ps empty"><small>${side === 'me' ? 'Tu Pokémon' : 'Su Pokémon'} ${k + 1}</small>${pick}</div>`;
+  const id = side === 'me' ? S.team[idx].id : S.opp[idx].id, o = side === 'op' ? S.opp[idx] : null;
+  const megaBtn = o && o.mega ? `<label class="small"><input type="checkbox" data-pmega="${idx}"${P.opMega === o.id ? ' checked' : ''}> Megaevolucionado</label>` : '';
+  return `<div class="ps"><div class="lbl"><b>${side === 'me' ? tspr(S.team[idx], 44) : spr(P.opMega === id && o.mega ? o.mega : id, 44)} ${esc(mon(id).es)}</b><button class="x" data-pclear="${side}:${k}" aria-label="Cambiar">⇄</button></div>${hpChips(key)}${megaBtn}${P.swap === side + k ? pick : ''}</div>`;
+}
+function renderPlay() {
+  const P = S.play, el = $('#playBody'); if (!P) return;
+  const g3 = S.fmt === 'bo3' ? `Bo3 P${S.game + 1} · ` : '';
+  $('#playStep').textContent = g3 + (P.step === 1 ? 'Paso 1 de 3 · Vista previa' : P.step === 2 ? `Paso 2 de 3 · Turno ${P.turn}` : 'Paso 3 de 3 · Resultado');
+  $$('[data-pcoach]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pcoach === '1') === P.coach)));
+  if (S.opp.length < 2 || S.team.length < 4) { el.innerHTML = `<div class="empty"><p style="margin:0 0 10px">${S.team.length < 4 ? 'Primero elige tu equipo: carga uno de los equipos del meta o pega el tuyo.' : 'Añade los seis del rival: búscalos o pega su hoja.'}</p><div class="res">${S.team.length < 4 ? '<button class="pri" data-pgo="teams">Ver equipos del meta</button>' : '<button class="pri" data-pgo="opp">Añadir rival</button><button data-pgo="sheet">Pegar hoja del rival</button>'}</div></div>`; return; }
+  if (P.step === 1) {
+    const plan = S.res.top[S.chosen != null ? S.chosen : 0], c = S.cur;
+    const why = plan.why.filter(w => w[0] === '+').slice(0, 2).concat(plan.why.filter(w => w[0] === '-').slice(0, 1));
+    el.innerHTML = `<div class="opp6">${S.opp.map(o => spr(oMega(o) || o.id, 40)).join('')}</div>
+      <h2 class="pt">${P.coach ? 'Lleva estos 4' : 'Qué llevas'}</h2>
+      <div class="mine6">${S.team.map(t => { const st = c.lead.includes(t.id) ? 'l' : c.brought.includes(t.id) ? 'b' : ''; return `<button class="${st}" data-cm="${t.id}" aria-label="${esc(mon(t.id).es)}">${tspr(t, 52)}<small>${st === 'l' ? 'abre' : st === 'b' ? 'detrás' : ''}</small></button>`; }).join('')}</div>
+      <p class="small mut" style="margin:0">Toca para cambiar: 1 toque = lo llevas, 2 = abre, 3 = quitar.</p>
+      ${P.coach ? `<ul class="why">${why.map(w => `<li class="${w[0] === '+' ? 'g' : 'b'}">${esc(w[1])}</li>`).join('')}</ul>
+      <div class="chips">${S.res.top.map((p, k) => `<button data-pplan="${k}" aria-pressed="${(S.chosen != null ? S.chosen : 0) === k}">Plan ${k + 1} · ${esc(p.tier.toLowerCase())}</button>`).join('')}</div>` : ''}
+      <button class="pri cta" data-pstart>Empezar la partida</button>`;
+    return;
+  }
+  if (P.step === 2) {
+    const F = playField(), adv = P.coach && P.me.some(x => x != null) && P.op.some(x => x != null) ? playAdvice() : null;
+    const fieldChips = `<div class="chips fl"><button data-pfx="twme" aria-pressed="${P.tw.me > 0}">Tu Viento Afín${P.tw.me > 0 ? ' · ' + P.tw.me : ''}</button><button data-pfx="twop" aria-pressed="${P.tw.op > 0}">Su Viento Afín${P.tw.op > 0 ? ' · ' + P.tw.op : ''}</button><button data-pfx="tr" aria-pressed="${P.tr > 0}">Espacio Raro${P.tr > 0 ? ' · ' + P.tr : ''}</button>${F.weather ? `<span class="pill">${esc({ Sun:'Sol', Rain:'Lluvia', Sand:'Arena', Snow:'Nieve' }[F.weather])}</span>` : ''}${F.terrain ? `<span class="pill">${esc({ Grassy:'Campo de Hierba', Psychic:'Campo Psíquico', Electric:'Campo Eléctrico', Misty:'Campo de Niebla' }[F.terrain])}</span>` : ''}</div>`;
+    let advice = '';
+    if (P.coach && !adv) advice = '<p class="small mut">Marca quién hay en el campo (los suyos y los tuyos) y te digo qué hacer.</p>';
+    if (adv) advice = `<h2 class="pt">Qué hacer</h2>${adv.me.map(a => !a ? '' : `<div class="adv"><div class="lbl"><b>${tspr(S.team[a.i], 36)} ${esc(mon(a.s.id).es)}</b>${a.th && a.th.r.ohko >= 0.5 && a.th.fast ? '<span class="pill warn">En peligro</span>' : ''}</div>
+        ${a.mega ? '<p class="small" style="margin:0"><b>Megaevoluciona este turno.</b></p>' : ''}
+        <p style="margin:4px 0 0">${esc(playLine(a.pick))}</p>${a.cover && a.pick && !a.pick.protect ? `<p class="small" style="margin:2px 0 0">${esc(`Puedes atacar: ${a.cover} debilita antes a ${mon(a.th.foe.s.id).es}.`)}</p>` : a.th && a.th.fast && a.th.r.ohko >= 0.5 && a.pick && !a.pick.protect ? `<p class="small" style="margin:2px 0 0;color:var(--bad)">${esc(`Riesgo: ${mon(a.th.foe.s.id).es} es más rápido y puede debilitarte antes con ${mvEs(a.th.mv)}.`)}</p>` : ''}${a.alt ? `<p class="small mut" style="margin:2px 0 0">Alternativa: ${esc(playLine(a.alt))}</p>` : ''}</div>`).join('')}
+      <p class="small mut">Orden: ${adv.order.map(e => `${esc(e.nm)}${e.side === 'op' ? '*' : ''}`).join(' › ')}${P.tr > 0 ? ' (Espacio Raro)' : ''} · * suyo</p>
+      ${S.opp.some(o => !o.sheet) ? '<p class="small mut">Sin su hoja, supongo los sets más usados. Pega su hoja para cálculos con sus movimientos reales.</p>' : ''}`;
+    el.innerHTML = `<h2 class="pt">Su lado</h2><div class="two2">${playSlot('op', 0)}${playSlot('op', 1)}</div>
+      <h2 class="pt">Tu lado</h2><div class="two2">${playSlot('me', 0)}${playSlot('me', 1)}</div>${fieldChips}${advice}
+      <div class="res" style="margin-top:12px"><button class="pri" data-pnext>Siguiente turno</button><button data-pend>Terminar partida</button></div>`;
+    return;
+  }
+  el.innerHTML = `<h2 class="pt">¿Cómo ha ido?</h2><label>Notas (opcional)<textarea id="playNote" placeholder="T2 Protección en el lado equivocado; su Incineroar llevaba Baya Zidra…">${esc(S.cur.note || '')}</textarea></label>
+    <div class="res"><button class="win" data-pres="W">Gané</button><button class="loss" data-pres="L">Perdí</button></div><button data-pback style="margin-top:8px">Volver a la partida</button>`;
+}
+function playEvent(d) {
+  const P = S.play;
+  if (d.pcoach !== undefined) { P.coach = d.pcoach === '1'; }
+  else if (d.pplan !== undefined) { S.chosen = +d.pplan; const p = S.res.top[S.chosen]; S.cur.brought = [...p.L, ...p.back].map(i => S.team[i].id); S.cur.lead = p.L.map(i => S.team[i].id); renderPreview(); }
+  else if (d.pstart !== undefined) { P.step = 2; P.turn = 1; const lead = S.cur.lead.map(id => S.team.findIndex(t => t.id === id)).filter(i => i >= 0); P.me = [lead[0] ?? null, lead[1] ?? null]; P.op = [null, null]; }
+  else if (d.pslot) { const [side, k, x] = d.pslot.split(':'); const prev = P[side][+k]; P[side][+k] = +x; P.swap = null; const key = (side === 'me' ? 'm' : 'o') + x; if (prev !== +x) P.onField[key] = 0;
+    if (side === 'op' && !P.seen.includes(S.opp[+x].id)) P.seen.push(S.opp[+x].id); }
+  else if (d.pclear) { const [side, k] = d.pclear.split(':'); P.swap = P.swap === side + k ? null : side + k; }
+  else if (d.php) { const [key, v] = d.php.split(':'); if (v === 'ko') { P.ko[key] = true; const side = key[0] === 'm' ? 'me' : 'op', idx = +key.slice(1); const k = P[side].indexOf(idx); if (k >= 0) P[side][k] = null; } else { P.ko[key] = false; P.hp[key] = +v; } }
+  else if (d.pmega !== undefined) { const o = S.opp[+d.pmega]; P.opMega = P.opMega === o.id ? null : o.id; S.megaUsed = P.opMega; }
+  else if (d.pfx) { if (d.pfx === 'twme') P.tw.me = P.tw.me > 0 ? 0 : 4; if (d.pfx === 'twop') P.tw.op = P.tw.op > 0 ? 0 : 4; if (d.pfx === 'tr') P.tr = P.tr > 0 ? 0 : 5; }
+  else if (d.pnext !== undefined) { const adv = P.coach && P.me.some(x => x != null) && P.op.some(x => x != null) ? playAdvice() : null;
+    P.lastProtect = {}; if (adv) adv.me.forEach(a => { if (a && a.pick && a.pick.protect) P.lastProtect['m' + a.i] = true; if (a && a.mega && a.pick) P.myMega = true; });
+    ['me', 'op'].forEach(side => P[side].forEach(x => { if (x != null) { const key = (side === 'me' ? 'm' : 'o') + x; P.onField[key] = (P.onField[key] || 0) + 1; } }));
+    P.tw.me = Math.max(0, P.tw.me - 1); P.tw.op = Math.max(0, P.tw.op - 1); P.tr = Math.max(0, P.tr - 1); P.turn++; }
+  else if (d.pend !== undefined) P.step = 3;
+  else if (d.pback !== undefined) P.step = 2;
+  else if (d.pres) { S.cur.oB = Array.from(new Set(P.seen)); S.cur.oL = []; const note = $('#playNote').value; S.lastCoach = P.coach; S.play = null; $('#play').close(); logResult(d.pres, note); return; }
+  else if (d.pgo) { $('#play').close(); if (d.pgo === 'teams') { S.view = 'teams'; renderHeader(); renderTeams(); } else if (d.pgo === 'sheet') $('#oppPaste').click(); else { S.view = 'preview'; renderHeader(); $('#q').focus(); } return; }
+  renderPlay(); save();
+}
+
 function logResult(res, note) {
   const c = S.cur || curNew(), p = S.res && S.chosen != null ? S.res.top[S.chosen] : null;
   const teamIds = new Set(S.team.map(t => t.id));
@@ -508,9 +723,9 @@ function logResult(res, note) {
   if (p && !plan.length) { plan.push(...[...p.L, ...p.back].map(i => S.team[i].id)); lead.push(...p.L.map(i => S.team[i].id)); }
   const bo3 = S.fmt === 'bo3', gm = bo3 ? S.games[S.game] : null;
   const g = { gid: gidNew(), ts: Date.now(), date: dateStr(), mode:S.mode, fmt:S.fmt, game:S.game + 1, opp:S.opp.map(o => o.id), oppMega: S.megaUsed || null,
-    oppBrought: bo3 ? gm.brought.slice() : c.oB.slice(), oppLead: bo3 ? gm.lead.slice() : c.oL.slice(), plan, lead, tier, res, cause:'', note: (note != null ? note : ($('#curNote') ? $('#curNote').value : c.note) || '').trim(), src: S.helper ? 'coach' : 'torneo', start: c.start || null };
-  if (bo3) { gm.res = res; gm.plan = plan; if (S.game < 2) S.game++; }
-  S.chosen = null; S.megaUsed = null; S.cur = curNew(); saveGame(g); renderPreview(); renderLog(); toast(res === 'W' ? 'Victoria guardada en tu registro' : 'Derrota guardada en tu registro');
+    oppBrought: bo3 && gm.brought.length ? gm.brought.slice() : c.oB.slice(), oppLead: bo3 && gm.lead.length ? gm.lead.slice() : c.oL.slice(), plan, lead, tier, res, cause:'', note: (note != null ? note : ($('#curNote') ? $('#curNote').value : c.note) || '').trim(), src: S.lastCoach === false ? 'apuntar' : 'coach', start: c.start || null };
+  if (bo3) { if (!gm.brought.length) gm.brought = c.oB.slice(0, 4); gm.res = res; gm.plan = plan; if (S.game < 2) S.game++; }
+  S.lastCoach = undefined; S.chosen = null; S.megaUsed = null; S.cur = curNew(); saveGame(g); renderPreview(); renderLog(); toast(res === 'W' ? 'Victoria guardada en tu registro' : 'Derrota guardada en tu registro');
 }
 
 /* ---------- calculator ---------- */
@@ -690,7 +905,7 @@ function renderLog() {
   const c = calib(), pend = S.log.filter(g => !g.synced).length;
   $('#sendInfo').innerHTML = DB && UID ? (S.sendReq && S.sendReq.gids.length ? `<b>${S.sendReq.gids.length === 1 ? '1 partida lista' : S.sendReq.gids.length + ' partidas listas'} para Claude.</b> En un chat del proyecto Pokémon escribe «revisa mis partidas»: las paso a tu hoja de matchups y te digo qué patrones veo.` : pend ? `${pend === 1 ? '1 partida' : pend + ' partidas'} sin pasar a tu hoja. Pulsa «Enviar a Claude».` : S.log.length ? 'Todas tus partidas están ya en tu hoja.' : '') : '';
   $('#cal').innerHTML = ['Alta','Media','Baja'].map(t => `<div><span class="pill tier t-${t}">Fuerza ${t.toLowerCase()}</span><b>${c[t].n ? Math.round(100*c[t].w/c[t].n) + ' %' : '—'}</b><span class="small mut">${c[t].w}-${c[t].n - c[t].w} en ${c[t].n} partidas</span></div>`).join('');
-  $('#log tbody').innerHTML = S.log.slice().reverse().slice(0, 60).map(g => `<tr><td data-l="Fecha">${esc(g.date)}</td><td data-l="Juego">${g.mode === 'showdown' ? 'Showdown' : 'Champions'} ${g.fmt === 'bo3' ? 'Bo3 P' + g.game : 'Bo1'}${g.src === 'replay' ? ' · repetición' : g.src === 'torneo' ? ' · modo torneo' : ''}${g.rival ? ' · vs ' + esc(g.rival) : ''}</td>
+  $('#log tbody').innerHTML = S.log.slice().reverse().slice(0, 60).map(g => `<tr><td data-l="Fecha">${esc(g.date)}</td><td data-l="Juego">${g.mode === 'showdown' ? 'Showdown' : 'Champions'} ${g.fmt === 'bo3' ? 'Bo3 P' + g.game : 'Bo1'}${g.src === 'replay' ? ' · repetición' : g.src === 'torneo' || g.src === 'apuntar' ? ' · solo apuntar' : ''}${g.rival ? ' · vs ' + esc(g.rival) : ''}</td>
     <td data-l="Rival"><span style="display:flex;flex-wrap:wrap">${(g.opp || []).map(id => `<span style="${g.oppBrought && g.oppBrought.length && !g.oppBrought.includes(id) ? 'opacity:.35' : ''}">${spr(id, 28)}</span>`).join('')}</span></td><td data-l="Llevé"><span style="display:flex;flex-wrap:wrap">${(g.plan || []).map(id => `<span style="${g.lead && g.lead.includes(id) ? 'outline:2px solid var(--red);border-radius:6px' : ''}">${spr(id, 28)}</span>`).join('') || '<span class="mut small">sin marcar</span>'}</span></td><td data-l="Fuerza">${esc(g.tier || '—')}</td>
     <td data-l="Resultado">${g.res === 'W' ? '<b style="color:var(--ok)">Victoria</b>' : '<b style="color:var(--bad)">Derrota</b>'}${g.synced ? ' <span class="small mut" title="Ya está en tu hoja">✓ hoja</span>' : ''}${g.note ? `<div class="small mut">${esc(g.note)}</div>` : ''}</td>
     <td data-l="Causa">${g.res === 'L' ? `<select data-cause="${esc(g.gid)}" aria-label="Causa"><option value="">—</option>${['equipo','vista previa','juego','suerte'].map(x => `<option value="${x}"${g.cause === x ? ' selected' : ''}>${x}</option>`).join('')}</select>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Elige un plan, juega y marca el resultado, o guarda una repetición.</td></tr>';
@@ -782,29 +997,32 @@ function parsePaste(txt) {
 function bind() {
   $$('[data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; renderHeader(); save(); });
   $$('[data-fmt]').forEach(b => b.onclick = () => { S.fmt = b.dataset.fmt; renderHeader(); renderPreview(); renderTeams(); save(); });
-  $('#helper').onclick = () => { S.helper = !S.helper; renderHeader(); renderPreview(); if (S.view === 'calc') renderCalc(); renderSpeed(); save(); toast(S.helper ? 'Ayudante activado' : 'Modo torneo: ayudante apagado'); };
+  $$('[data-group]').forEach(b => b.onclick = () => { const v = b.dataset.group === 'prep' ? (S.lastPrep || 'preview') : (S.lastRev || 'log'); $(`.subtabs [data-view="${v}"]`).click(); });
+  $('#playClose').onclick = () => $('#play').close();
   $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'team') renderTeam(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
   $('#oppPaste').onclick = () => { $('#oppErr').textContent = ''; $('#pasteDlg').showModal(); $('#oppTxt').focus(); };
   $('#oppLoad').onclick = async e => { e.preventDefault(); let txt = $('#oppTxt').value; if (!txt.trim()) return;
     try { txt = await pasteText(txt); } catch (err) { $('#oppErr').textContent = err.message; return; }
     const errs = loadOppSheet(txt);
     if (!S.opp.length) { $('#oppErr').textContent = 'No he reconocido ningún Pokémon legal. Revisa que cada Pokémon vaya separado por una línea en blanco.'; return; }
-    $('#oppTxt').value = ''; $('#pasteDlg').close(); toast(errs.length ? `Rival cargado. No reconocí: ${errs.join(', ')}` : 'Hoja del rival cargada'); };
+    $('#oppTxt').value = ''; $('#pasteDlg').close(); if (S.team.length >= 4) { S.play = null; openPlay(); } toast(errs.length ? `Rival cargado. No reconocí: ${errs.join(', ')}` : 'Hoja del rival cargada'); };
   $('#tq').oninput = renderTeams; $('#tsort').onchange = renderTeams;
   $$('[data-tf]').forEach(b => b.onclick = () => { S.teamFilter = b.dataset.tf; $$('[data-tf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTeams(); });
   $('#q').oninput = renderBoard;
   $('#q').onkeydown = e => { if (e.key === 'Enter') { const b = $('#grid .gi[aria-disabled=false]'); if (b) { addOpp(b.dataset.add); $('#q').value = ''; renderBoard(); } } };
   $('#clr').onclick = () => { S.megaUsed = null; S.cur = curNew(); S.opp = []; S.chosen = null; S.cell = null; renderPreview(); save(); };
   $('#demo').onclick = () => { S.megaUsed = null; S.cur = curNew(); S.opp = []; ['indeedeef','farigiraf','rillaboom','sneasler','kingambit','incineroar'].forEach(addOpp); };
-  document.addEventListener('click', e => { const t = e.target.closest('[data-mu],[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-code],[data-tst],[data-tuse],[data-rpme],[data-chres],[data-cm],[data-co],[data-usecode]'); if (!t) return;
+  document.addEventListener('click', e => { const t = e.target.closest('[data-mu],[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-code],[data-tst],[data-tuse],[data-rpme],[data-chres],[data-cm],[data-co],[data-usecode],[data-pcoach],[data-pplan],[data-pstart],[data-pslot],[data-pclear],[data-php],[data-pmega],[data-pfx],[data-pnext],[data-pend],[data-pback],[data-pres],[data-pgo],[data-play]'); if (!t) return;
     const d = t.dataset;
+    if (d.play !== undefined) { openPlay(); return; }
+    if (Object.keys(d).some(k => /^p(coach|plan|start|slot|clear|hp|mega|fx|next|end|back|res|go)$/.test(k))) { playEvent(d); return; }
     if (d.mu !== undefined) { S.megaUsed = d.mu || null; S.chosen = null; renderPreview(); return; }
     if (d.goto) { const b = document.querySelector(`[data-view="${d.goto}"]`); if (b) b.click(); }
     else if (d.add) { addOpp(d.add); $('#q').value = ''; renderBoard(); }
     else if (d.ox) { S.opp.splice(+d.ox, 1); S.chosen = null; S.cell = null; renderPreview(); save(); }
     else if (d.oe) openOpp(+d.oe);
     else if (d.choose) { S.chosen = +d.choose; const p = S.res.top[S.chosen]; if (!S.cur) S.cur = curNew(); S.cur.brought = [...p.L, ...p.back].map(i => S.team[i].id); S.cur.lead = p.L.map(i => S.team[i].id); renderBoard(); renderPlans(); renderCur(); save(); }
-    else if (d.cm) { if (!S.cur) S.cur = curNew(); S.cur.note = $('#curNote').value; cycle(S.cur.brought, S.cur.lead, d.cm, 4); renderCur(); save(); }
+    else if (d.cm) { if (!S.cur) S.cur = curNew(); if ($('#curNote')) S.cur.note = $('#curNote').value; cycle(S.cur.brought, S.cur.lead, d.cm, 4); renderCur(); if ($('#play').open) renderPlay(); save(); }
     else if (d.co) { if (!S.cur) S.cur = curNew(); S.cur.note = $('#curNote').value; cycle(S.cur.oB, S.cur.oL, d.co, 4); renderCur(); save(); }
     else if (d.res) logResult(d.res);
     else if (d.gid) { const g = S.games[+d.g], id = d.gid; if (g.lead.includes(id)) { g.lead = g.lead.filter(x => x !== id); g.brought = g.brought.filter(x => x !== id); } else if (g.brought.includes(id)) { if (g.lead.length < 2) g.lead.push(id); else g.brought = g.brought.filter(x => x !== id); } else if (g.brought.length < 4) g.brought.push(id); renderPreview(); save(); }
@@ -887,7 +1105,7 @@ function renderAll() { renderHeader(); renderPreview(); renderTeams(); renderLog
   S.game = Math.max(0, S.games.findIndex(g => !g.res)); if (S.games.every(g => g.res)) S.game = 2;
   if (typeof window.claude !== 'undefined') document.body.classList.add('inclaude');
   document.documentElement.style.setProperty('--sprites', `url(sprites.webp?v=${D.spv || D.rows})`);
-  $('#sub').textContent = `Vista previa, calculadora, equipos reales y análisis de repeticiones. ${D.v}.`;
+  $('#sub').innerHTML = `<span class="desc">Vista previa, calculadora, equipos reales y análisis de repeticiones. </span>${esc(D.v)}`;
   $('#srcLine').textContent = `Uso y sets: ${D.src}. Equipos: ${D.teamsSrc.replace(/^Limitless: (.*)$/, '$1 (Limitless)')}. Regulación ${D.v}.`;
   await I18N.load(); bind(); renderAll(); connect();
   if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }

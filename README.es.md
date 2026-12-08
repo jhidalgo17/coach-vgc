@@ -21,7 +21,7 @@
 Es gratis, funciona en cualquier móvil u ordenador, no necesita cuenta y, una vez instalada, también sin conexión.
 
 > [!NOTE]
-> Proyecto de fans y sin ánimo de lucro. Usa el ayudante para entrenar; en torneos oficiales, activa el **modo torneo** (ayudante apagado).
+> Proyecto de fans y sin ánimo de lucro. El ayudante turno a turno es para entrenar: en los torneos (presenciales u online) no se permite ayuda externa durante la partida.
 
 ---
 
@@ -31,11 +31,23 @@ Es gratis, funciona en cualquier móvil u ordenador, no necesita cuenta y, una v
 <tr>
 <td width="50%" valign="top">
 
+### 🎮 El ayudante de partida
+Añades los seis del rival y se abre un ayudante a pantalla completa. **Paso 1:** qué cuatro llevar y con quién abrir, con las dos o tres razones que importan. **Paso 2, cada turno:** tocas quién hay en el campo y cuánta vida tiene, y te dice qué hacer con cada uno de tus dos Pokémon, con la calculadora real, el orden de velocidad y las mecánicas (Campo Psíquico que bloquea la prioridad, Viento Afín, Espacio Raro, Protección cuando te van a debilitar…). **Paso 3:** victoria o derrota, directo a tu registro.
+
+Con **Solo apuntar** es el mismo flujo sin consejos, para registrar tus partidas rápido.
+
+</td>
+<td width="50%"><img src="assets/es/play2.webp" alt="Consejos turno a turno" width="100%"></td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/es/play1.webp" alt="Qué llevar" width="100%"></td>
+<td width="50%" valign="top">
+
 ### 🧠 Coach de vista previa
 Toca o busca los seis del rival, o **pega su hoja abierta**. Te da los **tres mejores planes** (cuatro Pokémon + lead), cada uno con sus razones: respuestas a Espacio Raro, Viento Afín, Campo Psíquico, Intimidación, guerras de clima, Comandar…
 
 </td>
-<td width="50%"><img src="assets/es/plans.webp" alt="Planes con sus razones" width="100%"></td>
+</td>
 </tr>
 <tr>
 <td width="50%"><img src="assets/es/matrix.webp" alt="Duelos uno a uno" width="100%"></td>
@@ -76,11 +88,11 @@ Pega el enlace de una repetición de Showdown (o sube el archivo) y marca errore
 <td width="50%"><img src="assets/es/replay.webp" alt="Análisis de repeticiones" width="100%"></td>
 </tr>
 <tr>
-<td width="50%"><img src="assets/es/current.webp" alt="Partida en curso" width="100%"></td>
+<td width="50%"><img src="assets/es/plans.webp" alt="Planes con sus razones" width="100%"></td>
 <td width="50%" valign="top">
 
 ### 📒 Tu propio registro
-Apunta cada partida mientras juegas (lo que llevaste, lo que trajo él, tu lead, notas, victoria o derrota), **con o sin ayudante**. El registro te dice cuánto ganas de verdad con cada fuerza de plan, así aprendes cuándo fiarte del coach.
+Cada partida que terminas en el ayudante se guarda (lo que llevaste, lo que trajo él, tu lead, notas, victoria o derrota), **con o sin consejos**. El registro te dice cuánto ganas de verdad con cada fuerza de plan, así aprendes cuándo fiarte del coach.
 
 <img src="assets/es/log.webp" alt="Tu registro" width="100%">
 
@@ -94,18 +106,18 @@ Apunta cada partida mientras juegas (lo que llevaste, lo que trajo él, tu lead,
 
 1. **Abre** [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) y elige **Champions** o **Showdown**, **Bo1** o **Bo3**, y tu idioma (**ES / EN**).
 2. **Carga tu equipo**: en **Equipos**, pulsa *Usar como mi equipo* en cualquier equipo del meta, o pega el tuyo (formato Showdown) en **Equipo**.
-3. **Añade al rival** en **Previa**: busca sus seis, o pulsa *Pegar hoja del rival* y pega su hoja abierta.
-4. **Lee los tres planes**, abre los duelos o la calculadora si dudas, y pulsa *Llevo este plan*.
-5. **Juega** y marca **Gané / Perdí** en *Partida en curso*. En un Bo3, marca lo que trajo en cada partida: pesa más en la siguiente.
-6. **Repasa**: sube tus repeticiones de Showdown en **Partidas** y mira tu **Registro**.
+3. **Añade al rival** en **Preparar → Rival**: busca sus seis, o pulsa *Pegar hoja del rival* y pega su hoja abierta (o el enlace de su pokepaste).
+4. **El ayudante se abre solo** (o pulsa **Jugar**): revisa los cuatro que llevar, pulsa *Empezar la partida* y, cada turno, toca quién hay en el campo y su vida.
+5. **Termina la partida** y marca **Gané / Perdí**. En un Bo3, lo que trajo pesa más en la siguiente.
+6. **Repasa**: sube tus repeticiones de Showdown y mira tu **Registro**.
 
 <details>
 <summary><b>📖 Guía completa: cada sección, paso a paso</b></summary>
 
-#### Previa
+#### Preparar → Rival
 - **Rival**: toca los Pokémon legales (ordenados por uso en torneos de tu formato) o busca en español o inglés. *Pegar hoja del rival* carga sus objetos, habilidades y movimientos reales, y el coach y la calculadora dejan de suponer.
 - **Megapiedras**: si lleva dos o más, aparece *¿Cuál ha megaevolucionado?*. Hasta que lo marques, el coach cuenta con que cualquiera puede; al marcar una, las demás se calculan en su forma normal.
-- **Planes**: cada plan muestra el lead, los dos de atrás, su fuerza (alta, media o baja) y sus pros (＋) y contras (－). La fuerza es una etiqueta: tu registro te dice cuánto vale.
+- **Planes** (también en el ayudante): cada plan muestra el lead, los dos de atrás, su fuerza (alta, media o baja) y sus pros (＋) y contras (－). La fuerza es una etiqueta: tu registro te dice cuánto vale.
 - **Temporizador de 90 s**: el tiempo oficial de la vista previa.
 
 #### Series Bo3
@@ -121,10 +133,13 @@ Carga atacante y defensor de tu equipo o del suyo, cambia naturaleza, objeto, ha
 
 #### Partidas (repeticiones)
 - **Showdown**: pega el enlace de la repetición, sube el archivo descargado o pega el texto del enlace terminado en `.log`. La primera vez te pregunta qué jugador eres y recuerda tu nombre.
-- **Champions** no permite exportar el registro del combate: marca la partida en *Partida en curso* y añade aquí lo que pasó.
+- **Champions** no permite exportar el registro del combate: juégala con **Jugar** (con consejos o *Solo apuntar*), o añade una partida a mano aquí.
 
-#### Modo torneo
-El interruptor **Ayudante** oculta planes, duelos, reglas y calculadora, y deja solo el temporizador y el registro de la partida. Úsalo en torneos oficiales.
+#### Jugar (el ayudante)
+- **Paso 1**: los cuatro recomendados y el lead (toca para cambiar), las razones clave y los otros planes.
+- **Paso 2**: sus dos y tus dos en el campo (⇄ para cambiar), vida (100/75/50/25 %, KO), Viento Afín, Espacio Raro y si ha megaevolucionado. Consejo para cada uno de tus Pokémon con el % de daño real, la probabilidad de KO, el orden de velocidad y avisos. Sin su hoja supone sus sets más usados y te lo dice.
+- **Paso 3**: resultado y notas a tu registro. **Solo apuntar** oculta los consejos.
+- La partida se guarda sola: si cierras, vuelves al mismo turno.
 
 </details>
 
@@ -159,13 +174,13 @@ Cada día un GitHub Action comprueba la legalidad, recalcula el uso (total, Bo1 
 ## ❓ Preguntas frecuentes
 
 <details><summary><b>¿Se puede usar en torneos?</b></summary>
-Úsala para preparar y entrenar. Durante las partidas oficiales, activa el modo torneo o no la uses.
+Úsala para preparar y entrenar. En los torneos, presenciales u online, no se permite ayuda externa durante la partida: ahí no uses los consejos turno a turno.
 </details>
 <details><summary><b>¿Por qué los puntos de estadística son «supuestos»?</b></summary>
 Las hojas abiertas muestran objetos, habilidades y movimientos, pero no los puntos. La app usa un reparto estándar y lo marca como supuesto; cámbialo si sabes el real.
 </details>
 <details><summary><b>¿Puedo importar un combate de Champions?</b></summary>
-Todavía no: Pokémon Champions no exporta el registro de los combates. Apunta la partida en <i>Partida en curso</i>.
+Todavía no: Pokémon Champions no exporta el registro de los combates. Juégala con <i>Jugar</i> y la partida queda registrada igualmente.
 </details>
 <details><summary><b>¿Se suben mis datos a algún sitio?</b></summary>
 No. Tu equipo, tus partidas y tus notas se quedan en tu navegador. Las únicas peticiones de red son los archivos de la propia app y, si pegas una, la repetición de Showdown.

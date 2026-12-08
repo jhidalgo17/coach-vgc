@@ -25,7 +25,7 @@
       const order = []; let re = '';
       norm(es).split(/(\{\d+#?\})/).forEach(part => {
         const m = part.match(/^\{(\d+)(#?)\}$/);
-        if (m) { order.push(m[1]); re += m[2] ? '([\\d.,]+)' : '(.*?)'; } else re += esc(part).replace(/ /g, '\\s*');
+        if (m) { order.push(m[1]); re += m[2] ? '([\\d.,]+)' : '(.*?)'; } else re += esc(part).replace(/^ | $/g, '\\s*').replace(/ /g, '\\s+');
       });
       list.push({ re: new RegExp('^' + re + '$', 's'), order, en, lit: es.replace(/\{\d+#?\}/g, '').length });
     }

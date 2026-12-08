@@ -371,9 +371,146 @@
 "Acepta nombres en inglés o en español, y Megas como «Charizard-Mega-Y». También puedes pegar el enlace de pokepast.es. En Showdown para Champions los «EVs» son los puntos (0-32).": "English or Spanish names are fine, and Megas like “Charizard-Mega-Y”. You can also paste a pokepast.es link. In Showdown's Champions format, “EVs” are the stat points (0-32).",
 "Pega su equipo en formato Showdown (o el enlace de su pokepaste) o en el de Champions. Cargo sus seis con objeto, habilidad y movimientos reales, y el coach y la calculadora dejan de suponer.": "Paste their team in Showdown format (or their pokepaste link) or in Champions format. I load their six with their real items, abilities and moves, so the coach and the calculator stop guessing.",
 "En esta versión no puedo abrir enlaces: abre el pokepaste, copia el texto del equipo y pégalo aquí.": "I can't open links in this version: open the pokepaste, copy the team text and paste it here.",
-"No he podido abrir ese pokepaste. Revisa el enlace o pega el texto del equipo.": "I couldn't open that pokepaste. Check the link or paste the team text."
+"No he podido abrir ese pokepaste. Revisa el enlace o pega el texto del equipo.": "I couldn't open that pokepaste. Check the link or paste the team text.",
+"Vista previa, calculadora, equipos reales y análisis de repeticiones.": "Team preview, damage calculator, real teams and replay analysis.",
+"Duelos uno a uno y reglas de mesa": "One-on-one matchups and table rules",
+"Ayudante de partida": "Game helper",
+"Modo": "Mode",
+"Con consejos": "With advice",
+"Solo apuntar": "Just log",
+"Cerrar": "Close",
+"Cambiar": "Switch",
+"Preparar": "Prepare",
+"Jugar": "Play",
+"Repasar": "Review",
+"Lista para jugar": "Ready to play",
+"Jugar esta partida": "Play this game",
+"Volver a la partida": "Back to the game",
+"Sigue donde lo dejaste.": "Pick up where you left off.",
+"El ayudante te dice qué llevar y, cada turno, qué hacer con tus dos Pokémon. Con «Solo apuntar» registras la partida sin consejos.": "The helper tells you what to bring and, each turn, what to do with your two Pokémon. With “Just log” you record the game without advice.",
+"Lleva estos 4": "Bring these 4",
+"Qué llevas": "What you're bringing",
+"abre": "leads",
+"detrás": "back",
+"Toca para cambiar: 1 toque = lo llevas, 2 = abre, 3 = quitar.": "Tap to change: 1 tap = bring it, 2 = lead, 3 = remove.",
+"Empezar la partida": "Start the game",
+"Megaevolucionado": "Mega Evolved",
+"Tu Viento Afín": "Your Tailwind",
+"Su Viento Afín": "Their Tailwind",
+"Campo Eléctrico": "Electric Terrain",
+"Campo de Niebla": "Misty Terrain",
+"Qué hacer": "What to do",
+"Megaevoluciona este turno.": "Mega Evolve this turn.",
+"En peligro": "In danger",
+"Marca quién hay en el campo (los suyos y los tuyos) y te digo qué hacer.": "Mark who's on the field (theirs and yours) and I'll tell you what to do.",
+"Sin su hoja, supongo los sets más usados. Pega su hoja para cálculos con sus movimientos reales.": "Without their sheet, I assume the most used sets. Paste their sheet for calcs with their real moves.",
+"Siguiente turno": "Next turn",
+"Terminar partida": "Finish game",
+"¿Cómo ha ido?": "How did it go?",
+"Sin una jugada clara: valora cambiar.": "No clear play: consider switching.",
+"Añade los seis del rival: búscalos o pega su hoja.": "Add the opponent's six: search for them or paste their sheet.",
+"Añadir rival": "Add opponent",
+"Paso 1 de 3 · Vista previa": "Step 1 of 3 · Team preview",
+"Paso 3 de 3 · Resultado": "Step 3 of 3 · Result",
+"Paso 1 de 3": "Step 1 of 3",
+"solo apuntar": "just log",
+"Pokémon Champions no permite exportar el registro de un combate. Lo más cómodo: juega la partida con el botón «Jugar», con consejos o «Solo apuntar». Aquí puedes añadir una partida a mano; se guarda con el rival que tengas en Preparar.": "Pokémon Champions can't export a battle log. The easiest way: play the game with the “Play” button, with advice or “Just log”. Here you can add a game by hand; it's saved with the opponent you have in Prepare.",
+"La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». El ayudante turno a turno es para entrenar: en los torneos no se permite ayuda externa durante la partida.": "Team preview reasons from types, stats and mechanics; for damage numbers, use the calculator. New Champions abilities the engine doesn't know are marked “approximate”. The turn-by-turn helper is for practice: tournaments don't allow outside assistance during a game.",
+"Pulsa «Jugar» y el ayudante empieza con este plan.": "Press “Play” and the helper starts with this plan."
 },
 "patterns": [
+[
+"Puedes atacar: {0} debilita antes a {1}.",
+"You can attack: {0} knocks out {1} first."
+],
+[
+"Riesgo: {0} es más rápido y puede debilitarte antes con {1}.",
+"Risk: {0} is faster and can knock you out first with {1}."
+],
+[
+"Paso 2 de 3 · Turno {0#}",
+"Step 2 of 3 · Turn {0}"
+],
+[
+"Bo3 P{0#} · {1}",
+"Bo3 G{0} · {1}"
+],
+[
+"Plan {0#} · {1}",
+"Plan {0} · {1}"
+],
+[
+"Partida en curso · turno {0#}",
+"Current game · turn {0}"
+],
+[
+"Tu Pokémon {0#}",
+"Your Pokémon {0}"
+],
+[
+"Su Pokémon {0#}",
+"Their Pokémon {0}"
+],
+[
+"Tu Viento Afín · {0#}",
+"Your Tailwind · {0}"
+],
+[
+"Su Viento Afín · {0#}",
+"Their Tailwind · {0}"
+],
+[
+"Espacio Raro · {0#}",
+"Trick Room · {0}"
+],
+[
+"Alternativa: {0}",
+"Alternative: {0}"
+],
+[
+"Orden: {0} · * suyo",
+"Order: {0} · * theirs"
+],
+[
+"{0} (Espacio Raro)",
+"{0} (Trick Room)"
+],
+[
+"{0} → {1} (le hace retroceder).",
+"{0} → {1} (makes it flinch)."
+],
+[
+"{0} → {1}. Ojo: también golpea a tu compañero.",
+"{0} → {1}. Careful: it also hits your partner."
+],
+[
+"{0} → {1}.",
+"{0} → {1}."
+],
+[
+"{0} · KO seguro",
+"{0} · guaranteed KO"
+],
+[
+"{0} · {1#} % de KO",
+"{0} · {1}% to KO"
+],
+[
+"{0}: su lado es más rápido; con Viento Afín te mueves antes 4 turnos.",
+"{0}: their side is faster; with Tailwind you move first for 4 turns."
+],
+[
+"{0}: tus dos son más lentos que los suyos.",
+"{0}: both of yours are slower than theirs."
+],
+[
+"{0}: protege a {1}, que está amenazado.",
+"{0}: protects {1}, who is under threat."
+],
+[
+"{0}: {1} es más rápido y te hace KO con {2} ({3#} %).",
+"{0}: {1} is faster and KOs you with {2} ({3}%)."
+],
 [
 "Golpes de mala suerte: {0} para ti, {1} para él.",
 "Unlucky hits: {0} for you, {1} for them."

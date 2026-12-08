@@ -21,7 +21,7 @@
 It's free, works on any phone or computer, needs no account and keeps working offline once installed.
 
 > [!NOTE]
-> Fan-made and non-profit. Use the helper to practise; in official tournaments switch on **tournament mode** (helper off).
+> Fan-made and non-profit. The turn-by-turn helper is for practice: tournaments (in person or online) don't allow outside assistance during a game.
 
 ---
 
@@ -31,11 +31,23 @@ It's free, works on any phone or computer, needs no account and keeps working of
 <tr>
 <td width="50%" valign="top">
 
+### 🎮 The game helper
+Add the opponent's six and a full-screen helper opens. **Step 1:** which four to bring and who leads, with the two or three reasons that matter. **Step 2, every turn:** tap who's on the field and roughly how much HP they have, and it tells you what to do with each of your two Pokémon, using the real damage calc, the speed order and the mechanics (Psychic Terrain blocking priority, Tailwind, Trick Room, Protect when you're about to be knocked out…). **Step 3:** win or loss, straight to your log.
+
+With **Just log** it's the same flow without advice, to record your games quickly.
+
+</td>
+<td width="50%"><img src="assets/en/play2.webp" alt="Turn-by-turn advice" width="100%"></td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/en/play1.webp" alt="What to bring" width="100%"></td>
+<td width="50%" valign="top">
+
 ### 🧠 Team preview coach
 Tap or search the opponent's six, or **paste their open team sheet**. You get the **three best plans** (four Pokémon + lead), each with its reasons: answers to Trick Room, Tailwind, Psychic Terrain, Intimidate, weather wars, Commander…
 
 </td>
-<td width="50%"><img src="assets/en/plans.webp" alt="Plans with reasons" width="100%"></td>
+</td>
 </tr>
 <tr>
 <td width="50%"><img src="assets/en/matrix.webp" alt="One-on-one matchups" width="100%"></td>
@@ -76,11 +88,11 @@ Paste a Showdown replay link (or upload the file) and it marks concrete mistakes
 <td width="50%"><img src="assets/en/replay.webp" alt="Replay analysis" width="100%"></td>
 </tr>
 <tr>
-<td width="50%"><img src="assets/en/current.webp" alt="Current game" width="100%"></td>
+<td width="50%"><img src="assets/en/plans.webp" alt="Plans with reasons" width="100%"></td>
 <td width="50%" valign="top">
 
 ### 📒 Your own log
-Mark each game as you play (what you brought, what they brought, your lead, notes, win or loss), **with or without the helper**. The log tells you how often you actually win with each plan strength, so you learn when to trust the coach.
+Every game you finish in the helper is saved (what you brought, what they brought, your lead, notes, win or loss), **with or without advice**. The log tells you how often you actually win with each plan strength, so you learn when to trust the coach.
 
 <img src="assets/en/log.webp" alt="Your log" width="100%">
 
@@ -94,18 +106,18 @@ Mark each game as you play (what you brought, what they brought, your lead, note
 
 1. **Open** [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) and choose **Champions** or **Showdown**, **Bo1** or **Bo3**, and your language (**ES / EN**).
 2. **Load your team**: in **Teams**, press *Use as my team* on any meta team, or paste yours (Showdown format) in **Team**.
-3. **Add the opponent** in **Preview**: search their six, or press *Paste opponent sheet* and paste their open team sheet.
-4. **Read the three plans**, open the matchups or the calculator if you have doubts, and press *I'm bringing this plan*.
-5. **Play** and mark **I won / I lost** in *Current game*. In a Bo3, mark what they brought each game: it weighs more in the next one.
-6. **Review**: upload Showdown replays in **Games** and check your **Log**.
+3. **Add the opponent** in **Prepare → Opponent**: search their six, or press *Paste opponent sheet* and paste their open team sheet (or its pokepast.es link).
+4. **The helper opens by itself** (or press **Play**): check the four to bring, press *Start the game* and, each turn, tap who's on the field and their HP.
+5. **Finish the game** and mark **I won / I lost**. In a Bo3, what they brought weighs more in the next game.
+6. **Review**: upload Showdown replays and check your **Log**.
 
 <details>
 <summary><b>📖 Full guide: every section, step by step</b></summary>
 
-#### Preview
+#### Prepare → Opponent
 - **Opponent**: tap the legal Pokémon (sorted by tournament usage for your format) or search in English or Spanish. *Paste opponent sheet* loads their real items, abilities and moves, so the coach and the calculator stop guessing.
 - **Mega Stones**: if they have two or more, you'll see *Which one Mega Evolved?*. Until you mark it, the coach assumes any of them can; after you mark one, the others are treated as their base form.
-- **Plans**: each plan shows the lead, the back two, its strength (high, medium, low) and its pros (＋) and cons (－). Strength is a label: your log tells you how much it's worth.
+- **Plans** (also in the helper): each plan shows the lead, the back two, its strength (high, medium, low) and its pros (＋) and cons (－). Strength is a label: your log tells you how much it's worth.
 - **90 s timer**: the official team preview time.
 
 #### Bo3 sets
@@ -121,10 +133,13 @@ Load attacker and defender from your team or theirs, change nature, item, abilit
 
 #### Games (replays)
 - **Showdown**: paste the replay link, upload the downloaded file, or paste the text of the link ending in `.log`. The first time it asks which player you are and remembers your name.
-- **Champions** can't export battle logs, so mark the game in *Current game* and add what happened here.
+- **Champions** can't export battle logs, so play it with **Play** (with advice or *Just log*), or add a game by hand here.
 
-#### Tournament mode
-The **Helper** switch hides plans, matchups, rules and the calculator, and leaves only the timer and the game log. Use it in official events.
+#### Play (the helper)
+- **Step 1**: the recommended four and lead (tap to change), the key reasons and the other plans.
+- **Step 2**: their two and your two on the field (⇄ to switch), HP chips (100/75/50/25 %, KO), Tailwind, Trick Room and whether they Mega Evolved. Advice for each of your Pokémon with the real damage %, KO chance, speed order and warnings. Without their sheet it assumes their most used sets and says so.
+- **Step 3**: result and notes to your log. **Just log** hides the advice.
+- Your game is saved as you go: close it and come back to the same turn.
 
 </details>
 
@@ -159,13 +174,13 @@ Every day a GitHub Action checks legality, recalculates usage (overall, Bo1 and 
 ## ❓ FAQ
 
 <details><summary><b>Is it allowed in tournaments?</b></summary>
-Use it to prepare and to practise. During official games, switch on tournament mode or don't use it.
+Use it to prepare and to practise. Tournaments, in person or online, don't allow outside assistance during a game, so don't use the turn-by-turn advice there.
 </details>
 <details><summary><b>Why are the stat points “assumed”?</b></summary>
 Open team sheets show items, abilities and moves, but not stat points. The app uses a standard spread and marks it as assumed; change it if you know the real one.
 </details>
 <details><summary><b>Can I import a Champions battle?</b></summary>
-Not yet: Pokémon Champions doesn't export battle logs. Mark the game in <i>Current game</i> instead.
+Not yet: Pokémon Champions doesn't export battle logs. Play it with <i>Play</i> and the game is logged anyway.
 </details>
 <details><summary><b>Is my data uploaded anywhere?</b></summary>
 No. Your team, games and notes stay in your browser. The only network requests are the app's own files and, if you paste one, the Showdown replay.
