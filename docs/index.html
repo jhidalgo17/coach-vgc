@@ -75,14 +75,14 @@ table{border-collapse:collapse;width:100%}
   body{padding-bottom:76px}
 }
 </style>
-<header class="band top"><div class="wrap">
+<header class="band top"><div class="wrap" style="position:relative">
+  <button id="langBtn" class="lang" data-noi18n title="Español / English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>EN</span></button>
   <div><h1>Coach VGC · Reg M-D</h1>
     <p id="sub">Vista previa, calculadora, equipos reales y análisis de repeticiones. Datos del 7-dic-2026.</p>
     <div class="sync" id="sync">Conectando con tu cuenta…</div></div>
   <div class="sw">
     <div class="seg" role="group" aria-label="Juego"><button data-mode="champions" aria-pressed="true">Champions</button><button data-mode="showdown" aria-pressed="false">Showdown</button></div>
     <div class="seg" role="group" aria-label="Formato"><button data-fmt="bo1" aria-pressed="true">Bo1</button><button data-fmt="bo3" aria-pressed="false">Bo3</button></div>
-    <div class="seg" role="group" aria-label="Idioma / Language"><button data-lang="es" aria-pressed="true" title="Español">ES</button><button data-lang="en" aria-pressed="false" title="English">EN</button></div>
     <button class="tog" id="helper" role="switch" aria-checked="true"><i></i><span id="helperTxt">Ayudante activado</span></button>
   </div>
 </div></header>
@@ -134,6 +134,7 @@ table{border-collapse:collapse;width:100%}
 .g{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}.g.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .g .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .g .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}
+.band.top h1,#sub{padding-right:64px}.lang{position:absolute;top:12px;right:0;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:600 12px/1 inherit;cursor:pointer;opacity:.85}.lang:hover{opacity:1;background:rgba(255,255,255,.12)}.lang svg{width:14px;height:14px}
 .oc{display:none}.inclaude .oc{display:inline}
 .cur{margin-top:14px;display:grid;gap:10px}.cur .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.cur .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}.cur .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.cur .mini button.l{border-color:var(--red);background:var(--pan)}.cur textarea{min-height:60px}
 .g .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.g .mini button.l{border-color:var(--red);background:var(--pan)}
@@ -879,7 +880,7 @@ function renderAll() { renderHeader(); renderPreview(); renderTeams(); renderLog
 (async () => {
   try { D = await (await fetch('data.json')).json(); } catch (e) { $('#plans').innerHTML = '<div class="empty">No se han podido cargar los datos. Recarga la página.</div>'; return; }
   I18N.patchData(D); if (I18N.lang === 'en') { for (const k in TYES) TYES[k] = k; for (const k in FLAGES) FLAGES[k] = (D.moves[k] && D.moves[k].n) || (D.abEn && D.abEn[k]) || FLAGES[k]; }
-  $$('[data-lang]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.lang === I18N.lang)); b.onclick = () => { if (b.dataset.lang !== I18N.lang) I18N.setLang(b.dataset.lang); }; });
+  { const o = I18N.lang === 'en' ? 'es' : 'en'; $('#langBtn span').textContent = o.toUpperCase(); $('#langBtn').setAttribute('aria-label', o === 'en' ? 'Switch to English' : 'Cambiar a español'); $('#langBtn').onclick = () => I18N.setLang(o); }
   Engine.ensureStab(D);
   S = { mode:'champions', fmt:'bo1', helper:true, view:'preview', team: JSON.parse(JSON.stringify(D.team)), log:[], games:newGames(), game:0, chosen:null, opp:[], sdName:'', teamFilter:'fmt', calc:null, cell:null };
   applyState(loadLocal());
