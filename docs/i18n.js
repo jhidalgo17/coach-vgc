@@ -25,9 +25,9 @@
       const order = []; let re = '';
       norm(es).split(/(\{\d+#?\})/).forEach(part => {
         const m = part.match(/^\{(\d+)(#?)\}$/);
-        if (m) { order.push(m[1]); re += m[2] ? '([\\d.,]+)' : '(.*?)'; } else re += esc(part).replace(/^ | $/g, '\\s*').replace(/ /g, '\\s+');
+        if (m) { order.push(m[1]); re += m[2] ? '([\\d.,]+)' : '(.*?)'; } else re += esc(part).replace(/^ (?=\p{L})/u, '\\s+').replace(/(?<=\p{L}) $/u, '\\s+').replace(/^ | $/g, '\\s*').replace(/ /g, '\\s+');
       });
-      list.push({ re: new RegExp('^' + re + '$', 's'), order, en, lit: es.replace(/\{\d+#?\}/g, '').length });
+      list.push({ re: new RegExp('^' + re + '$', 'su'), order, en, lit: es.replace(/\{\d+#?\}/g, '').length });
     }
     I.pats = list.sort((a, b) => b.lit - a.lit);
   }

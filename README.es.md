@@ -34,6 +34,8 @@ Es gratis, funciona en cualquier móvil u ordenador, no necesita cuenta y, una v
 ### 🎮 El ayudante de partida
 Añades los seis del rival y se abre un ayudante a pantalla completa. **Paso 1:** qué cuatro llevar y con quién abrir, con las dos o tres razones que importan. **Paso 2, cada turno:** tocas quién hay en el campo y cuánta vida tiene, y te dice qué hacer con cada uno de tus dos Pokémon, con la calculadora real, el orden de velocidad y las mecánicas (Campo Psíquico que bloquea la prioridad, Viento Afín, Espacio Raro, Protección cuando te van a debilitar…). **Paso 3:** victoria o derrota, directo a tu registro.
 
+Razona como un jugador fuerte, no solo como una calculadora: te dice si vas ganando o perdiendo (jugar seguro o arriesgar), cuál es tu baza y su mayor amenaza, qué hará con más probabilidad el rival (Sorpresa, Protección, Viento Afín…), prefiere la jugada que no te pueden castigar, marca las lecturas como lecturas, evita la doble Protección cuando vas por detrás y te propone cambiar a un compañero que aguante mejor el golpe.
+
 Con **Solo apuntar** es el mismo flujo sin consejos, para registrar tus partidas rápido.
 
 </td>

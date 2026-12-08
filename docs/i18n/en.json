@@ -416,9 +416,104 @@
 "solo apuntar": "just log",
 "Pokémon Champions no permite exportar el registro de un combate. Lo más cómodo: juega la partida con el botón «Jugar», con consejos o «Solo apuntar». Aquí puedes añadir una partida a mano; se guarda con el rival que tengas en Preparar.": "Pokémon Champions can't export a battle log. The easiest way: play the game with the “Play” button, with advice or “Just log”. Here you can add a game by hand; it's saved with the opponent you have in Prepare.",
 "La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». El ayudante turno a turno es para entrenar: en los torneos no se permite ayuda externa durante la partida.": "Team preview reasons from types, stats and mechanics; for damage numbers, use the calculator. New Champions abilities the engine doesn't know are marked “approximate”. The turn-by-turn helper is for practice: tournaments don't allow outside assistance during a game.",
-"Pulsa «Jugar» y el ayudante empieza con este plan.": "Press “Play” and the helper starts with this plan."
+"Pulsa «Jugar» y el ayudante empieza con este plan.": "Press “Play” and the helper starts with this plan.",
+"Es una lectura: si se protege, pierdes el turno. Hazla solo si crees que atacará.": "It's a read: if it protects, you lose the turn. Only do it if you think it will attack.",
+"Ojo: probablemente te hagan Sorpresa; este ataque podría no salir.": "Careful: you'll probably get Fake Out; this attack might not happen.",
+"Tienen Vasta Guardia: tus ataques en área pueden quedarse en nada.": "They have Wide Guard: your spread moves may do nothing.",
+"Segura": "Safe",
+"Lectura": "Read",
+"Cambio": "Switch",
+"Gasta turnos": "Stall",
+"KO": "KO",
+"Tu baza:": "Your win condition:",
+"Su mayor amenaza:": "Their biggest threat:",
+"Lo más probable del rival:": "Their most likely plays:"
 },
 "patterns": [
+[
+"Vas ganando ({0#} contra {1#}): juega seguro, sin lecturas.",
+"You're ahead ({0} vs {1}): play safe, no reads."
+],
+[
+"Vas perdiendo ({0#} contra {1#}): la jugada segura no basta, busca la línea que gana.",
+"You're behind ({0} vs {1}): the safe play isn't enough, look for the line that wins."
+],
+[
+"Partida igualada ({0#} contra {1#}): primero lo seguro, luego castiga su jugada más probable.",
+"Even game ({0} vs {1}): safe play first, then punish their most likely move."
+],
+[
+"Tu baza: {0}, cuídala.",
+"Your win condition: {0}, keep it safe."
+],
+[
+"Su mayor amenaza: {0}, quítala cuanto antes.",
+"Their biggest threat: {0}, take it out as soon as you can."
+],
+[
+"Su mayor amenaza: {0} (aún no ha salido).",
+"Their biggest threat: {0} (not out yet)."
+],
+[
+"Lo más probable del rival: {0}.",
+"Their most likely plays: {0}."
+],
+[
+"{0}: Sorpresa a {1} (o Protección)",
+"{0}: Fake Out on {1} (or Protect)"
+],
+[
+"{0}: Sorpresa a {1}",
+"{0}: Fake Out on {1}"
+],
+[
+"{0}: {1} a {2} (o Protección)",
+"{0}: {1} on {2} (or Protect)"
+],
+[
+"{0}: {1} a {2}",
+"{0}: {1} on {2}"
+],
+[
+"Cambia a {0}: aguanta lo que le tiran (como mucho {1} %) y entra con Intimidación; guardas a tu baza para luego.",
+"Switch to {0}: it takes their hits (at most {1}%) and comes in with Intimidate; you keep your win condition for later."
+],
+[
+"Cambia a {0}: aguanta lo que le tiran (como mucho {1} %) y entra con Intimidación; conservas su utilidad (Sorpresa, Viento Afín o Intimidación) para más tarde.",
+"Switch to {0}: it takes their hits (at most {1}%) and comes in with Intimidate; you keep its utility (Fake Out, Tailwind or Intimidate) for later."
+],
+[
+"Cambia a {0}: aguanta lo que le tiran (como mucho {1} %) y entra con Intimidación.",
+"Switch to {0}: it takes their hits (at most {1}%) and comes in with Intimidate."
+],
+[
+"Cambia a {0}: aguanta lo que le tiran (como mucho {1} %); guardas a tu baza para luego.",
+"Switch to {0}: it takes their hits (at most {1}%); you keep your win condition for later."
+],
+[
+"Cambia a {0}: aguanta lo que le tiran (como mucho {1} %); conservas su utilidad (Sorpresa, Viento Afín o Intimidación) para más tarde.",
+"Switch to {0}: it takes their hits (at most {1}%); you keep its utility (Fake Out, Tailwind or Intimidate) for later."
+],
+[
+"Cambia a {0}: aguanta lo que le tiran (como mucho {1} %).",
+"Switch to {0}: it takes their hits (at most {1}%)."
+],
+[
+"{0}: bloquea su Sorpresa y no pierdes el turno gratis.",
+"{0}: blocks their Fake Out so you don't lose the turn for free."
+],
+[
+"{0}: gasta un turno de su Espacio Raro.",
+"{0}: wastes a turn of their Trick Room."
+],
+[
+"{0}: gasta un turno de su Viento Afín.",
+"{0}: wastes a turn of their Tailwind."
+],
+[
+"Velocidad dudosa contra {0} (depende de su reparto): si importa quién va antes, juega seguro.",
+"Speed unclear against {0} (depends on their spread): if moving first matters, play safe."
+],
 [
 "Puedes atacar: {0} debilita antes a {1}.",
 "You can attack: {0} knocks out {1} first."

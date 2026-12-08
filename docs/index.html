@@ -161,6 +161,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .hpc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .pk{display:flex;flex-wrap:wrap;gap:2px}.pk button{all:unset;cursor:pointer;border-radius:8px;border:2px solid transparent}.pk button[aria-pressed=true]{border-color:var(--red)}
 .chips.fl button{font-size:13px;padding:6px 10px}.chips.fl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.planbox{border-radius:12px;padding:10px 12px;background:var(--pan)}.pill.tag{background:var(--pan)}.pill.t-segura{background:var(--okb);color:var(--ok)}.pill.t-ko{background:var(--okb);color:var(--ok)}.pill.t-lectura{background:light-dark(#fff3cd,#3a2f10);color:light-dark(#7a5a00,#f5d27a)}.pill.t-cambio{background:light-dark(#e1ecff,#13284a);color:light-dark(#1c4fa0,#a8c6ff)}
 .adv{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:10px}.pill.warn{background:var(--badb,#fde2e2);color:var(--bad)}
 .oc{display:none}.inclaude .oc{display:inline}
 .cur{margin-top:14px;display:grid;gap:10px}.cur .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.cur .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}.cur .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.cur .mini button.l{border-color:var(--red);background:var(--pan)}.cur textarea{min-height:60px}
@@ -562,79 +563,141 @@ function playCalc(A, B, mv, F, spread) {
 }
 const pct = r => r.pmin >= 100 ? '' : `${fmtPct(r.pmin)}–${fmtPct(Math.min(100, r.pmax))} %`;
 const fmtPct = v => (Math.round(v * 10) / 10).toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'es-ES');
-// Advice for the current turn: threats against each of your actives, then the best pair of actions.
+// Turn advice that reasons like a strong player (rules from the project's Wolfey/PokeAlex notes):
+// speed order -> threats both ways -> what the opponent will most likely do -> safe play first,
+// keep your win condition, switch when a teammate takes the hit better, risk only when behind.
+function bestHit(att, def, F) {
+  let best = null;
+  for (const mv of att.mv) { const M = D.moves[mv]; if (!M || M.c === 'S') continue;
+    if (M.pr > 0 && F.terrain === 'Psychic' && grounded(def)) continue;
+    const spread = ['allAdjacentFoes','allAdjacent'].includes(M.tg); const r = playCalc(att, def, mv, F, spread); if (r.error) continue;
+    if (!best || r.ohko > best.r.ohko || (r.ohko === best.r.ohko && r.pmax > best.r.pmax)) best = { mv, r, prio: M.pr > 0, spread }; }
+  return best;
+}
+const minSpeedOf = s => { const f = sideForm(s); return Engine.stats(f.bs, Object.assign({}, s.sp, { spe: 0 }), 'hardy').spe; };
 function playAdvice() {
-  const P = S.play, F = playField(), out = { me:[], threats:[], order:[], notes:[] };
+  const P = S.play, F = playField(), out = { me:[], order:[], notes:[], likely:[] };
   const mine = P.me.map(i => i == null || P.ko['m' + i] ? null : { i, s: playSide('me', i) });
   const foes = P.op.map(j => j == null || P.ko['o' + j] ? null : { j, s: playSide('op', j) });
-  const tr = P.tr > 0;
-  const all = [];
+  const tr = P.tr > 0, all = [];
   mine.forEach(x => x && all.push({ side:'me', nm: mon(x.s.id).es, v: playSpeed(x.s, 'me', F), x }));
   foes.forEach(x => x && all.push({ side:'op', nm: mon(x.s.id).es, v: playSpeed(x.s, 'op', F), x }));
   all.sort((a, b) => tr ? a.v - b.v : b.v - a.v); out.order = all;
-  const faster = (a, b) => tr ? a.v < b.v : a.v > b.v;
-  const spOf = (side, x) => all.find(e => e.side === side && e.x === x);
-  // threats: each foe's best hit on each of your actives
-  const threat = {}; foes.forEach(fx => { if (!fx) return; mine.forEach(mx => { if (!mx) return;
-    let best = null; for (const mv of fx.s.mv) { const M = D.moves[mv]; if (!M || M.c === 'S') continue;
-      const spread = ['allAdjacentFoes','allAdjacent'].includes(M.tg); const r = playCalc(fx.s, mx.s, mv, F, spread); if (r.error) continue;
-      const blocked = M.pr > 0 && F.terrain === 'Psychic' && grounded(mx.s);
-      if (!blocked && (!best || r.ohko > best.r.ohko || (r.ohko === best.r.ohko && r.pmax > best.r.pmax))) best = { mv, r, prio: M.pr > 0 }; }
-    if (!best) return; const fast = best.prio || faster(spOf('op', fx), spOf('me', mx));
-    const key = 'm' + mx.i; if (!threat[key] || best.r.ohko > threat[key].r.ohko) threat[key] = { foe: fx, ...best, fast };
-    if (best.r.ohko >= 0.5) out.threats.push({ foe: mon(fx.s.id).es, me: mon(mx.s.id).es, mv: best.mv, r: best.r, fast }); }); });
-  // options per active
-  const opts = mine.map(mx => { if (!mx) return []; const o = [], onF = P.onField['m' + mx.i] || 0, th = threat['m' + mx.i];
+  const sp = (side, x) => all.find(e => e.side === side && e.x === x);
+  const faster = (a, b) => a && b && (tr ? a.v < b.v : a.v > b.v);
+  // game state: who is ahead
+  const myLeft = S.cur.brought.filter(id => { const i = S.team.findIndex(t => t.id === id); return i >= 0 && !P.ko['m' + i]; }).length || 4;
+  const opKo = Object.keys(P.ko).filter(k => k[0] === 'o' && P.ko[k]).length, opLeft = 4 - opKo;
+  const mode = myLeft - opLeft >= 1 ? 'ahead' : opLeft - myLeft >= 1 ? 'behind' : 'even';
+  out.mode = { mode, myLeft, opLeft };
+  // threats both ways
+  const hit = {}; const H = (a, b) => { const k = a.s.id + '>' + b.s.id; if (!(k in hit)) hit[k] = bestHit(a.s, b.s, F); return hit[k]; };
+  // win conditions: who threatens most of what is left on the other side
+  const myAliveIdx = S.team.map((t, i) => i).filter(i => S.cur.brought.includes(S.team[i].id) && !P.ko['m' + i]);
+  const opAliveIdx = S.opp.map((o, j) => j).filter(j => !P.ko['o' + j] && (P.seen.length < 4 || P.seen.includes(S.opp[j].id)));
+  const press = (a, defs) => defs.reduce((s, d) => { const h = bestHit(a, d, F); return s + (h ? Math.min(1, h.r.ohko + h.r.pmax / 200) : 0); }, 0);
+  const myWin = myAliveIdx.map(i => ({ i, v: press(playSide('me', i), opAliveIdx.map(j => playSide('op', j))) })).sort((a, b) => b.v - a.v)[0];
+  const opWin = opAliveIdx.map(j => ({ j, v: press(playSide('op', j), myAliveIdx.map(i => playSide('me', i))) })).sort((a, b) => b.v - a.v)[0];
+  out.myWin = myWin && myWin.v > 0 ? myWin.i : null; out.opWin = opWin && opWin.v > 0 ? opWin.j : null;
+  // what each foe will most likely do
+  const likely = {};
+  foes.forEach(fx => { if (!fx) return; const mv = fx.s.mv, onF = P.onField['o' + fx.j] || 0;
+    const endangered = mine.some(mx => mx && (() => { const h = H(mx, fx); return h && h.r.ohko >= 0.9 && (h.prio || faster(sp('me', mx), sp('op', fx))); })());
+    const tgt = mine.filter(Boolean).map(mx => ({ mx, h: H(fx, mx) })).filter(z => z.h).sort((a, b) => b.h.r.ohko - a.h.r.ohko || b.h.r.pmax - a.h.r.pmax)[0];
+    let L = { kind:'attack', mv: tgt && tgt.h.mv, target: tgt && tgt.mx, pProtect: 0 };
+    if (mv.includes('fakeout') && onF === 0) L = { kind:'fakeout', mv:'fakeout', target: tgt && tgt.mx, pProtect: 0 };
+    else if (mv.includes('trickroom') && !tr && all.filter(e => e.side === 'op').every(e => all.filter(z => z.side === 'me').every(z => z.v > e.v))) L = { kind:'support', mv:'trickroom', pProtect: 0 };
+    else if (mv.includes('tailwind') && P.tw.op <= 0 && !tr) L = { kind:'support', mv:'tailwind', pProtect: 0 };
+    if (endangered && mv.some(m => PROTECTS.includes(m)) && !P.lastOpProtect?.['o' + fx.j]) L.pProtect = mode === 'ahead' ? 0.5 : 0.4;
+    if (endangered && L.pProtect && L.kind === 'attack') L.alt = 'protect';
+    likely['o' + fx.j] = L; out.likely.push({ fx, L }); });
+  const threat = {};
+  foes.forEach(fx => { if (!fx) return; const L = likely['o' + fx.j] || {}; const pAtk = L.kind === 'attack' ? 1 - (L.pProtect || 0) : 0.3;
+    mine.forEach(mx => { if (!mx) return; const h = H(fx, mx); if (!h) return;
+      const fast = h.prio || faster(sp('op', fx), sp('me', mx)), key = 'm' + mx.i, eff = h.r.ohko * pAtk * (L.kind === 'attack' && L.target && L.target !== mx ? 0.6 : 1);
+      const score = eff * (fast ? 1 : 0.4);
+      if (!threat[key] || score > threat[key].score) threat[key] = { foe: fx, ...h, fast, eff, score }; }); });
+  const pProt = fx => (likely['o' + fx.j] || {}).pProtect || 0;
+  const wideGuard = foes.some(fx => fx && fx.s.mv.includes('wideguard'));
+  // options for each of your actives
+  const opts = mine.map(mx => { if (!mx) return []; const o = [], onF = P.onField['m' + mx.i] || 0, th = threat['m' + mx.i], hp = mx.s.hp;
+    const isWin = out.myWin === mx.i;
     for (const mv of mx.s.mv) { const M = D.moves[mv]; if (!M) continue;
-      if (M.c !== 'S') { const spread = ['allAdjacentFoes','allAdjacent'].includes(M.tg);
-        if (mv === 'fakeout' && onF > 0) continue;
+      if (M.c !== 'S') { const spread = ['allAdjacentFoes','allAdjacent'].includes(M.tg); if (mv === 'fakeout' && onF > 0) continue;
         const targets = foes.filter(Boolean); if (!targets.length) continue;
-        const runs = spread ? [targets] : targets.map(t => [t]);
-        for (const tg of runs) { let val = 0, why = [], hits = [], blocked = false;
-          for (const t of tg) { if (M.pr > 0 && F.terrain === 'Psychic' && grounded(t.s)) { blocked = true; continue; }
+        for (const tg of spread ? [targets] : targets.map(t => [t])) { let val = 0, hits = [], blocked = 0, risky = false;
+          for (const t of tg) { if (M.pr > 0 && F.terrain === 'Psychic' && grounded(t.s)) { blocked++; continue; }
             const r = playCalc(mx.s, t.s, mv, F, spread); if (r.error) continue;
-            const tThreat = Object.values(threat).some(z => z.foe === t) ? 15 : 0;
-            val += r.ohko * 100 + Math.min(100, r.pmax / Math.max(1, t.s.hp) * 100) * 0.35 + tThreat * r.ohko;
-            hits.push({ t, r }); }
-          if (mv === 'fakeout' && hits.length) val += 40;
-          if (spread && M.tg === 'allAdjacent') { const ally = mine.find(z => z && z !== mx); if (ally && !(ally.s.mv && false) && !sideForm(ally.s).ty.includes('Flying') && playAb(ally.s) !== 'levitate' && !(M.t === 'Ground' && false)) { val -= 25; why.push('ally'); } }
-          if (blocked && !hits.length) { o.push({ mv, val: -1, blocked:true, tg }); continue; }
-          o.push({ mv, val, hits, spread, tg, why }); } }
-      else if (PROTECTS.includes(mv)) { if (P.lastProtect['m' + mx.i]) continue; const danger = th && th.fast && th.r.ohko >= 0.5;
-        o.push({ mv, val: danger ? 70 + th.r.ohko * 30 : 5, protect:true, th }); }
-      else if (mv === 'tailwind') { const need = P.tw.me <= 0 && all.some(e => e.side === 'op' && e.v > Math.min(...all.filter(z => z.side === 'me').map(z => z.v))) && !tr;
-        if (P.tw.me <= 0) o.push({ mv, val: need ? 55 : 10, support:true }); }
-      else if (mv === 'trickroom') { const slow = all.filter(z => z.side === 'me').every(z => all.filter(y => y.side === 'op').every(y => y.v > z.v));
-        o.push({ mv, val: tr ? -1 : slow ? 60 : 8, support:true }); }
-      else if (REDIRECT.includes(mv)) { const ally = mine.find(z => z && z !== mx); const at = ally && threat['m' + ally.i];
-        o.push({ mv, val: at && at.r.ohko >= 0.5 ? 50 : 6, support:true, ally }); } }
-    return o.sort((a, b) => b.val - a.val).slice(0, 6); });
-  // choose the best pair (avoid wasting both attacks on a target the faster one already KOs)
-  let best = null;
+            const pp = pProt(t); let v = r.ohko * 100 + Math.min(100, r.pmax / Math.max(1, t.s.hp) * 100) * 0.35;
+            if (out.opWin === t.j) v += 25 * r.ohko;                                   // remove their win condition
+            v *= 1 - (spread ? pp * 0.5 : pp) * (mode === 'behind' ? 0.6 : mode === 'ahead' ? 1.2 : 1);
+            if (!spread && pp >= 0.4 && r.ohko >= 0.9) risky = true;                     // only works if they don't Protect
+            val += v; hits.push({ t, r }); }
+          if (mv === 'fakeout' && hits.length) { val += 40; const ft = hits[0].t; if (out.opWin === ft.j) val += 10; }
+          if (spread && wideGuard) val *= 0.6;
+          if (spread && M.tg === 'allAdjacent') { const ally = mine.find(z => z && z !== mx); if (ally && !sideForm(ally.s).ty.includes('Flying') && playAb(ally.s) !== 'levitate') val -= 25; }
+          if (!hits.length) { if (blocked) o.push({ mv, val: -1, blocked: true }); continue; }
+          o.push({ mv, val, hits, spread, risky, ally: spread && M.tg === 'allAdjacent', wg: spread && wideGuard }); } }
+      else if (PROTECTS.includes(mv)) { if (P.lastProtect['m' + mx.i]) continue;
+        const lim = mode === 'ahead' ? 0.35 : mode === 'behind' ? 0.8 : 0.5;
+        const danger = th && th.fast && th.eff >= lim && !(hp <= 10 && th.prio);             // rule 15: don't save a mon at 1-10 % vs priority
+        const stall = (P.tr > 0 && all.filter(e => e.side === 'me').every(e => all.filter(z => z.side === 'op').some(z => z.v < e.v))) || P.tw.op > 0;
+        const fakeBlock = foes.some(fx => fx && likely['o' + fx.j].kind === 'fakeout' && likely['o' + fx.j].target === mx);
+        o.push({ mv, val: danger ? 60 + th.eff * 30 + (isWin ? 25 : 0) : fakeBlock ? 52 : stall ? 30 : 4, protect: true, th, stall: !danger && !fakeBlock && stall, fakeBlock: !danger && fakeBlock, safe: danger || fakeBlock }); }
+      else if (mv === 'tailwind') { if (P.tw.me <= 0 && !tr) { const need = all.some(e => e.side === 'op' && all.some(z => z.side === 'me' && z.v < e.v)); o.push({ mv, val: need ? 55 : 10, support: true }); } }
+      else if (mv === 'trickroom') { const slow = all.filter(z => z.side === 'me').every(z => all.filter(y => y.side === 'op').every(y => y.v > z.v)); o.push({ mv, val: tr ? -1 : slow ? 60 : 8, support: true }); }
+      else if (REDIRECT.includes(mv)) { const ally = mine.find(z => z && z !== mx), at = ally && threat['m' + ally.i]; o.push({ mv, val: at && at.r.ohko >= 0.5 ? 50 + (out.myWin === ally.i ? 15 : 0) : 6, support: true, ally }); } }
+    // switch: a benched teammate that takes their hits better (keeps the threatened mon for later)
+    if (th && th.eff >= 0.5 && th.fast) {
+      const bench = myAliveIdx.filter(i => !P.me.includes(i)).map(i => { const s = playSide('me', i);
+        const worst = foes.filter(Boolean).map(fx => bestHit(fx.s, s, F)).filter(Boolean).reduce((m, h) => Math.max(m, Math.min(100, h.r.pmax / Math.max(1, s.hp) * 100)), 0);
+        return { i, s, worst, intim: playAb(s) === 'intimidate' }; }).sort((a, b) => a.worst - b.worst)[0];
+      if (bench && bench.worst < 60) { const util = ['fakeout','tailwind','trickroom'].some(m => mx.s.mv.includes(m)) || playAb(mx.s) === 'intimidate';
+        o.push({ switchTo: bench, val: 45 + (60 - bench.worst) / 2 + (isWin ? 25 : 0) + (util ? 10 : 0) + (bench.intim ? 8 : 0), th, keep: isWin ? 'win' : util ? 'util' : '' }); } }
+    return o.sort((a, b) => b.val - a.val).slice(0, 7); });
+  // best pair: an attack only counts if its user moves (not KO'd first, not flinched), and avoid overkill on one target
+  const live = (o, mx, other, ox) => { if (!o || o.protect || o.switchTo || !mx) return { v: o ? o.val : 0 };
+    let p = 0, cover = null; const th = threat['m' + mx.i];
+    if (th && th.fast && th.eff >= 0.5) { const c = other && other.hits && other.hits.find(h => h.t === th.foe && h.r.ohko >= 0.9 && faster(sp('me', ox), sp('op', th.foe)));
+      p = th.eff * (c ? 1 - c.r.ohko : 1); cover = c ? mon(ox.s.id).es : null; }
+    const fo = foes.find(fx => fx && likely['o' + fx.j].kind === 'fakeout' && likely['o' + fx.j].target === mx); if (fo && !(o.hits && o.hits.some(h => h.t === fo && h.r.ohko >= 0.9 && faster(sp('me', mx), sp('op', fo))))) p = Math.max(p, 0.55);
+    return { v: o.val * (1 - p), cover, flinch: !!fo }; };
   const A = opts[0].length ? opts[0] : [null], B = opts[1].length ? opts[1] : [null];
-  // an attack only counts if its user survives to move: a faster foe that KOs it stops it, unless the partner KOs that foe first
-  const live = (o, mx, other, ox) => { if (!o || o.protect || !mx) return { v: o ? o.val : 0 }; const th = threat['m' + mx.i]; if (!th || !th.fast || th.r.ohko < 0.5) return { v: o.val };
-    const cover = other && other.hits && other.hits.find(h => h.t === th.foe && (h.r.ohko >= 0.9) && faster(spOf('me', ox), spOf('op', th.foe)));
-    const p = th.r.ohko * (cover ? 1 - cover.r.ohko : 1); return { v: o.val * (1 - p), cover: cover ? mon(ox.s.id).es : null }; };
-  for (const a of A) for (const b of B) { const la = live(a, mine[0], b, mine[1]), lb = live(b, mine[1], a, mine[0]); let v = la.v + lb.v;
-    if (a && b && a.hits && b.hits && !a.spread && !b.spread && a.hits[0] && b.hits[0] && a.hits[0].t === b.hits[0].t) {
-      const ka = a.hits[0].r.ohko, kb = b.hits[0].r.ohko; v -= Math.min(ka, kb) * 60; }
-    if (!best || v > best.v) best = { v, a, b, ca: la.cover, cb: lb.cover }; }
-  mine.forEach((mx, k) => { if (!mx) { out.me.push(null); return; } const pick = k === 0 ? best && best.a : best && best.b;
+  let best = null;
+  for (const a of A) for (const b of B) { if (a && b && a.switchTo && b.switchTo && a.switchTo.i === b.switchTo.i) continue;
+    const la = live(a, mine[0], b, mine[1]), lb = live(b, mine[1], a, mine[0]); let v = la.v + lb.v;
+    if (a && b && a.hits && b.hits && !a.spread && !b.spread && a.hits[0].t === b.hits[0].t) v -= Math.min(a.hits[0].r.ohko, b.hits[0].r.ohko) * 60;
+    if (a && b && a.protect && b.protect) v -= mode === 'behind' ? 40 : 15;              // double Protect while behind is usually a mistake
+    if (!best || v > best.v) best = { v, a, b, la, lb }; }
+  mine.forEach((mx, k) => { if (!mx) { out.me.push(null); return; } const pick = k === 0 ? best.a : best.b, lv = k === 0 ? best.la : best.lb;
     const alt = opts[k].find(o => o !== pick && o.val > 0);
-    out.me.push({ i: mx.i, s: mx.s, pick, alt, th: threat['m' + mx.i], cover: best && (k === 0 ? best.ca : best.cb), mega: !P.myMega && !!megaForItem(mx.s.id, mx.s.it) }); });
+    const f = foes.filter(Boolean), unsure = f.find(fx => fx.s.guess && sp('me', mx) && (() => { const lo = minSpeedOf(fx.s), hi = sp('op', fx).v, me = sp('me', mx).v; return me > lo && me < hi * (P.tw.op > 0 ? 1 : 1); })());
+    out.me.push({ i: mx.i, s: mx.s, pick, alt, th: threat['m' + mx.i], cover: lv && lv.cover, flinch: lv && lv.flinch, unsure: unsure ? mon(unsure.s.id).es : null,
+      mega: !P.myMega && !!megaForItem(mx.s.id, mx.s.it), win: out.myWin === mx.i }); });
+  if (wideGuard) out.notes.push('Tienen Vasta Guardia: tus ataques en área pueden quedarse en nada.');
   out.field = F; return out;
 }
-function playLine(o, who) {
+function playTag(o) {
+  if (!o) return '';
+  if (o.switchTo) return 'Cambio';
+  if (o.protect && o.safe) return 'Segura'; if (o.protect && o.stall) return 'Gasta turnos';
+  if (o.risky) return 'Lectura'; if (o.hits && o.hits.some(h => h.r.ohko >= 0.9)) return 'KO';
+  return '';
+}
+function playLine(o) {
   if (!o) return 'Sin una jugada clara: valora cambiar.';
+  if (o.switchTo) { const to = mon(o.switchTo.s.id).es;
+    return `Cambia a ${to}: aguanta lo que le tiran (como mucho ${fmtPct(o.switchTo.worst)} %)${o.switchTo.intim ? ' y entra con Intimidación' : ''}${o.keep === 'win' ? '; guardas a tu baza para luego' : o.keep === 'util' ? '; conservas su utilidad (Sorpresa, Viento Afín o Intimidación) para más tarde' : ''}.`; }
   const nm = mvEs(o.mv);
-  if (o.protect) return o.th && o.th.r.ohko >= 0.5 ? `${nm}: ${mon(o.th.foe.s.id).es} es más rápido y te hace KO con ${mvEs(o.th.mv)} (${Math.round(o.th.r.ohko * 100)} %).` : `${nm}.`;
+  if (o.protect) { if (o.fakeBlock) return `${nm}: bloquea su Sorpresa y no pierdes el turno gratis.`;
+    if (o.stall) return `${nm}: gasta un turno de su ${S.play.tr > 0 ? 'Espacio Raro' : 'Viento Afín'}.`;
+    return o.th && o.th.r.ohko >= 0.5 ? `${nm}: ${mon(o.th.foe.s.id).es} es más rápido y te hace KO con ${mvEs(o.th.mv)} (${Math.round(o.th.r.ohko * 100)} %).` : `${nm}.`; }
   if (o.support) { if (o.mv === 'tailwind') return `${nm}: su lado es más rápido; con Viento Afín te mueves antes 4 turnos.`;
     if (o.mv === 'trickroom') return `${nm}: tus dos son más lentos que los suyos.`;
     return `${nm}: protege a ${o.ally ? mon(o.ally.s.id).es : 'tu compañero'}, que está amenazado.`; }
   if (!o.hits || !o.hits.length) return `${nm}.`;
-  const parts = o.hits.map(h => `${mon(h.t.s.id).es}${pct(h.r) ? ' ' + pct(h.r) : ''}${h.r.ohko >= 1 ? (pct(h.r) ? ' · ' : ' · ') + 'KO seguro' : h.r.ohko > 0 ? ` · ${Math.round(h.r.ohko * 100)} % de KO` : ''}`);
-  return `${nm} → ${parts.join(' y ')}${o.mv === 'fakeout' ? ' (le hace retroceder)' : ''}${o.why && o.why.includes('ally') ? '. Ojo: también golpea a tu compañero.' : '.'}`;
+  const parts = o.hits.map(h => `${mon(h.t.s.id).es}${pct(h.r) ? ' ' + pct(h.r) : ''}${h.r.ohko >= 1 ? ' · KO seguro' : h.r.ohko > 0 ? ` · ${Math.round(h.r.ohko * 100)} % de KO` : ''}`);
+  return `${nm} → ${parts.join(' y ')}${o.mv === 'fakeout' ? ' (le hace retroceder)' : ''}${o.ally ? '. Ojo: también golpea a tu compañero.' : '.'}`;
 }
 
 function openPlay() {
@@ -679,11 +742,23 @@ function renderPlay() {
     const fieldChips = `<div class="chips fl"><button data-pfx="twme" aria-pressed="${P.tw.me > 0}">Tu Viento Afín${P.tw.me > 0 ? ' · ' + P.tw.me : ''}</button><button data-pfx="twop" aria-pressed="${P.tw.op > 0}">Su Viento Afín${P.tw.op > 0 ? ' · ' + P.tw.op : ''}</button><button data-pfx="tr" aria-pressed="${P.tr > 0}">Espacio Raro${P.tr > 0 ? ' · ' + P.tr : ''}</button>${F.weather ? `<span class="pill">${esc({ Sun:'Sol', Rain:'Lluvia', Sand:'Arena', Snow:'Nieve' }[F.weather])}</span>` : ''}${F.terrain ? `<span class="pill">${esc({ Grassy:'Campo de Hierba', Psychic:'Campo Psíquico', Electric:'Campo Eléctrico', Misty:'Campo de Niebla' }[F.terrain])}</span>` : ''}</div>`;
     let advice = '';
     if (P.coach && !adv) advice = '<p class="small mut">Marca quién hay en el campo (los suyos y los tuyos) y te digo qué hacer.</p>';
-    if (adv) advice = `<h2 class="pt">Qué hacer</h2>${adv.me.map(a => !a ? '' : `<div class="adv"><div class="lbl"><b>${tspr(S.team[a.i], 36)} ${esc(mon(a.s.id).es)}</b>${a.th && a.th.r.ohko >= 0.5 && a.th.fast ? '<span class="pill warn">En peligro</span>' : ''}</div>
+    if (adv) { const M = adv.mode, nmT = i => esc(mon(S.team[i].id).es), nmO = j => esc(mon(S.opp[j].id).es);
+      const modeTxt = M.mode === 'ahead' ? `Vas ganando (${M.myLeft} contra ${M.opLeft}): juega seguro, sin lecturas.` : M.mode === 'behind' ? `Vas perdiendo (${M.myLeft} contra ${M.opLeft}): la jugada segura no basta, busca la línea que gana.` : `Partida igualada (${M.myLeft} contra ${M.opLeft}): primero lo seguro, luego castiga su jugada más probable.`;
+      const likely = adv.likely.map(({ fx, L }) => `<span>${esc(mon(fx.s.id).es)}: ${L.kind === 'fakeout' ? `Sorpresa a ${L.target ? esc(mon(L.target.s.id).es) : 'uno de los tuyos'}` : L.kind === 'support' ? esc(mvEs(L.mv)) : L.mv ? `${esc(mvEs(L.mv))} a ${esc(mon(L.target.s.id).es)}` : '—'}${L.pProtect ? ' (o Protección)' : ''}</span>`).join(' · ');
+      advice = `<div class="planbox"><p style="margin:0"><b>${esc(modeTxt)}</b></p>
+        ${adv.myWin != null || adv.opWin != null ? `<p class="small" style="margin:4px 0 0">${adv.myWin != null ? `<span>Tu baza: ${nmT(adv.myWin)}, cuídala.</span>` : ''} ${adv.opWin != null ? (P.op.includes(adv.opWin) ? `<span>Su mayor amenaza: ${nmO(adv.opWin)}, quítala cuanto antes.</span>` : `<span>Su mayor amenaza: ${nmO(adv.opWin)} (aún no ha salido).</span>`) : ''}</p>` : ''}
+        ${likely ? `<p class="small mut" style="margin:4px 0 0"><span>Lo más probable del rival:</span> ${likely}</p>` : ''}</div>
+      <h2 class="pt">Qué hacer</h2>${adv.me.map(a => !a ? '' : `<div class="adv"><div class="lbl"><b>${tspr(S.team[a.i], 36)} ${esc(mon(a.s.id).es)}</b><span>${playTag(a.pick) ? `<span class="pill tag t-${esc(playTag(a.pick).toLowerCase().replace(/ /g, '-'))}">${esc(playTag(a.pick))}</span>` : ''}${a.th && a.th.eff >= 0.5 && a.th.fast ? ' <span class="pill warn">En peligro</span>' : ''}</span></div>
         ${a.mega ? '<p class="small" style="margin:0"><b>Megaevoluciona este turno.</b></p>' : ''}
-        <p style="margin:4px 0 0">${esc(playLine(a.pick))}</p>${a.cover && a.pick && !a.pick.protect ? `<p class="small" style="margin:2px 0 0">${esc(`Puedes atacar: ${a.cover} debilita antes a ${mon(a.th.foe.s.id).es}.`)}</p>` : a.th && a.th.fast && a.th.r.ohko >= 0.5 && a.pick && !a.pick.protect ? `<p class="small" style="margin:2px 0 0;color:var(--bad)">${esc(`Riesgo: ${mon(a.th.foe.s.id).es} es más rápido y puede debilitarte antes con ${mvEs(a.th.mv)}.`)}</p>` : ''}${a.alt ? `<p class="small mut" style="margin:2px 0 0">Alternativa: ${esc(playLine(a.alt))}</p>` : ''}</div>`).join('')}
+        <p style="margin:4px 0 0">${esc(playLine(a.pick))}</p>
+        ${a.pick && a.pick.risky ? `<p class="small" style="margin:2px 0 0">${esc('Es una lectura: si se protege, pierdes el turno. Hazla solo si crees que atacará.')}</p>` : ''}
+        ${a.cover && a.pick && !a.pick.protect && !a.pick.switchTo ? `<p class="small" style="margin:2px 0 0">${esc(`Puedes atacar: ${a.cover} debilita antes a ${mon(a.th.foe.s.id).es}.`)}</p>` : a.th && a.th.fast && a.th.eff >= 0.5 && a.pick && a.pick.hits ? `<p class="small" style="margin:2px 0 0;color:var(--bad)">${esc(`Riesgo: ${mon(a.th.foe.s.id).es} es más rápido y puede debilitarte antes con ${mvEs(a.th.mv)}.`)}</p>` : ''}
+        ${a.flinch && a.pick && a.pick.hits ? `<p class="small" style="margin:2px 0 0">${esc('Ojo: probablemente te hagan Sorpresa; este ataque podría no salir.')}</p>` : ''}
+        ${a.unsure ? `<p class="small" style="margin:2px 0 0">${esc(`Velocidad dudosa contra ${a.unsure} (depende de su reparto): si importa quién va antes, juega seguro.`)}</p>` : ''}
+        ${a.alt ? `<p class="small mut" style="margin:4px 0 0">Alternativa: ${esc(playLine(a.alt))}</p>` : ''}</div>`).join('')}
+      ${adv.notes.map(n => `<p class="small">${esc(n)}</p>`).join('')}
       <p class="small mut">Orden: ${adv.order.map(e => `${esc(e.nm)}${e.side === 'op' ? '*' : ''}`).join(' › ')}${P.tr > 0 ? ' (Espacio Raro)' : ''} · * suyo</p>
-      ${S.opp.some(o => !o.sheet) ? '<p class="small mut">Sin su hoja, supongo los sets más usados. Pega su hoja para cálculos con sus movimientos reales.</p>' : ''}`;
+      ${S.opp.some(o => !o.sheet) ? '<p class="small mut">Sin su hoja, supongo los sets más usados. Pega su hoja para cálculos con sus movimientos reales.</p>' : ''}`; }
     el.innerHTML = `<h2 class="pt">Su lado</h2><div class="two2">${playSlot('op', 0)}${playSlot('op', 1)}</div>
       <h2 class="pt">Tu lado</h2><div class="two2">${playSlot('me', 0)}${playSlot('me', 1)}</div>${fieldChips}${advice}
       <div class="res" style="margin-top:12px"><button class="pri" data-pnext>Siguiente turno</button><button data-pend>Terminar partida</button></div>`;

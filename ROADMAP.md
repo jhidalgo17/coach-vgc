@@ -7,7 +7,8 @@ Cada mejora se publica solo si pasan las pruebas automáticas (`tests/ui_flow.py
 ## Prioridad alta: lo que se usa en cada partida
 - [x] Ayudante de partida en 3 pasos (qué llevar, consejo turno a turno con cálculos reales, resultado) y «Solo apuntar» en lugar del modo torneo.
 - [x] App reorganizada en Preparar / Jugar / Repasar.
-- [ ] Ayudante: marcar los movimientos que el rival ya ha usado para afinar sus amenazas, y avisos de cambio (quién de tu banquillo aguanta mejor su golpe).
+- [x] Ayudante con criterio de jugador: ir ganando o perdiendo, tu baza y su amenaza, jugada más probable del rival, jugada segura frente a lectura, cambios.
+- [ ] Ayudante: marcar los movimientos que el rival ya ha usado y si se protegió, para afinar la predicción del turno siguiente.
 - [ ] Velocidades contra el rival concreto: en Previa, un botón «Velocidades» que muestre tus seis frente a sus seis (con su hoja real si la has pegado), con Viento Afín, Espacio Raro, Pañuelo Elección y −1 de Velocidad.
 - [x] Pegar la hoja abierta del rival (Showdown o Champions) para cargar sus seis con objeto, habilidad y movimientos reales.
 - [x] Escalones de velocidad: tu equipo frente a los 30 más usados, con Viento Afín, Espacio Raro, Pañuelo Elección, parálisis y −1 de Tumba Rocas/Viento Hielo.

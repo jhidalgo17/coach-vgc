@@ -34,6 +34,8 @@ It's free, works on any phone or computer, needs no account and keeps working of
 ### 🎮 The game helper
 Add the opponent's six and a full-screen helper opens. **Step 1:** which four to bring and who leads, with the two or three reasons that matter. **Step 2, every turn:** tap who's on the field and roughly how much HP they have, and it tells you what to do with each of your two Pokémon, using the real damage calc, the speed order and the mechanics (Psychic Terrain blocking priority, Tailwind, Trick Room, Protect when you're about to be knocked out…). **Step 3:** win or loss, straight to your log.
 
+It reasons like a strong player, not just a calculator: it says whether you're ahead or behind (play safe or take the risk), names your win condition and their biggest threat, predicts what the opponent will most likely do (Fake Out, Protect, Tailwind…), prefers the play they can't punish, marks reads as reads, avoids double Protect when behind and suggests switching to a teammate that takes the hit better.
+
 With **Just log** it's the same flow without advice, to record your games quickly.
 
 </td>
