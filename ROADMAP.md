@@ -8,7 +8,9 @@ Cada mejora se publica solo si pasan las pruebas automáticas (`tests/ui_flow.py
 - [x] Ayudante de partida en 3 pasos (qué llevar, consejo turno a turno con cálculos reales, resultado) y «Solo apuntar» en lugar del modo torneo.
 - [x] App reorganizada en Preparar / Jugar / Repasar.
 - [x] Ayudante con criterio de jugador: ir ganando o perdiendo, tu baza y su amenaza, jugada más probable del rival, jugada segura frente a lectura, cambios.
-- [ ] Ayudante: marcar los movimientos que el rival ya ha usado y si se protegió, para afinar la predicción del turno siguiente.
+- [x] Ayudante: marcar los movimientos usados cada turno (rival y tuyos); Protección repetida y objetos Elegidos en la predicción.
+- [x] Repetición de Showdown unida a la partida del ayudante: consejos frente a jugadas.
+- [ ] Ayudante: deducir velocidades por el orden en que se movieron (quién fue antes) para afinar los repartos del rival.
 - [ ] Velocidades contra el rival concreto: en Previa, un botón «Velocidades» que muestre tus seis frente a sus seis (con su hoja real si la has pegado), con Viento Afín, Espacio Raro, Pañuelo Elección y −1 de Velocidad.
 - [x] Pegar la hoja abierta del rival (Showdown o Champions) para cargar sus seis con objeto, habilidad y movimientos reales.
 - [x] Escalones de velocidad: tu equipo frente a los 30 más usados, con Viento Afín, Espacio Raro, Pañuelo Elección, parálisis y −1 de Tumba Rocas/Viento Hielo.

@@ -36,6 +36,8 @@ Añades los seis del rival y se abre un ayudante a pantalla completa. **Paso 1:*
 
 Razona como un jugador fuerte, no solo como una calculadora: te dice si vas ganando o perdiendo (jugar seguro o arriesgar), cuál es tu baza y su mayor amenaza, qué hará con más probabilidad el rival (Sorpresa, Protección, Viento Afín…), prefiere la jugada que no te pueden castigar, marca las lecturas como lecturas, evita la doble Protección cuando vas por detrás y te propone cambiar a un compañero que aguante mejor el golpe.
 
+**Marca qué movimiento usó cada uno** con un toque y el ayudante aprende de la partida: ajusta lo que esperas de cada rival con sus movimientos reales, sabe que tras una Protección es difícil que repita y que con Pañuelo, Cinta o Gafas Elegidas sigue bloqueado en el mismo ataque. Al terminar en Showdown, pega el enlace de la repetición: te dice en qué turnos jugaste distinto a lo que te aconsejó y si te salió caro.
+
 Con **Solo apuntar** es el mismo flujo sin consejos, para registrar tus partidas rápido.
 
 </td>
@@ -84,7 +86,7 @@ El top 3 de los torneos recientes de la regulación vigente, separados en **Bo1 
 <td width="50%" valign="top">
 
 ### 🎬 Análisis de repeticiones
-Pega el enlace de una repetición de Showdown (o sube el archivo) y marca errores concretos por turno: atacar a una Protección, doble ataque al mismo objetivo, Golpe Bajo o Sorpresa fallidos, prioridad bloqueada por Campo Psíquico, entrar a un golpe supereficaz… además de KOs, momento de la Mega y suerte.
+Pega el enlace de una repetición de Showdown (o sube el archivo) y marca errores concretos por turno. Si la jugaste con el ayudante, se une a esa partida del registro y compara sus consejos con lo que jugaste. Detecta: atacar a una Protección, doble ataque al mismo objetivo, Golpe Bajo o Sorpresa fallidos, prioridad bloqueada por Campo Psíquico, entrar a un golpe supereficaz… además de KOs, momento de la Mega y suerte.
 
 </td>
 <td width="50%"><img src="assets/es/replay.webp" alt="Análisis de repeticiones" width="100%"></td>
@@ -140,7 +142,8 @@ Carga atacante y defensor de tu equipo o del suyo, cambia naturaleza, objeto, ha
 #### Jugar (el ayudante)
 - **Paso 1**: los cuatro recomendados y el lead (toca para cambiar), las razones clave y los otros planes.
 - **Paso 2**: sus dos y tus dos en el campo (⇄ para cambiar), vida (100/75/50/25 %, KO), Viento Afín, Espacio Raro y si ha megaevolucionado. Consejo para cada uno de tus Pokémon con el % de daño real, la probabilidad de KO, el orden de velocidad y avisos. Sin su hoja supone sus sets más usados y te lo dice.
-- **Paso 3**: resultado y notas a tu registro. **Solo apuntar** oculta los consejos.
+  - Debajo de cada Pokémon, **Usó este turno**: toca el movimiento (u *Otro…* si no está en su set habitual). El consejo del turno siguiente lo tiene en cuenta (sus movimientos reales, Protección repetida, objetos Elegidos) y queda guardado turno a turno en tu registro.
+- **Paso 3**: resultado, notas y, en Showdown, el enlace de la repetición (opcional) para comparar consejos y jugadas. **Solo apuntar** oculta los consejos.
 - La partida se guarda sola: si cierras, vuelves al mismo turno.
 
 </details>

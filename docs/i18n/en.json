@@ -1,5 +1,19 @@
 {
 "exact": {
+"Usó este turno:": "Used this turn:",
+"Usaste este turno:": "You used this turn:",
+"Otro…": "Other…",
+"Elige el movimiento…": "Pick the move…",
+"Otro movimiento": "Other move",
+"· bloqueado por su objeto elegido": "· locked by its Choice item",
+"· se acaba de proteger, difícil que repita": "· just used Protect, unlikely to repeat it",
+"Enlace de la repetición de Showdown (opcional)": "Showdown replay link (optional)",
+"Lo guardo con la partida. Luego escribe «revisa mis partidas» en el chat del proyecto: la analizo y comparo mis consejos con lo que jugaste.": "I'll save it with the game. Then write “review my games” in the project chat: I'll analyse it and compare my advice with what you played.",
+"Al guardar la analizo y comparo mis consejos con lo que jugaste.": "When you save, I'll analyse it and compare my advice with what you played.",
+"Mis consejos frente a lo que jugaste": "My advice vs what you played",
+"Ya está unida a tu partida del registro.": "Already linked to your game in the log.",
+"No he podido comparar ningún turno (¿abriste el ayudante sin consejos?).": "I couldn't compare any turn (did you use the helper without advice?).",
+"Análisis añadido a tu partida": "Analysis added to your game",
 "Coach VGC · Reg M-D": "Coach VGC · Reg M-D",
 "Conectando con tu cuenta…": "Connecting to your account…",
 "Juego": "Game",
@@ -430,6 +444,46 @@
 "Lo más probable del rival:": "Their most likely plays:"
 },
 "patterns": [
+[
+"Partida del {0}. Comparo turno a turno; si pulsaste «Siguiente turno» de más o de menos, puede desajustarse.",
+"Game from {0}. I compare turn by turn; if you pressed “Next turn” too many or too few times, it may be off."
+],
+[
+"{0}: te aconsejé cambiar a {1}; jugaste cambiar a {2} y cayó ese turno.",
+"{0}: I advised switching to {1}; you switched to {2} and it fainted that turn."
+],
+[
+"{0}: te aconsejé cambiar a {1}; jugaste {2} y cayó ese turno.",
+"{0}: I advised switching to {1}; you used {2} and it fainted that turn."
+],
+[
+"{0}: te aconsejé {1}; jugaste cambiar a {2} y cayó ese turno.",
+"{0}: I advised {1}; you switched to {2} and it fainted that turn."
+],
+[
+"{0}: te aconsejé {1}; jugaste {2} y cayó ese turno.",
+"{0}: I advised {1}; you used {2} and it fainted that turn."
+],
+[
+"{0}: te aconsejé cambiar a {1}; jugaste {2}.",
+"{0}: I advised switching to {1}; you used {2}."
+],
+[
+"{0}: te aconsejé {1}; jugaste cambiar a {2}.",
+"{0}: I advised {1}; you switched to {2}."
+],
+[
+"{0}: te aconsejé {1}; jugaste {2}.",
+"{0}: I advised {1}; you used {2}."
+],
+[
+"Seguiste mis consejos en los {0#} casos que pude comparar.",
+"You followed my advice in all {0} cases I could compare."
+],
+[
+"Añadir a mi partida del {0}",
+"Add to my game from {0}"
+],
 [
 "Vas ganando ({0#} contra {1#}): juega seguro, sin lecturas.",
 "You're ahead ({0} vs {1}): play safe, no reads."

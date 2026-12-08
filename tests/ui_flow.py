@@ -1,4 +1,4 @@
-import asyncio, sys
+import json, asyncio, sys
 from playwright.async_api import async_playwright
 import os
 URL=os.environ.get('URL','http://localhost:8769/'); out=os.environ.get('OUT','/tmp/')
@@ -41,7 +41,14 @@ async def main(scheme):
         await pg.click('[data-pstart]'); await pg.wait_for_timeout(150)
         await pg.locator('[data-pslot^="op:0:"]').nth(0).click(); await pg.locator('[data-pslot^="op:1:"]').nth(1).click(); await pg.wait_for_timeout(500)
         t=await pg.inner_text('#playBody'); chk('Qué hacer' in t and ('→' in t or 'Protección' in t), 'turn advice shown: ' + t[:200])
+        chk(await pg.locator('#playBody [data-pmv^="o"]').count()>0 and 'Usó este turno' in await pg.inner_text('#playBody'), 'move chips for the opponent')
+        mvk=await pg.locator('#playBody [data-pmv^="o"]').first.get_attribute('data-pmv'); await pg.click(f'[data-pmv="{mvk}"]'); await pg.wait_for_timeout(200)
+        chk(await pg.locator(f'[data-pmv="{mvk}"][aria-pressed="true"]').count()==1, 'marking a used move')
+        if await pg.locator('[data-pother]').count():
+            await pg.locator('[data-pother]').first.click(); await pg.wait_for_timeout(150); chk(await pg.locator('[data-pothersel] option').count()>50, 'other move list')
+            await pg.locator('[data-pother]').first.click()
         await pg.click('[data-php="o0:50"]'); await pg.click('[data-pnext]'); await pg.wait_for_timeout(300)
+        st=await pg.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2')).play"); chk(st and len(st.get('hist',[]))==1 and mvk.split(':')[1] in json.dumps(st['hist'][0]['o']), 'turn history saved: '+json.dumps((st or {}).get('hist'))[:200])
         chk('Turno 2' in await pg.inner_text('#playStep'), 'next turn')
         await pg.reload(); await pg.wait_for_timeout(1500)
         chk('Volver a la partida' in await pg.inner_text('#cur'), 'game persists after reload')
@@ -88,6 +95,14 @@ async def main(scheme):
         await pg.set_input_files('#rpFile',SAMPLE); await pg.wait_for_timeout(400)
         chk('turnos' in await pg.inner_text('#rpOut'),'file upload auto-detect me')
         await pg.fill('#rpText','hola'); await pg.click('#rpGo'); await pg.wait_for_timeout(200); chk('No parece' in await pg.inner_text('#rpOut'),'bad log msg')
+        # a helper game linked to the replay: compare advice with what was played
+        await pg.evaluate('''() => { const s = JSON.parse(localStorage.getItem('vgc-coach-md-v2')); s.log.push({ gid:'g_link', ts: Date.now(), date:'08-12-2026', mode:'showdown', fmt:'bo1', game:1, opp:['basculegion','froslass','heatran','primarina','regidrago','rillaboom'], plan:[], lead:[], tier:'—', res:'L', cause:'', note:'', src:'coach', hist:[{ t:1, m:{}, o:{}, a:{ basculegion:'protect', kingambit:'kowtowcleave' } }] }); localStorage.setItem('vgc-coach-md-v2', JSON.stringify(s)); }''')
+        await pg.reload(); await pg.wait_for_timeout(800); await pg.evaluate("document.querySelector('#play').open && document.querySelector('#play').close()")
+        await pg.evaluate("document.querySelector('[data-view=\"replays\"]').click()"); await pg.wait_for_timeout(150)
+        await pg.fill('#rpText',sample); await pg.click('#rpGo'); await pg.wait_for_timeout(400)
+        t=await pg.inner_text('#rpOut'); chk('Mis consejos frente a lo que jugaste' in t and 'te aconsejé Protección' in t and 'Kingambit' not in t.split('Mis consejos')[1].split('Causa')[0], 'coach vs you: '+t[:600])
+        await pg.click('#rpSave'); await pg.wait_for_timeout(200)
+        g=[x for x in await pg.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2')).log") if x['gid']=='g_link'][0]; chk(g.get('rpDone') and g.get('coachDiff') and g.get('rival'), 'replay merged into the helper game')
         await pg.screenshot(path=out+f'rp_{scheme}.png')
         # registro
         await pg.evaluate("document.querySelector('[data-view=\"log\"]').click()"); await pg.wait_for_timeout(200)

@@ -36,6 +36,8 @@ Add the opponent's six and a full-screen helper opens. **Step 1:** which four to
 
 It reasons like a strong player, not just a calculator: it says whether you're ahead or behind (play safe or take the risk), names your win condition and their biggest threat, predicts what the opponent will most likely do (Fake Out, Protect, Tailwind…), prefers the play they can't punish, marks reads as reads, avoids double Protect when behind and suggests switching to a teammate that takes the hit better.
 
+**Tap the move each Pokémon used** and the helper learns from the game: it updates what to expect from each opponent with their real moves, knows a repeat Protect is unlikely and that a Choice Scarf, Band or Specs user stays locked into the same attack. When a Showdown game ends, paste the replay link: it shows the turns where you played differently from its advice and whether it cost you.
+
 With **Just log** it's the same flow without advice, to record your games quickly.
 
 </td>
@@ -84,7 +86,7 @@ The top 3 of recent tournaments for the current regulation, split by **Bo1 and B
 <td width="50%" valign="top">
 
 ### 🎬 Replay analysis
-Paste a Showdown replay link (or upload the file) and it marks concrete mistakes per turn: attacking into Protect, double targeting, failed Sucker Punch or Fake Out, priority blocked by Psychic Terrain, switching into a super-effective hit… plus KOs, Mega timing and luck.
+Paste a Showdown replay link (or upload the file) and it marks concrete mistakes per turn. If you played it with the helper, it is linked to that game in your log and compares the advice with what you played. It spots: attacking into Protect, double targeting, failed Sucker Punch or Fake Out, priority blocked by Psychic Terrain, switching into a super-effective hit… plus KOs, Mega timing and luck.
 
 </td>
 <td width="50%"><img src="assets/en/replay.webp" alt="Replay analysis" width="100%"></td>
@@ -140,7 +142,8 @@ Load attacker and defender from your team or theirs, change nature, item, abilit
 #### Play (the helper)
 - **Step 1**: the recommended four and lead (tap to change), the key reasons and the other plans.
 - **Step 2**: their two and your two on the field (⇄ to switch), HP chips (100/75/50/25 %, KO), Tailwind, Trick Room and whether they Mega Evolved. Advice for each of your Pokémon with the real damage %, KO chance, speed order and warnings. Without their sheet it assumes their most used sets and says so.
-- **Step 3**: result and notes to your log. **Just log** hides the advice.
+  - Under each Pokémon, **Used this turn**: tap the move (or *Other…* if it isn't in its usual set). Next turn's advice takes it into account (their real moves, repeated Protect, Choice items) and it is saved turn by turn in your log.
+- **Step 3**: result, notes and, on Showdown, the replay link (optional) to compare advice and plays. **Just log** hides the advice.
 - Your game is saved as you go: close it and come back to the same turn.
 
 </details>
