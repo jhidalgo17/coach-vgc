@@ -258,7 +258,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
   <p class="small mut">«Copiar ficha» copia el equipo en texto (español, puntos y estadísticas) para montarlo a mano en Champions, que no importa texto. Puntos de estadística de Champions: 66 en total, máximo 32 por estadística. Las estadísticas a nivel 50 se calculan con la fórmula exacta del juego.</p>
   <details style="margin:10px 0"><summary>Pegar equipo (formato Showdown o Champions)</summary>
     <textarea id="paste" placeholder="Whimsicott @ Focus Sash&#10;Ability: Prankster&#10;EVs: 1 HP / 1 Def / 32 SpA / 32 Spe&#10;Timid Nature&#10;- Moonblast&#10;…"></textarea>
-    <p class="small mut">Acepta nombres en inglés o en español. En Showdown para Champions los «EVs» son los puntos (0-32).</p><button id="doPaste">Importar</button> <span id="pasteMsg" class="small"></span></details>
+    <p class="small mut">Acepta nombres en inglés o en español, y Megas como «Charizard-Mega-Y». También puedes pegar el enlace de pokepast.es. En Showdown para Champions los «EVs» son los puntos (0-32).</p><button id="doPaste">Importar</button> <span id="pasteMsg" class="small"></span></details>
   <div class="team" id="team"></div>
   <div class="lbl" style="margin-top:22px"><h2>Escalones de velocidad</h2></div>
   <div id="spdOff" class="off" hidden style="margin-top:10px"><b>Ayudante desactivado.</b> Los escalones de velocidad están ocultos en modo torneo.</div>
@@ -278,7 +278,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
 </div></footer>
 </main>
 <dialog id="pasteDlg"><form method="dialog" style="display:grid;gap:10px;min-width:min(520px,86vw)"><h3 style="margin:0">Hoja del rival</h3>
-<p class="small mut" style="margin:0">Pega su equipo en formato Showdown (por ejemplo, el pokepaste de su hoja abierta) o en el de Champions. Cargo sus seis con objeto, habilidad y movimientos reales, y el coach y la calculadora dejan de suponer.</p>
+<p class="small mut" style="margin:0">Pega su equipo en formato Showdown (o el enlace de su pokepaste) o en el de Champions. Cargo sus seis con objeto, habilidad y movimientos reales, y el coach y la calculadora dejan de suponer.</p>
 <textarea id="oppTxt" rows="10" placeholder="Incineroar @ Baya Zidra&#10;Ability: Intimidate&#10;- Fake Out&#10;- Parting Shot&#10;…"></textarea>
 <p class="small" id="oppErr" style="margin:0"></p>
 <div class="res"><button value="cancel" formnovalidate>Cancelar</button><button class="pri" id="oppLoad" value="ok">Cargar rival</button></div></form></dialog>
@@ -748,12 +748,25 @@ function renderTeam() {
       <div class="stl">${SK.map((k, j) => `<span>${SKES[j]}<b>${st[k]}</b></span>`).join('')}</div>
       <div class="mv4">${[0,1,2,3].map(k => `<label>Movimiento ${k+1}<input list="dlv" data-t="${i}" data-f="mv" data-k="${k}" value="${esc(t.mv[k] ? mvEs(t.mv[k]) : '')}"></label>`).join('')}</div></div>`; }).join('');
 }
+// Species from a paste name: base forms, and Mega forms as Showdown/pokepast write them ("Charizard-Mega-Y", "Mega Charizard Y").
+function pasteSpecies(nm) {
+  const m = findMon(nm); if (m) return { m, mega:null };
+  const n = norm(nm), mg = D.megas.find(x => x.id === n || norm(x.en) === n || norm(x.es) === n); if (!mg) return null;
+  const base = D.mons.find(x => (megaForItem(x.id, mg.item) || {}).id === mg.id); return base ? { m:base, mega:mg } : null;
+}
+// A pokepast.es link becomes its text (the site allows cross-origin reads; claude.ai blocks network requests).
+async function pasteText(v) {
+  const m = v.trim().match(/^(?:https?:\/\/)?pokepast\.es\/([0-9a-f]+)/i); if (!m) return v;
+  if (typeof window.claude !== 'undefined') throw new Error('En esta versión no puedo abrir enlaces: abre el pokepaste, copia el texto del equipo y pégalo aquí.');
+  try { const r = await fetch(`https://pokepast.es/${m[1]}/raw`); if (!r.ok) throw 0; return await r.text(); }
+  catch (e) { throw new Error('No he podido abrir ese pokepaste. Revisa el enlace o pega el texto del equipo.'); }
+}
 function parsePaste(txt) {
-  const blocks = txt.trim().split(/\n\s*\n/); const team = [], errs = [];
+  const blocks = txt.replace(/\r/g, '').trim().split(/\n\s*\n/); const team = [], errs = [];
   for (const b of blocks.slice(0, 6)) { const L = b.split('\n').map(s => s.trim()).filter(Boolean); if (!L.length) continue;
     const head = L[0].replace(/\((M|F)\)/, '').replace(/^.*\((.+)\)\s*@/, '$1 @'); const [nm, it] = head.split('@').map(s => s && s.trim());
-    const m = findMon(nm.replace(/\s*\(.*\)\s*$/, '')); if (!m) { errs.push(nm); continue; }
-    const t = { id:m.id, it: it ? findItem(it) : '', ab:m.ab[0], nat:'hardy', sp:{}, mv:[] };
+    const sp = pasteSpecies(nm.replace(/\s*\(.*\)\s*$/, '')); if (!sp) { errs.push(nm); continue; } const m = sp.m;
+    const t = { id:m.id, it: it ? findItem(it) : (sp.mega ? sp.mega.item : ''), ab:m.ab[0], nat:'hardy', sp:{}, mv:[] };
     for (const l of L.slice(1)) {
       if (/^(Ability|Habilidad):/i.test(l)) { const a = norm(l.split(':')[1]); t.ab = m.ab.find(x => x === a || norm(abEs(x)) === a || norm(D.abEn[x] || '') === a) || t.ab; }
       else if (/Nature$|^Naturaleza:/i.test(l)) t.nat = findNat(l.replace(/Nature|Naturaleza:?/i, '')) || 'hardy';
@@ -771,9 +784,11 @@ function bind() {
   $('#helper').onclick = () => { S.helper = !S.helper; renderHeader(); renderPreview(); if (S.view === 'calc') renderCalc(); renderSpeed(); save(); toast(S.helper ? 'Ayudante activado' : 'Modo torneo: ayudante apagado'); };
   $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'team') renderTeam(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
   $('#oppPaste').onclick = () => { $('#oppErr').textContent = ''; $('#pasteDlg').showModal(); $('#oppTxt').focus(); };
-  $('#oppLoad').onclick = e => { const txt = $('#oppTxt').value; if (!txt.trim()) { e.preventDefault(); return; } const errs = loadOppSheet(txt);
-    if (!S.opp.length) { e.preventDefault(); $('#oppErr').textContent = 'No he reconocido ningún Pokémon legal. Revisa que cada Pokémon vaya separado por una línea en blanco.'; return; }
-    $('#oppTxt').value = ''; toast(errs.length ? `Rival cargado. No reconocí: ${errs.join(', ')}` : 'Hoja del rival cargada'); };
+  $('#oppLoad').onclick = async e => { e.preventDefault(); let txt = $('#oppTxt').value; if (!txt.trim()) return;
+    try { txt = await pasteText(txt); } catch (err) { $('#oppErr').textContent = err.message; return; }
+    const errs = loadOppSheet(txt);
+    if (!S.opp.length) { $('#oppErr').textContent = 'No he reconocido ningún Pokémon legal. Revisa que cada Pokémon vaya separado por una línea en blanco.'; return; }
+    $('#oppTxt').value = ''; $('#pasteDlg').close(); toast(errs.length ? `Rival cargado. No reconocí: ${errs.join(', ')}` : 'Hoja del rival cargada'); };
   $('#tq').oninput = renderTeams; $('#tsort').onchange = renderTeams;
   $$('[data-tf]').forEach(b => b.onclick = () => { S.teamFilter = b.dataset.tf; $$('[data-tf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTeams(); });
   $('#q').oninput = renderBoard;
@@ -829,7 +844,7 @@ function bind() {
   $('#resetTeam').onclick = () => { if (!S.team.length) return; if (!S.clearArm) { S.clearArm = true; $('#resetTeam').textContent = 'Pulsa otra vez para vaciar'; setTimeout(() => { S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; }, 3000); return; }
     S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; S.team = []; S.code = ''; S.calc = null; S.chosen = null; renderTeam(); renderPreview(); save(); };
   $('#expSD').onclick = () => copy(exportSD(S.team)); $('#expFicha').onclick = () => copy(exportCH(S.team)); $('#myCode').onclick = () => S.code ? copy(S.code) : null;
-  $('#doPaste').onclick = () => { const r = parsePaste($('#paste').value); if (r.team.length === 6) { S.team = r.team; S.calc = null; renderTeam(); renderPreview(); save(); $('#pasteMsg').textContent = 'Equipo importado.'; } else $('#pasteMsg').textContent = `Necesito 6 Pokémon legales; he leído ${r.team.length}${r.errs.length ? '. No reconozco: ' + r.errs.join(', ') : ''}.`; };
+  $('#doPaste').onclick = async () => { let txt = $('#paste').value; try { txt = await pasteText(txt); } catch (err) { $('#pasteMsg').textContent = err.message; return; } const r = parsePaste(txt); if (r.team.length === 6) { S.team = r.team; S.calc = null; renderTeam(); renderPreview(); save(); $('#pasteMsg').textContent = 'Equipo importado.'; } else $('#pasteMsg').textContent = `Necesito 6 Pokémon legales; he leído ${r.team.length}${r.errs.length ? '. No reconozco: ' + r.errs.join(', ') : ''}.`; };
   $('#newSet').onclick = () => { S.games = newGames(); S.game = 0; S.chosen = null; renderPreview(); save(); };
   $('#wipe').onclick = () => { if (S.log.length && !S.wipeArm) { S.wipeArm = true; $('#wipe').textContent = 'Pulsa otra vez: borra el registro'; setTimeout(() => { S.wipeArm = false; $('#wipe').textContent = 'Borrar'; }, 3000); return; }
     const old = S.log; S.log = []; S.wipeArm = false; $('#wipe').textContent = 'Borrar'; renderLog(); save();

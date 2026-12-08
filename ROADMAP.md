@@ -5,6 +5,7 @@ Ideas pensadas desde quien juega. Se trabaja una cada día, empezando por arriba
 Cada mejora se publica solo si pasan las pruebas automáticas (`tests/ui_flow.py`).
 
 ## Prioridad alta: lo que se usa en cada partida
+- [ ] Velocidades contra el rival concreto: en Previa, un botón «Velocidades» que muestre tus seis frente a sus seis (con su hoja real si la has pegado), con Viento Afín, Espacio Raro, Pañuelo Elección y −1 de Velocidad.
 - [x] Pegar la hoja abierta del rival (Showdown o Champions) para cargar sus seis con objeto, habilidad y movimientos reales.
 - [x] Escalones de velocidad: tu equipo frente a los 30 más usados, con Viento Afín, Espacio Raro, Pañuelo Elección, parálisis y −1 de Tumba Rocas/Viento Hielo.
 - [ ] Hoja de daños de un vistazo: tus seis contra sus seis con el mejor ataque de cada uno (quién hace KO a quién de un golpe o de dos).

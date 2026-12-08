@@ -1,5 +1,5 @@
 // Offline support for the installed app. Page, scripts and data.json: network first (always the latest version); images and icons: cache first.
-const CACHE = 'coach-vgc-v12';
+const CACHE = 'coach-vgc-v13';
 const CORE = ['./', 'index.html', 'engine.js', 'replay.js', 'calc.js', 'data.json', 'sample.txt', 'i18n.js', 'i18n/en.json', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

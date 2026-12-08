@@ -367,7 +367,11 @@
 "Tu equipo": "Your team",
 "empate de velocidad": "speed tie",
 "Contra su velocidad máxima.": "Against their maximum Speed.",
-"En Espacio Raro, contra su velocidad mínima (0 puntos y naturaleza que la baja).": "Under Trick Room, against their minimum Speed (0 points and a Speed-lowering nature)."
+"En Espacio Raro, contra su velocidad mínima (0 puntos y naturaleza que la baja).": "Under Trick Room, against their minimum Speed (0 points and a Speed-lowering nature).",
+"Acepta nombres en inglés o en español, y Megas como «Charizard-Mega-Y». También puedes pegar el enlace de pokepast.es. En Showdown para Champions los «EVs» son los puntos (0-32).": "English or Spanish names are fine, and Megas like “Charizard-Mega-Y”. You can also paste a pokepast.es link. In Showdown's Champions format, “EVs” are the stat points (0-32).",
+"Pega su equipo en formato Showdown (o el enlace de su pokepaste) o en el de Champions. Cargo sus seis con objeto, habilidad y movimientos reales, y el coach y la calculadora dejan de suponer.": "Paste their team in Showdown format (or their pokepaste link) or in Champions format. I load their six with their real items, abilities and moves, so the coach and the calculator stop guessing.",
+"En esta versión no puedo abrir enlaces: abre el pokepaste, copia el texto del equipo y pégalo aquí.": "I can't open links in this version: open the pokepaste, copy the team text and paste it here.",
+"No he podido abrir ese pokepaste. Revisa el enlace o pega el texto del equipo.": "I couldn't open that pokepaste. Check the link or paste the team text."
 },
 "patterns": [
 [
