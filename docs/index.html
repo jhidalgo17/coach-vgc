@@ -184,7 +184,12 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
   <div class="band" style="padding-top:10px"><div class="wrap" id="helpOn">
     <div class="lbl"><h2>Qué llevar</h2><span class="small mut" id="planNote"></span></div>
     <div id="plans" class="plans"></div>
-    <details class="more" style="margin-top:20px"><summary>Duelos uno a uno y reglas de mesa</summary><div class="two" style="margin-top:12px">
+    <details class="more" id="ovsD" style="margin-top:20px"><summary>Velocidades contra este rival</summary><div style="margin-top:12px">
+      <p class="small mut" style="margin:0 0 10px">Tus seis frente a sus seis. Si has pegado su hoja con puntos, su velocidad es exacta; si no, la máxima posible (32 puntos y naturaleza que la sube) y, debajo, la neutra. Fórmula y modificadores de Pokémon Showdown.</p>
+      <div class="spdctl"><label>Tu lado<select id="ovMe"></select></label><label>Su lado<select id="ovOp"></select></label><label class="chk"><input type="checkbox" id="ovTR"> Espacio Raro</label></div>
+      <p class="small" id="ovSum" style="margin:10px 0 0"></p>
+      <ol class="ladder" id="ovLadder"></ol></div></details>
+    <details class="more" style="margin-top:12px"><summary>Duelos uno a uno y reglas de mesa</summary><div class="two" style="margin-top:12px">
       <div><h2>Duelos uno a uno</h2><p class="small mut">○ le ganas · – depende · ✕ te gana. Toca una casilla para ver el detalle y abrirla en la calculadora.</p><div class="scroll" id="matrix"></div><div id="cellInfo" class="small" style="margin-top:8px"></div></div>
       <div><h2>Reglas de mesa</h2><p class="small mut">Lo que el rival puede hacer según su hoja y lo que hay que vigilar.</p><div id="alerts" class="chips"></div><ul class="rules" id="rules"></ul></div>
     </div></details>
@@ -514,7 +519,7 @@ function renderCur() {
     <p class="small mut" style="margin:0">${going ? 'Sigue donde lo dejaste.' : 'El ayudante te dice qué llevar y, cada turno, qué hacer con tus dos Pokémon. Con «Solo apuntar» registras la partida sin consejos.'}</p>
     <button class="pri cta" data-play>${going ? 'Volver a la partida' : 'Jugar esta partida'}</button>`;
 }
-function renderPreview() { analyse(); renderBoard(); renderCur(); if (S.helper) { renderPlans(); renderMatrix(); renderRules(); } renderBo3(); }
+function renderPreview() { analyse(); renderBoard(); renderCur(); if (S.helper) { renderPlans(); renderOppSpeed(); renderMatrix(); renderRules(); } renderBo3(); }
 function openOpp(i) {
   const o = S.opp[i], m = mon(o.id), st = D.sets[o.id], megas = megaOptions(o.id);
   const all = [...new Set([...m.lm.filter(x => FLAGES[x]), ...m.ab])];
@@ -1086,6 +1091,32 @@ function renderSpeed() {
   $('#spdSum').innerHTML = !rows.length ? 'Añade tu equipo arriba para verlo en la escalera.'
     : rows.map(r => `<span><b>${esc(r.nm)}</b> <span>${P.tr ? 'se mueve antes que' : 'adelanta a'} ${meta.filter(m => P.tr ? r.v < m.v : r.v > m.v).length} de 30</span></span>`).join(' · ') + `<span class="mut" style="display:block">${P.tr ? 'En Espacio Raro, contra su velocidad mínima (0 puntos y naturaleza que la baja).' : 'Contra su velocidad máxima.'}</span>`;
 }
+// Speeds vs this opponent: my six vs their six. Exact when their pasted sheet has points;
+// otherwise their max (32 pts, +Spe nature) and, in Trick Room, their min (0 pts, -Spe nature).
+function oppSpeed(o, tr) {
+  const mg = oMega(o) ? megaById(oMega(o)) : null, f = mg || mon(o.id), b = f.bs[5], h = o.sheet;
+  if (h && Object.keys(h.sp || {}).length) { const v = Engine.stats(f.bs, h.sp, h.nat).spe; return { f, b, v, exact:true, scarf: h.it === 'choicescarf' }; }
+  const set = D.sets[o.id] || {};
+  return { f, b, v: tr ? Engine.stat(b, 0, -1) : Engine.stat(b, 32, 1), alt: Engine.stat(b, tr ? 0 : 32, 0), exact:false, scarf: h ? h.it === 'choicescarf' : false, maybeScarf: !h && set.it && set.it[0] === 'choicescarf' ? set.it[1] : 0, nat: set.nat };
+}
+function renderOppSpeed() {
+  const box = $('#ovsD'); if (!box) return; box.hidden = !S.opp.length || !S.team.length; if (box.hidden) return;
+  const P = S.ovs || (S.ovs = { me:'', op:'', tr:false });
+  [['#ovMe', P.me], ['#ovOp', P.op]].forEach(([q, v]) => { const e = $(q); if (!e.options.length) e.innerHTML = SPMODS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join(''); e.value = v; });
+  $('#ovTR').checked = P.tr;
+  const mine = S.team.map(t => { const f = formOf(t); if (!f) return null; const scarf = t.it === 'choicescarf';
+    return { me:true, id:(megaForItem(t.id, t.it) || {}).id || t.id, nm:f.es, v:speedMod(statsOf(t).spe, P.me, scarf), sub:[natEs(t.nat || 'hardy'), (t.sp.spe || 0) + ' pts'].concat(scarf ? [itEs('choicescarf')] : []) }; }).filter(Boolean);
+  const theirs = S.opp.map(o => { const r = oppSpeed(o, P.tr), sub = ['Base ' + r.b];
+    if (r.exact) sub.push('su hoja: exacta'); else { sub.push((P.tr ? 'neutra con 0 pts ' : 'neutra ') + speedMod(r.alt, P.op, r.scarf)); if (r.nat) sub.push(`más usada: ${natEs(r.nat[0])} ${r.nat[1]} %`); }
+    if (r.scarf) sub.push(itEs('choicescarf')); else if (r.maybeScarf) sub.push(`con ${itEs('choicescarf')} (${r.maybeScarf} %): ${speedMod(r.v, P.op, true)}`);
+    return { me:false, id:r.f.id, nm:r.f.es, v:speedMod(r.v, P.op, r.scarf), sub }; });
+  const all = mine.concat(theirs).sort((a, b) => P.tr ? a.v - b.v || b.me - a.me : b.v - a.v || b.me - a.me);
+  const vals = new Set(theirs.map(r => r.v));
+  $('#ovLadder').innerHTML = all.map(r => `<li class="${r.me ? 'me' : ''}${r.me && vals.has(r.v) ? ' tie' : ''}"${r.me ? ' data-me' : ' data-op'}><b class="v">${r.v}</b>${spr(r.id, 32)}<span class="nm">${esc(r.nm)}<small>${[r.me ? 'Tu equipo' : 'Rival'].concat(r.sub, r.me && vals.has(r.v) ? ['empate de velocidad'] : []).map(x => `<span>${esc(x)}</span>`).join(' · ')}</small></span></li>`).join('');
+  const n = theirs.length;
+  $('#ovSum').innerHTML = mine.map(r => `<span><b>${esc(r.nm)}</b> <span>${P.tr ? 'se mueve antes que' : 'adelanta a'} ${theirs.filter(m => P.tr ? r.v < m.v : r.v > m.v).length} de ${n}</span></span>`).join(' · ')
+    + `<span class="mut" style="display:block">${P.tr ? 'En Espacio Raro, sin hoja con puntos, contra su velocidad mínima (0 puntos y naturaleza que la baja).' : 'Sin hoja con puntos, contra su velocidad máxima.'}</span>`;
+}
 function renderTeam() {
   renderMyCode(); renderSpeed();
   const ilist = Object.values(D.items).map(n => `<option value="${esc(n)}">`).join(''), vlist = Object.values(D.moves).filter(m => !m.n.startsWith('STAB')).map(m => `<option value="${esc(m.es)}">`).join('');
@@ -1191,6 +1222,7 @@ function bind() {
     if (t.id === 'sdName') { S.sdName = t.value; save(); return; }
     if (t.id === 'myCodeIn') { const c = (t.value.toUpperCase().match(/[0-9A-Z]{5}/g) || []).join(' '); S.code = c; renderMyCode(); save(); return; }
     if (t.id === 'rpFile' && t.files[0]) { const fr = new FileReader(); fr.onload = () => runReplay(String(fr.result)); fr.readAsText(t.files[0]); return; }
+    if (t.id === 'ovMe' || t.id === 'ovOp' || t.id === 'ovTR') { S.ovs[t.id === 'ovMe' ? 'me' : t.id === 'ovOp' ? 'op' : 'tr'] = t.id === 'ovTR' ? t.checked : t.value; renderOppSpeed(); return; }
     if (t.id === 'spMe' || t.id === 'spOp' || t.id === 'spTR') { S.spd[t.id === 'spMe' ? 'me' : t.id === 'spOp' ? 'op' : 'tr'] = t.id === 'spTR' ? t.checked : t.value; renderSpeed(); return; }
     if (d.t == null) return; const s = S.team[+d.t], f = d.f;
     if (f === 'id') { const m = findMon(t.value); if (m) { const set = D.sets[m.id]; s.id = m.id; s.ab = set ? set.ab[0] : m.ab[0]; s.it = set ? set.it[0] : ''; s.mv = set ? set.mv.map(x => x[0]).filter(x => D.moves[x]).slice(0, 4) : []; } }

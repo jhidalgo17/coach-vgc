@@ -441,7 +441,12 @@
 "KO": "KO",
 "Tu baza:": "Your win condition:",
 "Su mayor amenaza:": "Their biggest threat:",
-"Lo más probable del rival:": "Their most likely plays:"
+"Lo más probable del rival:": "Their most likely plays:",
+"Velocidades contra este rival": "Speeds against this opponent",
+"Tus seis frente a sus seis. Si has pegado su hoja con puntos, su velocidad es exacta; si no, la máxima posible (32 puntos y naturaleza que la sube) y, debajo, la neutra. Fórmula y modificadores de Pokémon Showdown.": "Your six against their six. If you pasted their sheet with points, their Speed is exact; otherwise it is the highest possible (32 points and a Speed-raising nature), with the neutral one below. Formula and modifiers from Pokémon Showdown.",
+"su hoja: exacta": "their sheet: exact",
+"En Espacio Raro, sin hoja con puntos, contra su velocidad mínima (0 puntos y naturaleza que la baja).": "Under Trick Room, without a sheet with points, against their minimum Speed (0 points and a Speed-lowering nature).",
+"Sin hoja con puntos, contra su velocidad máxima.": "Without a sheet with points, against their maximum Speed."
 },
 "patterns": [
 [
@@ -1255,6 +1260,18 @@
 [
 "se mueve antes que {0#} de 30",
 "moves before {0} of 30"
+],
+[
+"adelanta a {0#} de {1#}",
+"outspeeds {0} of {1}"
+],
+[
+"se mueve antes que {0#} de {1#}",
+"moves before {0} of {1}"
+],
+[
+"con {0} ({1#} %): {2#}",
+"with {0} ({1}%): {2}"
 ]
 ]
 }
