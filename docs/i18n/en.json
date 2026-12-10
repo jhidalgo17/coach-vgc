@@ -446,7 +446,13 @@
 "Tus seis frente a sus seis. Si has pegado su hoja con puntos, su velocidad es exacta; si no, la máxima posible (32 puntos y naturaleza que la sube) y, debajo, la neutra. Fórmula y modificadores de Pokémon Showdown.": "Your six against their six. If you pasted their sheet with points, their Speed is exact; otherwise it is the highest possible (32 points and a Speed-raising nature), with the neutral one below. Formula and modifiers from Pokémon Showdown.",
 "su hoja: exacta": "their sheet: exact",
 "En Espacio Raro, sin hoja con puntos, contra su velocidad mínima (0 puntos y naturaleza que la baja).": "Under Trick Room, without a sheet with points, against their minimum Speed (0 points and a Speed-lowering nature).",
-"Sin hoja con puntos, contra su velocidad máxima.": "Without a sheet with points, against their maximum Speed."
+"Sin hoja con puntos, contra su velocidad máxima.": "Without a sheet with points, against their maximum Speed.",
+"¿Quién se movió antes?": "Who moved first?",
+"Con la misma prioridad, el orden delata su velocidad y afino sus cálculos. No lo marques si alguien tenía la Velocidad cambiada (Viento Hielo, Tumba Rocas…).": "With the same priority, the order gives away their Speed and I sharpen my calcs. Don't mark it if anyone's Speed was changed (Icy Wind, Rock Tomb…).",
+"Más rápido que su máximo: lleva Pañuelo Elección o algo que le sube la Velocidad.": "Faster than its maximum: Choice Scarf or another Speed boost.",
+"Va a tope de Velocidad con naturaleza que la sube.": "Max Speed with a Speed-boosting nature.",
+"Velocidad al mínimo (pensado para Espacio Raro).": "Minimum Speed (built for Trick Room).",
+"No va a tope de Velocidad.": "Not max Speed."
 },
 "patterns": [
 [
@@ -1272,6 +1278,30 @@
 [
 "con {0} ({1#} %): {2#}",
 "with {0} ({1}%): {2}"
+],
+[
+"Su {0} antes",
+"Their {0} first"
+],
+[
+"Tu {0} antes",
+"Your {0} first"
+],
+[
+"Velocidad deducida: entre {0#} y {1#}",
+"Deduced Speed: between {0} and {1}"
+],
+[
+"Velocidad deducida: {0#} o más",
+"Deduced Speed: {0} or more"
+],
+[
+"Velocidad deducida: {0#} o menos",
+"Deduced Speed: {0} or less"
+],
+[
+"Velocidad deducida: {0#}",
+"Deduced Speed: {0}"
 ]
 ]
 }

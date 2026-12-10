@@ -162,6 +162,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .pk{display:flex;flex-wrap:wrap;gap:2px}.pk button{all:unset;cursor:pointer;border-radius:8px;border:2px solid transparent}.pk button[aria-pressed=true]{border-color:var(--red)}
 .mvc{display:grid;grid-template-columns:1fr 1fr;gap:3px}.mvc small{grid-column:1/-1;color:var(--mut);font-size:12px}.mvc button{padding:2px 4px;font-size:11.5px;line-height:1.15;border-radius:8px;min-height:30px;white-space:normal;overflow-wrap:anywhere;hyphens:auto}.mvc button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.ps select{font-size:13px}
 .chips.fl button{font-size:13px;padding:6px 10px}.chips.fl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ord{margin-top:10px;display:grid;gap:6px}.ord .chips{flex-wrap:nowrap}.ord .chips button{flex:1 1 0;padding:0 8px;font-size:14px}.ord .chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .planbox{border-radius:12px;padding:10px 12px;background:var(--pan)}.pill.tag{background:var(--pan)}.pill.t-segura{background:var(--okb);color:var(--ok)}.pill.t-ko{background:var(--okb);color:var(--ok)}.pill.t-lectura{background:light-dark(#fff3cd,#3a2f10);color:light-dark(#7a5a00,#f5d27a)}.pill.t-cambio{background:light-dark(#e1ecff,#13284a);color:light-dark(#1c4fa0,#a8c6ff)}
 .adv{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:10px}.pill.warn{background:var(--badb,#fde2e2);color:var(--bad)}
 .oc{display:none}.inclaude .oc{display:inline}
@@ -540,8 +541,8 @@ const PROTECTS = ['protect','detect','spikyshield','kingsshield','banefulbunker'
 const REDIRECT = ['followme','ragepowder'];
 const WEATHER_AB = { drought:'Sun', drizzle:'Rain', sandstream:'Sand', snowwarning:'Snow', megasol:'Sun' }, TERRAIN_AB = { grassysurge:'Grassy', psychicsurge:'Psychic', electricsurge:'Electric', mistysurge:'Misty' };
 const SPEED_AB = { chlorophyll:'Sun', swiftswim:'Rain', sandrush:'Sand', slushrush:'Snow' };
-const playNew = () => ({ step:1, turn:1, coach:true, me:[null, null], op:[null, null], hp:{}, ko:{}, onField:{}, lastProtect:{}, seen:[], myMega:false, opMega:null, tw:{ me:0, op:0 }, tr:0, weather:'', terrain:'', fieldAuto:true, used:{}, tm:{}, lastOpProtect:{}, lock:{}, hist:[] });
-const playFix = P => { ['tm','lastOpProtect','lock'].forEach(k => { P[k] = P[k] || {}; }); P.hist = P.hist || []; return P; };
+const playNew = () => ({ step:1, turn:1, coach:true, me:[null, null], op:[null, null], hp:{}, ko:{}, onField:{}, lastProtect:{}, seen:[], myMega:false, opMega:null, tw:{ me:0, op:0 }, tr:0, weather:'', terrain:'', fieldAuto:true, used:{}, tm:{}, lastOpProtect:{}, lock:{}, hist:[], ord:{}, spd:{} });
+const playFix = P => { ['tm','lastOpProtect','lock','ord','spd'].forEach(k => { P[k] = P[k] || {}; }); P.hist = P.hist || []; return P; };
 // moves the opponent has shown in this game (marked turn by turn)
 const revealed = key => { const P = S.play, s = new Set(); P.hist.forEach(h => h.o && h.o[key] && s.add(h.o[key])); if (key[0] === 'o' && P.tm[key]) s.add(P.tm[key]); return [...s].filter(m => D.moves[m]); };
 function playSide(side, idx) {
@@ -550,7 +551,7 @@ function playSide(side, idx) {
   if (o.mega && S.play.opMega !== o.id) { s.mega = false; const m = megaById(o.mega); if (m) s.ab = (o.sheet && o.sheet.ab) || mon(o.id).ab[0]; }
   const rev = revealed('o' + idx), lk = S.play.lock['o' + idx];
   if (lk) s.mv = [lk]; else if (rev.length) s.mv = rev.concat(s.mv.filter(m => !rev.includes(m))).slice(0, Math.max(4, rev.length));
-  s.hp = S.play.hp['o' + idx] == null ? 100 : S.play.hp['o' + idx]; return s;
+  s.hp = S.play.hp['o' + idx] == null ? 100 : S.play.hp['o' + idx]; s.key = 'o' + idx; return s;
 }
 const playAb = s => s.mega && megaForItem(s.id, s.it) ? megaForItem(s.id, s.it).ab[0] : s.ab;
 const grounded = s => !sideForm(s).ty.includes('Flying') && playAb(s) !== 'levitate' && s.it !== 'airballoon';
@@ -559,10 +560,49 @@ function playField() {
   const act = P.me.filter(x => x != null).map(i => playSide('me', i)).concat(P.op.filter(x => x != null).map(j => playSide('op', j)));
   const abs = act.map(playAb); return { weather: abs.map(a => WEATHER_AB[a]).find(Boolean) || '', terrain: abs.map(a => TERRAIN_AB[a]).find(Boolean) || '' };
 }
+// speed with its item, before field effects; a foe's value is kept inside what its move order has shown
+function itemSpeed(s) {
+  let v = Engine.stats(sideForm(s).bs, s.sp, s.nat).spe; if (s.it === 'choicescarf') v = Math.floor(v * 1.5);
+  const b = s.key && S.play.spd && S.play.spd[s.key]; if (b) { if (b.lo != null && v < b.lo) v = b.lo; if (b.hi != null && v > b.hi) v = b.hi; }
+  return v;
+}
+const speedMult = (s, side, F) => (S.play.tw[side === 'me' ? 'me' : 'op'] > 0 ? 2 : 1) * (SPEED_AB[playAb(s)] && SPEED_AB[playAb(s)] === F.weather ? 2 : 1) * (s.status === 'par' ? 0.5 : 1);
+// effective priority of a marked move (Prankster adds +1 to status moves)
+const movePri = (s, mv) => { const M = D.moves[mv]; return M ? (M.pr || 0) + (playAb(s) === 'prankster' && M.c === 'S' ? 1 : 0) : null; };
+// pairs (their active, your active) that used moves of the same priority this turn: who went first tells their speed
+function ordPairs() {
+  const P = S.play, out = [];
+  P.op.forEach(j => { if (j == null || !P.tm['o' + j]) return; const fs = playSide('op', j); if (!fs.guess) return;
+    P.me.forEach(i => { if (i == null || !P.tm['m' + i]) return; const ms = playSide('me', i); if (movePri(fs, P.tm['o' + j]) !== movePri(ms, P.tm['m' + i])) return; out.push({ j, i, k: 'o' + j + '>m' + i }); }); });
+  return out;
+}
+// narrow a foe's speed (with item) from the order marked this turn; contradictory data restarts from the latest turn
+function deduceSpeeds() {
+  const P = S.play, F = playField(), tr = P.tr > 0;
+  ordPairs().forEach(({ j, i, k }) => { const r = P.ord[k]; if (!r) return;
+    const fs = playSide('op', j), mine = playSpeed(playSide('me', i), 'me', F), m = speedMult(fs, 'op', F), key = 'o' + j;
+    const faster = (r === 'o') !== tr, b = Object.assign({}, P.spd[key] || {});
+    if (faster) b.lo = Math.max(b.lo || 0, Math.ceil(mine / m)); else b.hi = Math.min(b.hi == null ? 9999 : b.hi, Math.floor(mine / m));
+    if (b.lo != null && b.hi != null && b.lo > b.hi) { delete b[faster ? 'hi' : 'lo']; }
+    P.spd[key] = b; });
+}
+// what the deduced speed says about their spread
+function spdRead(j) {
+  const b = S.play.spd['o' + j]; if (!b || (b.lo == null && b.hi == null)) return null;
+  const s = playSide('op', j), bs = sideForm(s).bs, im = s.it === 'choicescarf' ? 1.5 : 1, st = (pts, nat) => Math.floor(Engine.stats(bs, Object.assign({}, s.sp, { spe: pts }), nat).spe * im);
+  const txt = b.lo != null && b.hi != null ? (b.lo === b.hi ? `Velocidad deducida: ${b.lo}` : `Velocidad deducida: entre ${b.lo} y ${b.hi}`) : b.lo != null ? `Velocidad deducida: ${b.lo} o más` : `Velocidad deducida: ${b.hi} o menos`;
+  let why = '';
+  if (b.lo != null && b.lo > st(32, 'jolly')) why = im > 1 ? '' : 'Más rápido que su máximo: lleva Pañuelo Elección o algo que le sube la Velocidad.';
+  else if (b.lo != null && b.lo > st(32, 'hardy')) why = 'Va a tope de Velocidad con naturaleza que la sube.';
+  else if (b.hi != null && b.hi < st(0, 'hardy')) why = 'Velocidad al mínimo (pensado para Espacio Raro).';
+  else if (b.hi != null && b.hi < st(32, 'hardy')) why = 'No va a tope de Velocidad.';
+  return { txt, why };
+}
 function playSpeed(s, side, F) {
   let v = Engine.stats(sideForm(s).bs, s.sp, s.nat).spe;
   if (S.play.tw[side === 'me' ? 'me' : 'op'] > 0) v *= 2;
   if (s.it === 'choicescarf') v = Math.floor(v * 1.5);
+  const b = s.key && S.play.spd && S.play.spd[s.key]; if (b) { v = itemSpeed(s) * (S.play.tw[side === 'me' ? 'me' : 'op'] > 0 ? 2 : 1); }
   if (SPEED_AB[playAb(s)] && SPEED_AB[playAb(s)] === F.weather) v *= 2;
   if (s.status === 'par') v = Math.floor(v / 2);
   return v;
@@ -683,7 +723,7 @@ function playAdvice() {
     if (!best || v > best.v) best = { v, a, b, la, lb }; }
   mine.forEach((mx, k) => { if (!mx) { out.me.push(null); return; } const pick = k === 0 ? best.a : best.b, lv = k === 0 ? best.la : best.lb;
     const alt = opts[k].find(o => o !== pick && o.val > 0);
-    const f = foes.filter(Boolean), unsure = f.find(fx => fx.s.guess && sp('me', mx) && (() => { const lo = minSpeedOf(fx.s), hi = sp('op', fx).v, me = sp('me', mx).v; return me > lo && me < hi * (P.tw.op > 0 ? 1 : 1); })());
+    const f = foes.filter(Boolean), unsure = f.find(fx => fx.s.guess && sp('me', mx) && (() => { const b = P.spd[fx.s.key] || {}, lo = b.lo != null ? b.lo * speedMult(fx.s, 'op', F) : minSpeedOf(fx.s), hi = b.hi != null ? b.hi * speedMult(fx.s, 'op', F) : sp('op', fx).v, me = sp('me', mx).v; return me > lo && me < hi * (P.tw.op > 0 ? 1 : 1); })());
     out.me.push({ i: mx.i, s: mx.s, pick, alt, th: threat['m' + mx.i], cover: lv && lv.cover, flinch: lv && lv.flinch, unsure: unsure ? mon(unsure.s.id).es : null,
       mega: !P.myMega && !!megaForItem(mx.s.id, mx.s.it), win: out.myWin === mx.i }); });
   if (wideGuard) out.notes.push('Tienen Vasta Guardia: tus ataques en área pueden quedarse en nada.');
@@ -731,10 +771,17 @@ function playSlot(side, k) {
   const megaBtn = o && o.mega ? `<label class="small"><input type="checkbox" data-pmega="${idx}"${P.opMega === o.id ? ' checked' : ''}> Megaevolucionado</label>` : '';
   const mvList = (side === 'me' ? S.team[idx].mv : Array.from(new Set(revealed(key).concat(sideFromOpp(idx).mv)))).filter(m => D.moves[m]).slice(0, 6);
   const used = `<div class="mvc"><small>${side === 'me' ? 'Usaste este turno:' : 'Usó este turno:'}</small>${mvList.map(m => `<button data-pmv="${key}:${m}" aria-pressed="${P.tm[key] === m}">${esc(mvEs(m))}</button>`).join('')}${side === 'op' && !o.sheet ? `<button data-pother="${key}" aria-pressed="${P.other === key || (P.tm[key] && !mvList.includes(P.tm[key]))}">Otro…</button>` : ''}</div>${P.other === key ? `<select data-pothersel="${key}" aria-label="Otro movimiento"><option value="">Elige el movimiento…</option>${allMovesOpts()}</select>` : ''}`;
-  return `<div class="ps"><div class="lbl"><b>${side === 'me' ? tspr(S.team[idx], 44) : spr(P.opMega === id && o.mega ? o.mega : id, 44)} ${esc(mon(id).es)}</b><button class="x" data-pclear="${side}:${k}" aria-label="Cambiar">⇄</button></div>${hpChips(key)}${megaBtn}${P.swap === side + k ? pick : ''}${used}</div>`;
+  return `<div class="ps"><div class="lbl"><b>${side === 'me' ? tspr(S.team[idx], 44) : spr(P.opMega === id && o.mega ? o.mega : id, 44)} ${esc(mon(id).es)}</b><button class="x" data-pclear="${side}:${k}" aria-label="Cambiar">⇄</button></div>${hpChips(key)}${megaBtn}${P.swap === side + k ? pick : ''}${used}${side === 'op' && spdRead(idx) ? (r => `<p class="small" data-spdread style="margin:0"><b>${esc(r.txt)}</b>${r.why ? ` <span>${esc(r.why)}</span>` : ''}</p>`)(spdRead(idx)) : ''}</div>`;
 }
 let MVOPTS = null;
 const allMovesOpts = () => MVOPTS || (MVOPTS = Object.keys(D.moves).filter(k => !k.startsWith('__') && D.moves[k].es).sort((a, b) => mvEs(a).localeCompare(mvEs(b))).map(k => `<option value="${k}">${esc(mvEs(k))}</option>`).join(''));
+// "who moved first?" for pairs that used moves of the same priority
+function ordBlock() {
+  const P = S.play, prs = ordPairs(); if (!prs.length) return '';
+  return `<div class="ord"><h2 class="pt">¿Quién se movió antes?</h2>${prs.map(({ j, i, k }) => { const o = mon(S.opp[j].id).es, m = mon(S.team[i].id).es;
+    return `<div class="chips"><button data-pord="${k}:o" aria-pressed="${P.ord[k] === 'o'}">${esc(`Su ${o} antes`)}</button><button data-pord="${k}:m" aria-pressed="${P.ord[k] === 'm'}">${esc(`Tu ${m} antes`)}</button></div>`; }).join('')}
+    <p class="small mut" style="margin:4px 0 0">Con la misma prioridad, el orden delata su velocidad y afino sus cálculos. No lo marques si alguien tenía la Velocidad cambiada (Viento Hielo, Tumba Rocas…).</p></div>`;
+}
 function renderPlay() {
   const P = S.play, el = $('#playBody'); if (!P) return; playFix(P);
   const g3 = S.fmt === 'bo3' ? `Bo3 P${S.game + 1} · ` : '';
@@ -776,7 +823,7 @@ function renderPlay() {
       <p class="small mut">Orden: ${adv.order.map(e => `${esc(e.nm)}${e.side === 'op' ? '*' : ''}`).join(' › ')}${P.tr > 0 ? ' (Espacio Raro)' : ''} · * suyo</p>
       ${S.opp.some(o => !o.sheet) ? '<p class="small mut">Sin su hoja, supongo los sets más usados. Pega su hoja para cálculos con sus movimientos reales.</p>' : ''}`; }
     el.innerHTML = `<h2 class="pt">Su lado</h2><div class="two2">${playSlot('op', 0)}${playSlot('op', 1)}</div>
-      <h2 class="pt">Tu lado</h2><div class="two2">${playSlot('me', 0)}${playSlot('me', 1)}</div>${fieldChips}${advice}
+      <h2 class="pt">Tu lado</h2><div class="two2">${playSlot('me', 0)}${playSlot('me', 1)}</div>${ordBlock()}${fieldChips}${advice}
       <div class="res" style="margin-top:12px"><button class="pri" data-pnext>Siguiente turno</button><button data-pend>Terminar partida</button></div>`;
     return;
   }
@@ -793,6 +840,7 @@ function playEvent(d) {
     if (prev != null && prev !== +x) delete P.lock[(side === 'me' ? 'm' : 'o') + prev];
     if (side === 'op' && !P.seen.includes(S.opp[+x].id)) P.seen.push(S.opp[+x].id); }
   else if (d.pmv) { const [key, mv] = d.pmv.split(':'); P.tm[key] = P.tm[key] === mv ? undefined : mv; P.other = null; }
+  else if (d.pord) { const [k, r] = d.pord.split(':'); P.ord[k] = P.ord[k] === r ? undefined : r; }
   else if (d.pother) { P.other = P.other === d.pother ? null : d.pother; }
   else if (d.pclear) { const [side, k] = d.pclear.split(':'); P.swap = P.swap === side + k ? null : side + k; }
   else if (d.php) { const [key, v] = d.php.split(':'); if (v === 'ko') { P.ko[key] = true; const side = key[0] === 'm' ? 'me' : 'op', idx = +key.slice(1); const k = P[side].indexOf(idx); if (k >= 0) P[side][k] = null; } else { P.ko[key] = false; P.hp[key] = +v; } }
@@ -802,13 +850,14 @@ function playEvent(d) {
     const h = { t: P.turn, m:{}, o:{}, a:{} };
     Object.entries(P.tm).forEach(([k, mv]) => { if (mv) (k[0] === 'm' ? h.m : h.o)[k] = mv; });
     if (adv) adv.me.forEach(a => { if (a && a.pick) h.a['m' + a.i] = a.pick.switchTo ? '>' + a.pick.switchTo.i : a.pick.mv; });
+    deduceSpeeds(); if (Object.keys(P.ord).some(k => P.ord[k])) h.ord = Object.assign({}, P.ord);
     P.hist.push(h); P.lastProtect = {}; P.lastOpProtect = {};
     P.me.forEach(i => { if (i == null) return; const k = 'm' + i, u = P.tm[k], a = adv && adv.me.find(z => z && z.i === i);
       if (u ? PROTECTS.includes(u) : a && a.pick && a.pick.protect) P.lastProtect[k] = true; });
     P.op.forEach(j => { if (j == null) return; const k = 'o' + j, u = P.tm[k]; if (!u) return; if (PROTECTS.includes(u)) P.lastOpProtect[k] = true;
       if (D.moves[u] && D.moves[u].c !== 'S' && /^choice/.test(sideFromOpp(j).it || '')) P.lock[k] = u; });
     if (adv) adv.me.forEach(a => { if (a && a.mega && a.pick) P.myMega = true; });
-    P.tm = {}; P.other = null;
+    P.tm = {}; P.ord = {}; P.other = null;
     ['me', 'op'].forEach(side => P[side].forEach(x => { if (x != null) { const key = (side === 'me' ? 'm' : 'o') + x; P.onField[key] = (P.onField[key] || 0) + 1; } }));
     P.tw.me = Math.max(0, P.tw.me - 1); P.tw.op = Math.max(0, P.tw.op - 1); P.tr = Math.max(0, P.tr - 1); P.turn++; }
   else if (d.pend !== undefined) P.step = 3;
@@ -1181,10 +1230,10 @@ function bind() {
   $('#q').onkeydown = e => { if (e.key === 'Enter') { const b = $('#grid .gi[aria-disabled=false]'); if (b) { addOpp(b.dataset.add); $('#q').value = ''; renderBoard(); } } };
   $('#clr').onclick = () => { S.megaUsed = null; S.cur = curNew(); S.opp = []; S.chosen = null; S.cell = null; renderPreview(); save(); };
   $('#demo').onclick = () => { S.megaUsed = null; S.cur = curNew(); S.opp = []; ['indeedeef','farigiraf','rillaboom','sneasler','kingambit','incineroar'].forEach(addOpp); };
-  document.addEventListener('click', e => { const t = e.target.closest('[data-mu],[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-code],[data-tst],[data-tuse],[data-rpme],[data-chres],[data-cm],[data-co],[data-usecode],[data-pcoach],[data-pplan],[data-pstart],[data-pslot],[data-pclear],[data-php],[data-pmega],[data-pfx],[data-pnext],[data-pend],[data-pback],[data-pres],[data-pgo],[data-pmv],[data-pother],[data-play]'); if (!t) return;
+  document.addEventListener('click', e => { const t = e.target.closest('[data-mu],[data-goto],[data-add],[data-ox],[data-oe],[data-choose],[data-res],[data-quick],[data-g],[data-gsel],[data-cell],[data-tocalc],[data-tsd],[data-tch],[data-code],[data-tst],[data-tuse],[data-rpme],[data-chres],[data-cm],[data-co],[data-usecode],[data-pcoach],[data-pplan],[data-pstart],[data-pslot],[data-pclear],[data-php],[data-pmega],[data-pfx],[data-pnext],[data-pend],[data-pback],[data-pres],[data-pgo],[data-pmv],[data-pother],[data-pord],[data-play]'); if (!t) return;
     const d = t.dataset;
     if (d.play !== undefined) { openPlay(); return; }
-    if (Object.keys(d).some(k => /^p(coach|plan|start|slot|clear|hp|mega|fx|next|end|back|res|go|mv|other)$/.test(k))) { playEvent(d); return; }
+    if (Object.keys(d).some(k => /^p(coach|plan|start|slot|clear|hp|mega|fx|next|end|back|res|go|mv|other|ord)$/.test(k))) { playEvent(d); return; }
     if (d.mu !== undefined) { S.megaUsed = d.mu || null; S.chosen = null; renderPreview(); return; }
     if (d.goto) { const b = document.querySelector(`[data-view="${d.goto}"]`); if (b) b.click(); }
     else if (d.add) { addOpp(d.add); $('#q').value = ''; renderBoard(); }

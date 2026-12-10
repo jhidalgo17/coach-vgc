@@ -27,6 +27,18 @@ async def main():
         await pg.click('[data-choose="1"]'); await pg.wait_for_timeout(200); await scan('chosen')
         await pg.click('#cur [data-play]'); await pg.wait_for_timeout(300); await scan('play step 1')
         await pg.click('[data-pstart]'); await pg.locator('[data-pslot^="op:0:"]').nth(0).click(); await pg.locator('[data-pslot^="op:1:"]').nth(1).click(); await pg.wait_for_timeout(600); await scan('play turn')
+        # who moved first + deduced speed (find an opponent move and one of mine with the same priority)
+        done = False
+        for ok in [await e.get_attribute('data-pmv') for e in await pg.locator('#playBody [data-pmv^="o"]').all()]:
+            await pg.click(f'[data-pmv="{ok}"]')
+            for mk in [await e.get_attribute('data-pmv') for e in await pg.locator('#playBody [data-pmv^="m"]').all()]:
+                await pg.click(f'[data-pmv="{mk}"]')
+                if await pg.locator('[data-pord$=":o"]').count(): done = True; break
+                await pg.click(f'[data-pmv="{mk}"]')
+            if done: break
+            await pg.click(f'[data-pmv="{ok}"]')
+        if done:
+            await pg.wait_for_timeout(200); await scan('play order'); await pg.locator('[data-pord$=":o"]').first.click(); await pg.click('[data-pnext]'); await pg.wait_for_timeout(400); await scan('play deduced speed')
         await pg.click('[data-pfx="twme"]'); await pg.click('[data-pfx="tr"]'); await pg.wait_for_timeout(400); await scan('play field')
         await pg.click('[data-pend]'); await scan('play result'); await pg.click('[data-pback]'); await pg.click('#playClose')
         await pg.click('[data-oe="0"]'); await pg.wait_for_timeout(200); await scan('opp dialog'); await pg.keyboard.press('Escape')

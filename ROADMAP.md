@@ -10,7 +10,7 @@ Cada mejora se publica solo si pasan las pruebas automáticas (`tests/ui_flow.py
 - [x] Ayudante con criterio de jugador: ir ganando o perdiendo, tu baza y su amenaza, jugada más probable del rival, jugada segura frente a lectura, cambios.
 - [x] Ayudante: marcar los movimientos usados cada turno (rival y tuyos); Protección repetida y objetos Elegidos en la predicción.
 - [x] Repetición de Showdown unida a la partida del ayudante: consejos frente a jugadas.
-- [ ] Ayudante: deducir velocidades por el orden en que se movieron (quién fue antes) para afinar los repartos del rival.
+- [x] Ayudante: deducir velocidades por el orden en que se movieron (quién fue antes) para afinar los repartos del rival.
 - [x] Velocidades contra el rival concreto: en Previa, un botón «Velocidades» que muestre tus seis frente a sus seis (con su hoja real si la has pegado), con Viento Afín, Espacio Raro, Pañuelo Elección y −1 de Velocidad.
 - [x] Pegar la hoja abierta del rival (Showdown o Champions) para cargar sus seis con objeto, habilidad y movimientos reales.
 - [x] Escalones de velocidad: tu equipo frente a los 30 más usados, con Viento Afín, Espacio Raro, Pañuelo Elección, parálisis y −1 de Tumba Rocas/Viento Hielo.

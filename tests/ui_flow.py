@@ -1,4 +1,4 @@
-import json, asyncio, sys
+import json, asyncio, sys, re
 from playwright.async_api import async_playwright
 import os
 URL=os.environ.get('URL','http://localhost:8769/'); out=os.environ.get('OUT','/tmp/')
@@ -8,6 +8,7 @@ def chk(c,msg):
 async def main(scheme):
     async with async_playwright() as p:
         b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme=scheme,permissions=['clipboard-read','clipboard-write']); await ctx.add_init_script("localStorage.setItem('coach-lang','es')"); pg=await ctx.new_page()
+        await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type':'text/css'}))  # offline-safe
         errs=[]; pg.on('pageerror',lambda e: errs.append('PE '+str(e))); pg.on('console',lambda m: errs.append('CE '+m.text) if m.type=='error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(1500)
         hs=await pg.eval_on_selector_all('#myRow .slot','e=>e.map(x=>x.getBoundingClientRect().height)'); chk(len(set(map(round,hs)))==1,f'myRow heights {hs}')
@@ -56,8 +57,28 @@ async def main(scheme):
         if await pg.locator('[data-pother]').count():
             await pg.locator('[data-pother]').first.click(); await pg.wait_for_timeout(150); chk(await pg.locator('[data-pothersel] option').count()>50, 'other move list')
             await pg.locator('[data-pother]').first.click()
+        # speed from move order: mark one of my moves with the same priority, say who went first, next turn narrows their speed
+        okey=mvk.split(':')[0]; found=False
+        for ok in [await e.get_attribute('data-pmv') for e in await pg.locator(f'#playBody [data-pmv^="{okey}:"]').all()]:
+            if ok!=mvk: await pg.click(f'[data-pmv="{ok}"]'); await pg.wait_for_timeout(100)
+            for mk in [await e.get_attribute('data-pmv') for e in await pg.locator('#playBody [data-pmv^="m"]').all()]:
+                await pg.click(f'[data-pmv="{mk}"]'); await pg.wait_for_timeout(100)
+                if await pg.locator(f'[data-pord^="{okey}>"]').count(): found=True; mvk=ok; break
+                await pg.click(f'[data-pmv="{mk}"]'); await pg.wait_for_timeout(60)
+            if found: break
+        ordk=None
+        if await pg.locator(f'[data-pord^="{okey}>"]').count():
+            chk('Quién se movió antes' in await pg.inner_text('#playBody'), 'who moved first block')
+            ordk=(await pg.locator(f'[data-pord^="{okey}>"]').first.get_attribute('data-pord')).split(':')[0]
+            await pg.click(f'[data-pord="{ordk}:o"]'); await pg.wait_for_timeout(120)
+        else: print('note: no same-priority pair for the move-order check')
         await pg.click('[data-php="o0:50"]'); await pg.click('[data-pnext]'); await pg.wait_for_timeout(300)
-        st=await pg.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2')).play"); chk(st and len(st.get('hist',[]))==1 and mvk.split(':')[1] in json.dumps(st['hist'][0]['o']), 'turn history saved: '+json.dumps((st or {}).get('hist'))[:200])
+        st=await pg.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2')).play")
+        if ordk:
+            sb=st.get('spd',{}).get(okey,{}); chk(sb.get('lo',0)>0 and st['hist'][0].get('ord',{}).get(ordk)=='o', f'speed lower bound deduced {sb}')
+            chk('Velocidad deducida' in await pg.inner_text('#playBody') and not st.get('ord'), 'deduced speed shown, order cleared for the new turn')
+            chk(await pg.evaluate(f"(() => {{ const j=+'{okey}'.slice(1); return itemSpeed(playSide('op', j)) >= {sb.get('lo',0)}; }})()"), 'foe speed raised to the deduced bound')
+        chk(st and len(st.get('hist',[]))==1 and mvk.split(':')[1] in json.dumps(st['hist'][0]['o']), 'turn history saved: '+json.dumps((st or {}).get('hist'))[:200])
         chk('Turno 2' in await pg.inner_text('#playStep'), 'next turn')
         await pg.reload(); await pg.wait_for_timeout(1500)
         chk('Volver a la partida' in await pg.inner_text('#cur'), 'game persists after reload')
