@@ -33,7 +33,7 @@ async def main(lang):
     for c in cut: chunks.append(lines[a:c + 1]); a = c + 1
     chunks.append(lines[a:])
     async with async_playwright() as p:
-        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES' if lang == 'es' else 'en-GB', service_workers='block')
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES' if lang == 'es' else 'en-GB', service_workers='block', permissions=['clipboard-read', 'clipboard-write'])
         await ctx.add_init_script("localStorage.setItem('coach-lang','" + lang + "')")
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
         await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
@@ -95,6 +95,22 @@ async def main(lang):
         out = await app.inner_text('#rpOut')
         chk('Derrota' in out and 'Mis consejos frente a lo que jugaste' in out, 'review shown in Repasar: ' + out[:120])
         chk('apuntada' in await app.inner_text('#lvInfo'), 'live info at the end')
+        # copy the game for the private version and paste it into a fresh app (another browser storage)
+        chk(await app.locator('#lvCopy').count() == 1, 'copy-for-private button after the game')
+        await app.click('#lvCopy'); await app.wait_for_timeout(200); pack = await app.evaluate('navigator.clipboard.readText()')
+        chk(pack.startswith('COACHVGC1:'), 'copied pack ' + pack[:20])
+        ctx2 = await b.new_context(viewport={'width': 1200, 'height': 900}, service_workers='block'); await ctx2.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx2.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'})); await ctx2.route(APP + '**', serve_app)
+        pv = await ctx2.new_page(); pv.on('pageerror', lambda e: errs.append('PRIV ' + str(e))); await pv.goto(APP); await pv.wait_for_timeout(1500)
+        await pv.click('[data-mode="showdown"]'); await pv.evaluate("document.querySelector('[data-view=\"replays\"]').click()")
+        for k in range(2):
+            await pv.fill('#rpText', pack); await pv.click('#rpGo'); await pv.wait_for_timeout(500)
+        lg = await pv.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2')).log")
+        chk(len(lg) == 1 and lg[0]['gid'] == g['gid'] and len(lg[0].get('hist', [])) == 9 and lg[0].get('coachDiff') == g.get('coachDiff'), f'pasted game imported once {len(lg)}')
+        chk('Mis consejos frente a lo que jugaste' in await pv.inner_text('#rpOut'), 'pasted game shows the review')
+        await pv.fill('#rpText', 'COACHVGC1:basura'); await pv.click('#rpGo'); await pv.wait_for_timeout(200)
+        chk('No he podido leer' in await pv.inner_text('#rpOut'), 'broken pack message')
+        await ctx2.close()
         # reopening the window after the game: Showdown resends the battle, but it is not logged twice
         n = len(s['log']); await app.reload(); await app.wait_for_timeout(2500)
         chk(len((await st())['log']) == n and (await st())['play'] is None, 'a finished battle is not logged twice after a reload')

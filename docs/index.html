@@ -247,7 +247,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 </style>
 <section class="view band" id="v-replays" hidden><div class="wrap two">
   <div><h2>Analizar repetición</h2>
-    <div id="rpShow"><p class="small mut">Showdown: abre la repetición, pulsa «Download» y sube el archivo aquí, o añade <b>.log</b> al final del enlace, copia todo y pégalo. <span class="oc">También puedes pegarme el enlace en el chat del proyecto y la analizo yo.</span></p>
+    <div id="rpShow"><p class="small mut">Showdown: abre la repetición, pulsa «Download» y sube el archivo aquí, o añade <b>.log</b> al final del enlace, copia todo y pégalo. <span class="oc">También puedes pegarme el enlace en el chat del proyecto y la analizo yo.</span> <span class="oc">Partidas en directo de Showdown: pega aquí lo que copiaste con «Copiar para la privada» en la web pública.</span></p>
       <p class="small ow" id="lvHow"><b>En directo:</b> instala <a href="live.user.js" target="_blank" rel="noopener">el script de Coach VGC para Showdown</a> (con Tampermonkey) y cada partida que juegues se apunta sola, con los consejos del ayudante, y aparece aquí al terminar.</p>
       <label>Tu nombre en Showdown<input id="sdName" autocomplete="off"></label>
       <label style="margin-top:8px">Archivo de la repetición (.html, .log o .json)<input type="file" id="rpFile" accept=".html,.htm,.log,.txt,.json"></label>
@@ -1353,7 +1353,21 @@ function lvEnd(st, me, op) {
   S.cur.hist = P.hist; S.cur.rp = ''; S.lastCoach = P.coach; S.play = null; if ($('#play').open) $('#play').close();
   const g = logResult(st.winner && st.winner === st.names[me] ? 'W' : 'L', st.winner === '' ? 'Empate' : ''); g.live = 1; updateGame(g);
   S.view = 'replays'; renderHeader(); rpPending = { gid: g.gid }; runReplay(st.log.join('\n'));
+  LV.pack = lvPack({ g, log: st.log.join('\n'), me: st.names[me] || '' });
   lvInfo('Partida apuntada en tu registro y analizada en Repasar.');
+  const el = $('#lvInfo'); if (el) el.insertAdjacentHTML('beforeend', ' <button id="lvCopy" class="pri">Copiar para la privada</button><span class="small mut"> En tu versión privada: Repasar → Repeticiones, pégalo y pulsa «Analizar».</span>');
+}
+// a finished live game travels to the private version (claude.ai) by copy and paste: tag + base64 JSON
+const LV_TAG = 'COACHVGC1:';
+const lvPack = o => LV_TAG + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const lvUnpack = v => { if (!v.startsWith(LV_TAG)) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(v.slice(LV_TAG.length).replace(/\s/g, ''))))); return o && o.g && o.g.gid ? o : false; } catch (e) { return false; } };
+function lvImport(o) {
+  const had = S.log.some(x => x.gid === o.g.gid);
+  if (!had) { const g = Object.assign({}, o.g); delete g.synced; saveGame(g); renderLog(); }
+  if (!S.sdName && o.me) { S.sdName = o.me; $('#sdName').value = o.me; save(); }
+  $('#rpText').value = '';
+  if (o.log) { rpPending = { gid: o.g.gid }; runReplay(o.log); }
+  toast(had ? 'Esa partida ya estaba en tu registro' : 'Partida en directo añadida a tu registro');
 }
 function lvInfo(msg) {
   const el = $('#lvInfo'); if (!el) return;
@@ -1379,6 +1393,7 @@ function lvReceive(e) {
 }
 function lvInit() {
   if (!LV.on) return;
+  document.addEventListener('click', e => { if (e.target.id === 'lvCopy' && LV.pack) copy(LV.pack); });
   const el = document.createElement('div'); el.className = 'sync live'; el.id = 'lvInfo'; $('#sync').after(el);
   if (S.play && S.play.lv && S.play.lv.st) LV.st = S.play.lv.st;                  // the window was reloaded mid-battle
   window.addEventListener('message', lvReceive);
@@ -1472,6 +1487,7 @@ function bind() {
     S.sendReq = { ts: new Date().toISOString(), gids: pend.map(g => g.gid) }; save(); renderLog();
   };
   $('#rpGo').onclick = async () => { const v = $('#rpText').value.trim(); const m = v.match(/^https?:\/\/replay\.pokemonshowdown\.com\/([\w-]+)/);
+    const pk = lvUnpack(v); if (pk === false) { $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'No he podido leer esa partida en directo: vuelve a copiarla con «Copiar para la privada».'; return; } if (pk) return lvImport(pk);
     if (!m) return runReplay(v);
     if (typeof window.claude !== 'undefined') { $('#rpOut').className = 'empty'; $('#rpOut').innerHTML = 'En esta versión privada no puedo descargar enlaces. Tres opciones: 1) pégame el enlace en el chat del proyecto y la analizo y guardo yo; 2) abre el enlace, pulsa «Download» y sube el archivo arriba; 3) añade <b>.log</b> al final del enlace, copia todo el texto y pégalo aquí.'; return; }
     $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'Descargando la repetición…'; rpPending.link = m[0];
