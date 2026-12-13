@@ -31,7 +31,12 @@ It's free, works on any phone or computer, needs no account and keeps working of
 <tr>
 <td width="50%" valign="top">
 
+### 📊 Your stats
+In Review → Stats: win rate with open and closed team sheets, streak, ELO, your most played and best leads, good and bad matchups by opponent Pokémon, the players you meet most, your most used fours and Bo3 by sets (sets won, how often you win G1, close after winning it and come back after losing it). Filter by result, format, team sheets, your lead, an opponent Pokémon or minimum ELO, or by tapping any row. All free and in your browser.
+
 ### 🎮 The game helper
+On the public site the helper records the game (on Showdown it does it by itself) and analyses it when it ends; turn-by-turn advice is in the private version.
+
 Add the opponent's six and a full-screen helper opens. **Step 1:** which four to bring and who leads, with the two or three reasons that matter. **Step 2, every turn:** tap who's on the field and roughly how much HP they have, and it tells you what to do with each of your two Pokémon, using the real damage calc, the speed order and the mechanics (Psychic Terrain blocking priority, Tailwind, Trick Room, Protect when you're about to be knocked out…). **Step 3:** win or loss, straight to your log.
 
 It reasons like a strong player, not just a calculator: it says whether you're ahead or behind (play safe or take the risk), names your win condition and their biggest threat, predicts what the opponent will most likely do (Fake Out, Protect, Tailwind…), prefers the play they can't punish, marks reads as reads, avoids double Protect when behind and suggests switching to a teammate that takes the hit better. It also thinks about what they have in the back: a weather setter that undoes yours (Pelipper against your sun), Intimidate or the Tatsugiri + Dondozo combo. Live, it counts stat stages (Stamina, Commander, Snarl…) and Focus Sash.

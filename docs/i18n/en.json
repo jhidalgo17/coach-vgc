@@ -481,7 +481,39 @@
 "Usar mi registro de la app": "Use my log from the app",
 "Tu navegador no lo ha permitido. Abre la app una vez en una pestaña normal y vuelve a probar, o usa la ventana aparte (⧉).": "Your browser didn’t allow it. Open the app once in a normal tab and try again, or use the separate window (⧉).",
 "Listo: usas el mismo registro que en la app.": "Done: you’re using the same log as in the app.",
-"Subir la repetición al acabar tu partida (para la revisión diaria). Toca para activarlo o desactivarlo.": "Upload the replay when your game ends (for the daily review). Tap to turn on or off."
+"Subir la repetición al acabar tu partida (para la revisión diaria). Toca para activarlo o desactivarlo.": "Upload the replay when your game ends (for the daily review). Tap to turn on or off.",
+"Tus estadísticas": "Your stats",
+"Salen de tu registro: las partidas que apuntas, las que llegan en directo desde Showdown y las repeticiones que guardas. Toca una fila para filtrar por ella.": "They come from your log: the games you record, the ones that arrive live from Showdown and the replays you save. Tap a row to filter by it.",
+"Victorias": "Wins",
+"Derrotas": "Losses",
+"Hojas": "Team sheets",
+"Abiertas (OTS)": "Open (OTS)",
+"Cerradas (CTS)": "Closed (CTS)",
+"Tu lead": "Your lead",
+"Pokémon rival": "Opponent Pokémon",
+"ELO mínimo": "Minimum ELO",
+"Quitar filtros": "Clear filters",
+"Todas": "All",
+"Ninguna partida con estos filtros.": "No games with these filters.",
+"Aún no hay partidas en tu registro. Juega con el script de Showdown, guarda repeticiones o apunta tus partidas, y aquí verás tus números.": "No games in your log yet. Play with the Showdown script, save replays or record your games, and your numbers will show up here.",
+"Con hojas abiertas": "With open team sheets",
+"Con hojas cerradas": "With closed team sheets",
+"Racha actual": "Current streak",
+"ELO": "ELO",
+"Tus leads más jugados": "Your most played leads",
+"Tus leads que mejor funcionan": "Your best leads",
+"Con 3 partidas o más.": "With 3 games or more.",
+"Matchups buenos": "Good matchups",
+"Matchups malos": "Bad matchups",
+"Pokémon rivales que trajeron a la partida (2 partidas o más).": "Opponent Pokémon they brought to the game (2 games or more).",
+"Los que más te cuestan: prepara un plan contra ellos.": "The ones that cost you most: prepare a plan against them.",
+"Rivales que más te encuentras": "Players you meet most",
+"Tus cuatro más usados": "Your most used fours",
+"Bo3 por sets": "Bo3 by sets",
+"Sets ganados": "Sets won",
+"Ganas la G1": "You win G1",
+"Cierras tras ganar la G1": "You close after winning G1",
+"Remontas tras perder la G1": "You come back after losing G1"
 },
 "patterns": [
 [
@@ -1407,6 +1439,22 @@
 [
 "· ha cambiado {0#} veces",
 "· has switched out {0} times"
+],
+[
+"{0#}-{1#} en {2#}",
+"{0}-{1} in {2}"
+],
+[
+"mejor: {0#} victorias",
+"best: {0} wins"
+],
+[
+"{0} desde la primera",
+"{0} since the first"
+],
+[
+"{0#} de {1#}",
+"{0} of {1}"
 ]
 ]
 }

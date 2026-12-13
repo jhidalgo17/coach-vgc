@@ -14,7 +14,7 @@ async def main():
     found = {}
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900})
-        await ctx.add_init_script("localStorage.setItem('coach-lang','en')"); pg = await ctx.new_page()
+        await ctx.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','en')"); pg = await ctx.new_page()
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(1800)
         async def scan(tag):
@@ -50,7 +50,7 @@ async def main():
         sample = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'sample.txt')).read()
         await pg.fill('#rpText', sample); await pg.click('#rpGo'); await pg.wait_for_timeout(300); await scan('replay who')
         await pg.click('[data-mode="champions"]'); await view('preview'); await pg.click('#cur [data-play]'); await pg.click('[data-pend]'); await pg.click('[data-pres="L"]'); await pg.wait_for_timeout(200)
-        await view('log'); await scan('log'); await view('team'); await scan('team')
+        await view('log'); await scan('log'); await view('stats'); await scan('stats'); await pg.click('[data-stf]'); await pg.wait_for_timeout(200); await scan('stats filtered'); await view('team'); await scan('team')
         await b.close()
     for t, tag in found.items(): print(f'[{tag}] {t}')
     print('LEFT', len(found), 'errors', errs)

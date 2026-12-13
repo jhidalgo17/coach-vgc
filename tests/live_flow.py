@@ -35,7 +35,7 @@ async def main(lang):
     chunks.append(lines[a:])
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES' if lang == 'es' else 'en-GB', service_workers='block', permissions=['clipboard-read', 'clipboard-write'])
-        await ctx.add_init_script("localStorage.setItem('coach-lang','" + lang + "')")
+        await ctx.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','" + lang + "')")
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
         await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
         errs = []
@@ -100,7 +100,7 @@ async def main(lang):
         chk(await app.locator('#lvCopy').count() == 1, 'copy-for-private button after the game')
         await app.click('#lvCopy'); await app.wait_for_timeout(200); pack = await app.evaluate('navigator.clipboard.readText()')
         chk(pack.startswith('COACHVGC1:'), 'copied pack ' + pack[:20])
-        ctx2 = await b.new_context(viewport={'width': 1200, 'height': 900}, service_workers='block'); await ctx2.add_init_script("localStorage.setItem('coach-lang','es')")
+        ctx2 = await b.new_context(viewport={'width': 1200, 'height': 900}, service_workers='block'); await ctx2.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','es')")
         await ctx2.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'})); await ctx2.route(APP + '**', serve_app)
         pv = await ctx2.new_page(); pv.on('pageerror', lambda e: errs.append('PRIV ' + str(e))); await pv.goto(APP); await pv.wait_for_timeout(1500)
         await pv.click('[data-mode="showdown"]'); await pv.evaluate("document.querySelector('[data-view=\"replays\"]').click()")
@@ -129,7 +129,7 @@ async def bo3():
     room = 'battle-gen9championsvgc2026regmdbo3-2728156727'
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES', service_workers='block')
-        await ctx.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','es')")
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
         await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
         errs = []
@@ -176,7 +176,7 @@ async def rain():
     room = 'battle-gen9championsvgc2026regmdbo3-2728164302'
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES', service_workers='block')
-        await ctx.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','es')")
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
         await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
         errs = []
@@ -219,7 +219,7 @@ async def panel():
     room = 'battle-gen9championsvgc2026regmdbo3-2728156727'
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1400, 'height': 900}, locale='es-ES', service_workers='block')
-        await ctx.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','es')")
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
         await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
         errs = []
@@ -254,7 +254,7 @@ async def series():
     log = open(os.path.join(ROOT, 'tests', 'fixtures', 'bo3_speed_g1.log'), encoding='utf8').read().strip().split('\n')
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES', service_workers='block')
-        await ctx.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','es')")
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
         await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
         errs = []
@@ -285,5 +285,39 @@ async def series():
         await b.close()
     chk(not errs, f'series errors {errs}')
 
-asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3()); asyncio.run(rain()); asyncio.run(panel()); asyncio.run(series())
+async def public():
+    """The public site has no turn-by-turn helper: a live game is recorded without opening it, and the stats view
+    shows the numbers (win rate, open sheets, leads, matchups, Bo3 sets) with filters."""
+    log = open(os.path.join(ROOT, 'tests', 'fixtures', 'bo3_speed_g1.log'), encoding='utf8').read().strip().split('\n')
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES', service_workers='block')
+        await ctx.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
+        await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
+        errs = []
+        sd = await ctx.new_page(); sd.on('pageerror', lambda e: errs.append('SD ' + str(e))); await sd.goto(SD + '?u=KiriiRed'); await sd.wait_for_timeout(300)
+        async with ctx.expect_page() as pi: await sd.click('#cvgc-win')
+        app = await pi.value; app.on('pageerror', lambda e: errs.append('APP ' + str(e)))
+        await app.wait_for_load_state(); await app.wait_for_timeout(1800)
+        for room in ['battle-gen9championsvgc2026regmdbo3-1', 'battle-gen9championsvgc2026regmdbo3-2']:
+            for l in ['|init|battle'] + log:
+                await sd.evaluate("d => PS.receive(d)", '>' + room + '\n' + l)
+                if l == '|turn|2' and room.endswith('-1'):
+                    await app.wait_for_timeout(500)
+                    chk(not await app.evaluate("document.querySelector('#play').open"), 'public: the helper does not open during a live game')
+                    chk('turno 2' in await app.inner_text('#lvInfo'), 'public: still recording the game ' + await app.inner_text('#lvInfo'))
+            await app.wait_for_timeout(700)
+        s = await app.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2'))")
+        chk(len(s['log']) == 2 and all(g.get('hist') for g in s['log']) and s['log'][0].get('ots') is True and s['log'][0].get('elo') == 1048, f"public: both games logged with turns, open sheets and ELO {[(g.get('res'), g.get('ots'), g.get('elo')) for g in s['log']]}")
+        chk(await app.evaluate("document.querySelector('#pcoachSeg').hidden"), 'public: no advice switch')
+        await app.click('[data-group="review"]') if await app.locator('[data-group="review"]').count() else None
+        await app.click('.subtabs [data-view="stats"]'); await app.wait_for_timeout(300)
+        out = await app.inner_text('#stOut')
+        chk('0 %' in out and 'Con hojas abiertas' in out and 'Bo3 por sets' in out and '0-2' in out and 'valpreon' in out, 'stats view: ' + out[:400])
+        await app.click('[data-stf^="lead:"]'); await app.wait_for_timeout(200)
+        chk(await app.evaluate("document.querySelector('[data-stk=lead]').value") != '', 'tapping a lead filters by it')
+        await b.close()
+    chk(not errs, f'public errors {errs}')
+
+asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3()); asyncio.run(rain()); asyncio.run(panel()); asyncio.run(series()); asyncio.run(public())
 print('ISSUES', len(issues)); sys.exit(1 if issues else 0)
