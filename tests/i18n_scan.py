@@ -1,7 +1,7 @@
 """English-mode pass: walk every view and report text that still looks Spanish."""
 import asyncio, os, re, sys
 from playwright.async_api import async_playwright
-URL = os.environ.get('URL', 'http://localhost:8769/')
+URL = os.environ.get('URL', 'http://localhost:8769/app.html')
 WORDS = r"de|del|el|la|los|las|tu|tus|su|sus|con|sin|para|que|un|una|en|es|por|al|lo|le|se|más|está|hay|qué|cómo|partida|partidas|equipo|equipos|rival|turno|turnos|ganas|pierde|pierden|fuerza|alta|baja|tiradas|golpes|ataque|ataques|victorias|victoria|derrota|jugador|torneo|torneos|ver|copiar|usar|nada|ninguno|ninguna|guardar|pega|toca|elige|abre|detrás|lleva|llevar|planes|mi|registro|guardar|sorpresa|golpe|bajo|campo|espacio|raro|viento|guardia|juego|fecha|llevé|resultado|causa"
 SPANISH = re.compile(r"[áéíóúñ¿¡]|\b(?i:" + WORDS + r")\b|(?<![\w-]) y (?![\w-])")
 ALLOW = re.compile(r"^EN$|Cambiar a español|pokepast\.es|Pokémon|Flabébé|Gdańsk|Victory Road|Limitless|PokeAPI|Showdown|Champions|Español|ES\b|Idioma")

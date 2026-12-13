@@ -14,8 +14,8 @@ def chk(c, msg):
 src = open(os.path.join(ROOT, 'docs', 'live.user.js'), encoding='utf-8').read()
 ext_js = open(os.path.join(EXT, 'coach-vgc.js'), encoding='utf-8').read()
 chk(ext_js.split('\n', 1)[1] == src and ext_js.startswith("window.__cvgcExt = '"), 'extension/coach-vgc.js is out of date: run scripts/build_ext.py')
-idx, sw = open(os.path.join(ROOT, 'docs', 'index.html'), encoding='utf-8').read(), open(os.path.join(ROOT, 'docs', 'sw.js'), encoding='utf-8').read()
-chk(re.search(r"const APP_V = '([^']+)'", idx).group(1) == re.search(r"const CACHE = '([^']+)'", sw).group(1), 'APP_V in index.html must match CACHE in sw.js')
+idx, sw = open(os.path.join(ROOT, 'docs', 'app.html'), encoding='utf-8').read(), open(os.path.join(ROOT, 'docs', 'sw.js'), encoding='utf-8').read()
+chk(re.search(r"const APP_V = '([^']+)'", idx).group(1) == re.search(r"const CACHE = '([^']+)'", sw).group(1), 'APP_V in app.html must match CACHE in sw.js')
 man = json.load(open(os.path.join(EXT, 'manifest.json'), encoding='utf-8'))
 chk(man['version'] == re.search(r'@version\s+([\d.]+)', src).group(1) and man['content_scripts'][0]['world'] == 'MAIN', 'manifest version / world')
 async def main():

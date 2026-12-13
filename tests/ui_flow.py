@@ -1,16 +1,27 @@
 import json, asyncio, sys, re
 from playwright.async_api import async_playwright
 import os
-URL=os.environ.get('URL','http://localhost:8769/'); out=os.environ.get('OUT','/tmp/')
+URL=os.environ.get('URL','http://localhost:8769/app.html'); out=os.environ.get('OUT','/tmp/')
 issues=[]
+GIF=bytes.fromhex('47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b')
 def chk(c,msg):
     if not c: issues.append(msg); print('FAIL',msg)
 async def main(scheme):
     async with async_playwright() as p:
         b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme=scheme,permissions=['clipboard-read','clipboard-write']); await ctx.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','es')"); pg=await ctx.new_page()
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type':'text/css'}))  # offline-safe
+        await ctx.route('https://play.pokemonshowdown.com/sprites/**', lambda r: r.fulfill(status=200, body=GIF, headers={'content-type':'image/gif'}))  # animated sprites, offline-safe
         errs=[]; pg.on('pageerror',lambda e: errs.append('PE '+str(e))); pg.on('console',lambda m: errs.append('CE '+m.text) if m.type=='error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(1500)
+        # settings: animated sprites by default (pixel style), static after switching, and the choice persists
+        chk(await pg.locator('.spr.ani-on').count()>0 and await pg.locator('.spr img[src*="/gen5ani/"]').count()>0, 'animated pixel sprites by default')
+        await pg.click('#setBtn'); chk(await pg.is_visible('#setDlg'), 'settings dialog opens')
+        await pg.check('#setDlg input[name=theme][value=%s]' % ('light' if scheme=='dark' else 'dark')); chk(await pg.evaluate("document.documentElement.style.colorScheme")==('light' if scheme=='dark' else 'dark'), 'theme applies at once')
+        await pg.check('#setDlg input[name=theme][value=auto]'); await pg.check('#setDlg input[name=sprites][value=static]')
+        async with pg.expect_navigation(): await pg.click('#setDlg button.pri')
+        await pg.wait_for_timeout(1500); chk(await pg.locator('.spr img').count()==0, 'static sprites after the setting')
+        chk(json.loads(await pg.evaluate("localStorage.getItem('coach-settings')"))['sprites']=='static', 'settings saved')
+        await pg.evaluate("localStorage.removeItem('coach-settings')"); await pg.reload(); await pg.wait_for_timeout(1500)
         hs=await pg.eval_on_selector_all('#myRow .slot','e=>e.map(x=>x.getBoundingClientRect().height)'); chk(len(set(map(round,hs)))==1,f'myRow heights {hs}')
         await pg.click('#demo'); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('#play').open && document.querySelector('#play').close()")
         chk(await pg.is_visible('#cur [data-play]'),'play button visible with rival')

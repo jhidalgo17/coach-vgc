@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Coach VGC · en directo en Showdown
 // @namespace    https://jhidalgo17.github.io/coach-vgc/
-// @version      1.5.0
+// @version      1.5.1
 // @description  Records your Showdown battles and feeds them to Coach VGC: every game lands in your log, analysed.
 // @author       Coach VGC
 // @match        https://play.pokemonshowdown.com/*
@@ -22,7 +22,7 @@
 (function () {
   'use strict';
   if (window.__cvgcLive) return; window.__cvgcLive = true;   // one copy only (script, extension or bookmark)
-  const APP = (window.CVGC_APP_URL || 'https://jhidalgo17.github.io/coach-vgc/') + '?live=1';
+  const APP = (window.CVGC_APP_URL || 'https://jhidalgo17.github.io/coach-vgc/') + 'app.html?live=1';
   const APP_ORIGIN = new URL(APP).origin;
   const EN = !/^es\b/i.test(navigator.language || '');
   const T = EN

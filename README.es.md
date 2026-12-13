@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://jhidalgo17.github.io/coach-vgc/"><b>Abrir la app</b></a> ·
+  <a href="https://jhidalgo17.github.io/coach-vgc/"><b>Web</b></a> ·
+  <a href="https://jhidalgo17.github.io/coach-vgc/app.html"><b>Abrir la app</b></a> ·
   <a href="https://jhidalgo17.github.io/coach-vgc/instalar.html"><b>Ponerla en Showdown (un clic, gratis)</b></a> ·
   <a href="#-instálala-en-el-móvil">Instalar en el móvil</a> ·
   <a href="https://github.com/jhidalgo17/coach-vgc/issues/new?template=fallo.yml">Reportar un fallo</a> ·
@@ -113,7 +114,7 @@ Cada partida que terminas se guarda (lo que llevaste, lo que trajo él, tu lead,
 
 ## 🚀 Empieza en un minuto
 
-1. **Abre** [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) y elige **Champions** o **Showdown**, **Bo1** o **Bo3**, y tu idioma (**ES / EN**).
+1. **Abre** [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) (la web lo explica todo y tiene el botón **Abrir Coach VGC**) y elige **Champions** o **Showdown**, **Bo1** o **Bo3**, y tu idioma (**ES / EN**).
 2. **Carga tu equipo**: en **Equipos**, pulsa *Usar como mi equipo* en cualquier equipo del meta, o pega el tuyo (formato Showdown) en **Equipo**.
 3. **Añade al rival** en **Preparar → Rival**: busca sus seis, o pulsa *Pegar hoja del rival* y pega su hoja abierta (o el enlace de su pokepaste).
 4. Pulsa **Jugar**: revisa los cuatro que llevar, pulsa *Empezar la partida* y, cada turno, toca quién hay en el campo y su vida.
@@ -168,7 +169,11 @@ Carga atacante y defensor de tu equipo o del suyo, cambia naturaleza, objeto, ha
 |---|---|---|
 | Abre el enlace → menú **⋮** → **Instalar aplicación** (o *Añadir a pantalla de inicio*) | Abre el enlace → **Compartir** → **Añadir a pantalla de inicio** | Abre el enlace → icono de instalar en la barra de direcciones |
 
-Una vez instalada se abre como una app y funciona sin conexión. Tu equipo y tu registro se guardan **solo en tu dispositivo**.
+Una vez instalada se abre como una app y funciona sin conexión. Tu equipo y tu registro se guardan **solo en tu dispositivo**. La web [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) detecta tu dispositivo y te enseña estos pasos, con un botón **Instalar** de un toque donde el navegador lo permite. Si ya usas la app en ese dispositivo, la dirección te lleva directo a ella (añade `?inicio` para ver la web).
+
+### ⚙️ Ajustes
+
+El botón ⚙ de arriba abre los **Ajustes** (se guardan en tu dispositivo): **sprites animados** estilo pixel (como en Negro y Blanco, los de serie) o en 3D, o sin animar para gastar menos datos; activar o quitar las **animaciones** de la interfaz, y el **tema** (automático, claro u oscuro). Los sprites animados son del [Smogon Sprite Project](https://www.smogon.com/forums/threads/smogon-sprite-project.3647722/), vía Pokémon Showdown; si un Pokémon no tiene, o no hay conexión, se ve el sprite normal. Si tu dispositivo pide menos movimiento, empieza con sprites quietos y sin animaciones.
 
 ---
 
@@ -180,6 +185,7 @@ flowchart LR
   B["API pública de Limitless<br/>equipos de torneos · Bo1/Bo3"] --> R
   C["Victory Road<br/>códigos de equipos réplica"] --> R
   D["PokeAPI<br/>nombres · sprites 2D"] --> R
+  E["Pokémon Showdown<br/>sprites animados"] --> R
   R(("Robot diario<br/>GitHub Actions")) --> J["data.json"]
   J --> W["Coach VGC<br/>GitHub Pages"]
 ```
@@ -219,7 +225,9 @@ Web estática sin compilación:
 
 | Archivo | Qué hace |
 |---|---|
-| `docs/index.html` | Interfaz y estado |
+| `docs/index.html` | Web (página de inicio); a quien ya usa la app la manda directo a ella |
+| `docs/app.html` | La app: interfaz y estado |
+| `docs/sprites-ani.js` | Qué Pokémon tienen sprite animado (`scripts/anim_sprites.py`, lo ejecuta el robot diario) |
 | `docs/engine.js` | Motor de la vista previa (planes, duelos, mecánicas) |
 | `docs/replay.js` | Lector de repeticiones de Showdown y avisos |
 | `docs/calc.js` | @smogon/calc empaquetado (`scripts/calc-entry.js`) |
@@ -237,4 +245,4 @@ npx esbuild scripts/calc-entry.js --bundle --minify --format=iife --outfile=docs
 
 ---
 
-<sub>Proyecto de fans sin ánimo de lucro, no afiliado a Nintendo, The Pokémon Company, Game Freak ni Creatures. Pokémon y sus nombres son marcas de sus respectivos dueños. Sprites: PokeAPI. Código bajo licencia MIT.</sub>
+<sub>Proyecto de fans sin ánimo de lucro, no afiliado a Nintendo, The Pokémon Company, Game Freak ni Creatures. Pokémon y sus nombres son marcas de sus respectivos dueños. Sprites: PokeAPI. Sprites animados: Smogon Sprite Project, vía Pokémon Showdown (gratis para uso sin ánimo de lucro, con crédito). Código bajo licencia MIT.</sub>

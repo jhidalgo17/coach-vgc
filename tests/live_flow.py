@@ -102,7 +102,7 @@ async def main(lang):
         chk(pack.startswith('COACHVGC1:'), 'copied pack ' + pack[:20])
         ctx2 = await b.new_context(viewport={'width': 1200, 'height': 900}, service_workers='block'); await ctx2.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','es')")
         await ctx2.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'})); await ctx2.route(APP + '**', serve_app)
-        pv = await ctx2.new_page(); pv.on('pageerror', lambda e: errs.append('PRIV ' + str(e))); await pv.goto(APP); await pv.wait_for_timeout(1500)
+        pv = await ctx2.new_page(); pv.on('pageerror', lambda e: errs.append('PRIV ' + str(e))); await pv.goto(APP + 'app.html'); await pv.wait_for_timeout(1500)
         await pv.click('[data-mode="showdown"]'); await pv.evaluate("document.querySelector('[data-view=\"replays\"]').click()")
         for k in range(2):
             await pv.fill('#rpText', pack); await pv.click('#rpGo'); await pv.wait_for_timeout(500)

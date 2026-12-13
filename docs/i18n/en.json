@@ -106,7 +106,7 @@
 "Acepta nombres en inglés o en español. En Showdown para Champions los «EVs» son los puntos (0-32).": "English or Spanish names are fine. In Showdown's Champions format, “EVs” are the stat points (0-32).",
 "Importar": "Import",
 "Fuentes": "Sources",
-"Legalidad, estadísticas, movimientos y fórmula de estadísticas: Pokémon Showdown, formatos «[Gen 9 Champions] VGC 2026 Reg M-D» y «(Bo3)», 7-dic-2026. Cálculo de daño: motor de @smogon/calc 0.12 con esos datos. Nombres en español y sprites 2D: PokeAPI.": "Legality, stats, moves and stat formula: Pokémon Showdown, formats “[Gen 9 Champions] VGC 2026 Reg M-D” and “(Bo3)”, 7 Dec 2026. Damage: the @smogon/calc 0.12 engine with that data. Names and 2D sprites: PokeAPI.",
+"Legalidad, estadísticas, movimientos y fórmula de estadísticas: Pokémon Showdown, formatos «[Gen 9 Champions] VGC 2026 Reg M-D» y «(Bo3)», 7-dic-2026. Cálculo de daño: motor de @smogon/calc 0.12 con esos datos. Nombres en español y sprites 2D: PokeAPI. Sprites animados: Smogon Sprite Project, vía Pokémon Showdown (uso sin ánimo de lucro con crédito).": "Legality, stats, moves and stat formula: Pokémon Showdown, formats “[Gen 9 Champions] VGC 2026 Reg M-D” and “(Bo3)”, 7 Dec 2026. Damage: the @smogon/calc 0.12 engine with that data. Names and 2D sprites: PokeAPI. Animated sprites: Smogon Sprite Project, via Pokémon Showdown (non-profit use with credit).",
 "Ayúdanos a mejorarlo": "Help us improve it",
 "¿Echas algo en falta o has visto un fallo?": "Missing something or found a bug?",
 "Cuéntanoslo en GitHub": "Tell us on GitHub",
@@ -584,7 +584,23 @@
 "Es para preparar y entrenar: en los torneos no se permite ayuda externa durante la partida.": "It's for preparing and practising: tournaments don't allow outside assistance during a game.",
 "Hay una versión nueva de Coach VGC.": "A new version of Coach VGC is out.",
 "Actualizar": "Update",
-"Más tarde": "Later"
+"Más tarde": "Later",
+"Ajustes": "Settings",
+"Se guardan en este dispositivo.": "Saved on this device.",
+"Sprites de los Pokémon": "Pokémon sprites",
+"Animados, estilo pixel": "Animated, pixel style",
+"Animados en 3D": "Animated, 3D",
+"Sin animar (gasta menos datos)": "Not animated (uses less data)",
+"Los animados vienen de Pokémon Showdown; si un Pokémon no tiene, o no hay conexión, se ve el sprite normal.": "Animated sprites come from Pokémon Showdown; if a Pokémon has none, or you're offline, you see the normal sprite.",
+"Animaciones": "Animations",
+"Animaciones y transiciones de la interfaz": "Interface animations and transitions",
+"Tema": "Theme",
+"Automático": "Automatic",
+"Claro": "Light",
+"Oscuro": "Dark",
+"Página de inicio": "Home page",
+"Coach VGC en Showdown": "Coach VGC on Showdown",
+"Hecho": "Done"
 },
 "patterns": [
 [
