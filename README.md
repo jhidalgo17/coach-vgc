@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://jhidalgo17.github.io/coach-vgc/"><b>Open the app</b></a> ·
+  <a href="https://jhidalgo17.github.io/coach-vgc/instalar.html"><b>Put it on Showdown (one click, free)</b></a> ·
   <a href="#-install-it-on-your-phone">Install on your phone</a> ·
   <a href="https://github.com/jhidalgo17/coach-vgc/issues/new?template=fallo.yml">Report a bug</a> ·
   <a href="https://github.com/jhidalgo17/coach-vgc/issues/new?template=idea.yml">Suggest an idea</a>
@@ -98,7 +99,7 @@ The top 3 of recent tournaments for the current regulation, split by **Bo1 and B
 ### 🎬 Replay analysis
 Paste a Showdown replay link (or upload the file) and it marks concrete mistakes per turn. If you played it with the helper, it is linked to that game in your log and compares the advice with what you played. It spots: attacking into Protect, double targeting, failed Sucker Punch or Fake Out, priority blocked by Psychic Terrain, switching into a super-effective hit… plus KOs, Mega timing and luck.
 
-**Live from Showdown:** with the [`live.user.js`](https://jhidalgo17.github.io/coach-vgc/live.user.js) userscript (Tampermonkey) every game logs itself: the helper fills in turn by turn from what happens in Showdown, and when the game ends it goes to your log, analysed.
+**Live from Showdown:** from [the install page](https://jhidalgo17.github.io/coach-vgc/instalar.html), drag the **one-click bookmark** to your bookmarks bar. It's free, installs nothing and needs no Tampermonkey. Click it on Showdown and every game logs itself and lands in your log, analysed, when it ends. Turn-by-turn advice is only in the private version.
 
 </td>
 <td width="50%"><img src="assets/en/replay.webp" alt="Replay analysis" width="100%"></td>
@@ -154,7 +155,7 @@ Load attacker and defender from your team or theirs, change nature, item, abilit
 #### Live (Showdown)
 1. Open [the install page](https://jhidalgo17.github.io/coach-vgc/instalar.html). The easiest is the **one-click bookmark**: drag it to your bookmarks bar and click it on Showdown, free and nothing to install. There is also an extension (the `extension/` folder, or [the .zip](https://jhidalgo17.github.io/coach-vgc/coach-vgc-extension.zip) to load unpacked) and the [`live.user.js`](https://jhidalgo17.github.io/coach-vgc/live.user.js) script for Tampermonkey (on Android, use Firefox).
 2. Go to Showdown. A **Coach VGC** button appears at the bottom right: the coach docks on the right of Showdown, which gets narrower so nothing is covered. Drag its edge to resize, **›** hides it and **⧉** opens it in its own window. It stays open when you reload Showdown.
-3. Play. At team preview you get their six and your plans; every turn, who is on the field, HP, moves, move order, Tailwind, Trick Room, weather, terrain and Megas fill themselves in, and each turn's advice is kept. When the game ends it goes to your log and is analysed in Review (advice vs what you played), no replay needed.
+3. Play. On the public site the game logs itself and lands analysed in your log and Stats when it ends; turn-by-turn advice is in the private version. With the helper (private): at team preview you get their six and your plans; every turn, who is on the field, HP, moves, move order, Tailwind, Trick Room, weather, terrain and Megas fill themselves in, and each turn's advice is kept. When the game ends it goes to your log and is analysed in Review (advice vs what you played), no replay needed.
 - If you open the window mid-game, it catches up. Your team is read from Showdown, with points and nature worked out from its stats.
 - When one of your games ends, the script uploads its replay (like Showdown's «Upload and share replay» button) for the daily review; turn it off with **⤴** in the panel.
 - The first time, press **Use my log from the app** inside the panel: the browser asks once, and the panel then shares the app's log. If it doesn't allow it, open the app once in a normal tab and try again. The script only reads the battle: it sends nothing to Showdown and never plays for you. Don't use it in tournaments whose rules ban outside help.
