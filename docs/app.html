@@ -640,6 +640,10 @@ const REDIRECT = ['followme','ragepowder'];
 const WEATHER_AB = { drought:'Sun', drizzle:'Rain', sandstream:'Sand', snowwarning:'Snow', megasol:'Sun' }, TERRAIN_AB = { grassysurge:'Grassy', psychicsurge:'Psychic', electricsurge:'Electric', mistysurge:'Misty' };
 const SPEED_AB = { chlorophyll:'Sun', swiftswim:'Rain', sandrush:'Sand', slushrush:'Snow' };
 // This site logs the game and analyses it afterwards (TURN_HELP is for the tests).
+// optional setting passed in the address (?k=): saved for this device, then removed from the address
+(() => { try { const u = new URL(location.href), k = u.searchParams.get('k'); if (!k || !crypto.subtle) return; u.searchParams.delete('k');
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(k)).then(b => { const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    if (h === 'a27e3ea1e0232dd729778df9fdd31a108d368bbc8d5d5c4eee0360b6af237979' && localStorage.getItem('coach-turnhelp') !== '1') { localStorage.setItem('coach-turnhelp', '1'); location.replace(u.href); } else history.replaceState(null, '', u.href); }).catch(() => {}); } catch (e) {} })();
 const TURN_HELP = typeof window.claude !== 'undefined' || (() => { try { return localStorage.getItem('coach-turnhelp') === '1'; } catch (e) { return false; } })();
 const playNew = () => ({ step:1, turn:1, coach:TURN_HELP, me:[null, null], op:[null, null], hp:{}, ko:{}, onField:{}, lastProtect:{}, seen:[], myMega:false, opMega:null, tw:{ me:0, op:0 }, tr:0, weather:'', terrain:'', fieldAuto:true, used:{}, tm:{}, lastOpProtect:{}, lock:{}, hist:[], ord:{}, spd:{} });
 const playFix = P => { if (!TURN_HELP) P.coach = false; ['tm','lastOpProtect','lock','ord','spd'].forEach(k => { P[k] = P[k] || {}; }); P.hist = P.hist || []; return P; };
@@ -2058,7 +2062,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v32';
+const APP_V = 'coach-vgc-v33';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
