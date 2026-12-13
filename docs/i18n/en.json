@@ -467,7 +467,13 @@
 "instala": "install",
 "el script de Coach VGC para Showdown": "the Coach VGC script for Showdown",
 "(con Tampermonkey) y cada partida que juegues se apunta sola, con los consejos del ayudante, y aparece aquí al terminar.": "(with Tampermonkey) and every game you play logs itself, with the helper's advice, and shows up here when it ends.",
-"Empate": "Tie"
+"Empate": "Tie",
+"Copiar para la privada": "Copy for the private version",
+"En tu versión privada: Repasar → Repeticiones, pégalo y pulsa «Analizar».": "In your private version: Review → Replays, paste it and press “Analyse”.",
+"No he podido leer esa partida en directo: vuelve a copiarla con «Copiar para la privada».": "I couldn't read that live game: copy it again with “Copy for the private version”.",
+"Esa partida ya estaba en tu registro": "That game was already in your log",
+"Partida en directo añadida a tu registro": "Live game added to your log",
+"Partidas en directo de Showdown: pega aquí lo que copiaste con «Copiar para la privada» en la web pública.": "Live Showdown games: paste here what you copied with “Copy for the private version” on the public site."
 },
 "patterns": [
 [
