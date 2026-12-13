@@ -35,7 +35,6 @@ async def shoot(lang):
         await pg.screenshot(path=tmp); save(tmp, f'{d}/play1.webp')
         await pg.click('[data-pstart]'); await pg.locator('[data-pslot^="op:0:"]').nth(0).click(); await pg.locator('[data-pslot^="op:1:"]').nth(3).click(); await pg.wait_for_timeout(700)
         await pg.evaluate("document.querySelector('#play h2.pt:nth-of-type(3)') && document.querySelectorAll('#play h2.pt')[2].scrollIntoView({block:'start'})"); await pg.wait_for_timeout(200)
-        await pg.screenshot(path=tmp); save(tmp, f'{d}/play2.webp')
         await pg.click('#playClose'); await pg.evaluate("localStorage.removeItem('x')"); await pg.evaluate("document.querySelector('#play').open && document.querySelector('#play').close()")
         await pg.evaluate("document.querySelector('#oppRow').scrollIntoView({block:'start'}); scrollBy(0,-70)"); await pg.wait_for_timeout(200)
         await pg.screenshot(path=tmp); save(tmp, f'{d}/preview.webp')

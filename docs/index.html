@@ -168,7 +168,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .planbox{border-radius:12px;padding:10px 12px;background:var(--pan)}.pill.tag{background:var(--pan)}.pill.t-segura{background:var(--okb);color:var(--ok)}.pill.t-ko{background:var(--okb);color:var(--ok)}.pill.t-lectura{background:light-dark(#fff3cd,#3a2f10);color:light-dark(#7a5a00,#f5d27a)}.pill.t-cambio{background:light-dark(#e1ecff,#13284a);color:light-dark(#1c4fa0,#a8c6ff)}
 .adv{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:10px}.pill.warn{background:var(--badb,#fde2e2);color:var(--bad)}
 .pill.up{background:#e3f6e8;color:#1a7f37}.pill.dn{background:var(--badb,#fde2e2);color:var(--bad)}
-.oc{display:none}.inclaude .ow{display:none}.sync.live{color:var(--red);font-weight:600}.livebar{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pan);font-weight:600}.inclaude .oc{display:inline}
+.oc{display:none}.nohelp #pcoachSeg{display:none!important}.inclaude .ow{display:none}.sync.live{color:var(--red);font-weight:600}.livebar{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pan);font-weight:600}.inclaude .oc{display:inline}
 .cur{margin-top:14px;display:grid;gap:10px}.cur .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.cur .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}.cur .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.cur .mini button.l{border-color:var(--red);background:var(--pan)}.cur textarea{min-height:60px}
 .g .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.g .mini button.l{border-color:var(--red);background:var(--pan)}
 .off{background:var(--warnb);border:1px solid var(--warn);color:var(--ink);border-radius:14px;padding:12px 14px}
@@ -250,8 +250,8 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 </style>
 <section class="view band" id="v-replays" hidden><div class="wrap two">
   <div><h2>Analizar repetición</h2>
-    <div id="rpShow"><p class="small mut">Showdown: abre la repetición, pulsa «Download» y sube el archivo aquí, o añade <b>.log</b> al final del enlace, copia todo y pégalo. <span class="oc">También puedes pegarme el enlace en el chat del proyecto y la analizo yo.</span> <span class="oc">Partidas en directo de Showdown: pega aquí lo que copiaste con «Copiar para la privada» en la web pública.</span></p>
-      <p class="small ow" id="lvHow"><b>En directo:</b> instala <a href="live.user.js" target="_blank" rel="noopener">el script de Coach VGC para Showdown</a> (con Tampermonkey) y cada partida que juegues se apunta sola y aparece aquí analizada al terminar.</p>
+    <div id="rpShow"><p class="small mut">Showdown: abre la repetición, pulsa «Download» y sube el archivo aquí, o añade <b>.log</b> al final del enlace, copia todo y pégalo. <span class="oc">También puedes pegarme el enlace en el chat del proyecto y la analizo yo.</span> <span class="oc">Partidas en directo de Showdown: pega aquí lo que copiaste con «Copiar partida» en la web pública.</span></p>
+      <p class="small ow" id="lvHow"><b>En directo:</b> <a href="https://jhidalgo17.github.io/coach-vgc/instalar.html" target="_blank" rel="noopener">pon Coach VGC en Showdown</a> (un marcador de un clic, gratis y sin instalar nada) y cada partida que juegues se apunta sola y aparece aquí analizada al terminar.</p>
       <div id="rpBulkBox" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px"><b>Importar todas tus partidas de Showdown</b><p class="small mut" style="margin:4px 0 8px">Busco las repeticiones públicas de VGC de tu usuario (escríbelo abajo), las analizo y las añado al registro y a Estadísticas. Las que ya tengas no se repiten.</p><button id="rpBulk">Importar mis repeticiones</button><p class="small" id="rpBulkMsg" style="margin:6px 0 0"></p></div>
       <label>Tu nombre en Showdown<input id="sdName" autocomplete="off"></label>
       <label style="margin-top:8px">Archivo de la repetición (.html, .log o .json)<input type="file" id="rpFile" accept=".html,.htm,.log,.txt,.json"></label>
@@ -351,7 +351,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
   <div><h3>Fuentes</h3><p class="mut" id="srcLine"></p>
     <p class="mut">Legalidad, estadísticas, movimientos y fórmula de estadísticas: Pokémon Showdown, formatos «[Gen 9 Champions] VGC 2026 Reg M-D» y «(Bo3)», 7-dic-2026. Cálculo de daño: motor de @smogon/calc 0.12 con esos datos. Nombres en español y sprites 2D: PokeAPI.</p></div>
   <div><h3>Ayúdanos a mejorarlo</h3><p class="mut">¿Echas algo en falta o has visto un fallo? <a href="https://github.com/jhidalgo17/coach-vgc/issues/new/choose" target="_blank" rel="noopener">Cuéntanoslo en GitHub</a> (necesitas una cuenta gratuita). Lo revisamos a diario.</p>
-  <h3>Límites</h3><p class="mut">La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». El ayudante turno a turno es para entrenar: en los torneos no se permite ayuda externa durante la partida.</p></div>
+  <h3>Límites</h3><p class="mut">La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». Es para preparar y entrenar: en los torneos no se permite ayuda externa durante la partida.</p></div>
 </div></footer>
 </main>
 <dialog id="play" aria-label="Ayudante de partida"><div class="phd"><div><b id="playStep">Paso 1 de 3</b></div>
@@ -572,7 +572,7 @@ function renderCur() {
   if (!S.opp.length) { el.hidden = true; return; } el.hidden = false;
   const going = S.play && S.play.step > 1;
   el.innerHTML = `<div class="lbl"><h3>${going ? `Partida en curso · turno ${S.play.turn}` : 'Lista para jugar'}</h3></div>
-    <p class="small mut" style="margin:0">${going ? 'Sigue donde lo dejaste.' : 'El ayudante te dice qué llevar y, cada turno, qué hacer con tus dos Pokémon. Con «Solo apuntar» registras la partida sin consejos.'}</p>
+    <p class="small mut" style="margin:0">${going ? 'Sigue donde lo dejaste.' : TURN_HELP ? 'El ayudante te dice qué llevar y, cada turno, qué hacer con tus dos Pokémon. Con «Solo apuntar» registras la partida sin consejos.' : 'Te dice qué cuatro llevar y con quién abrir; durante la partida apuntas quién sale y qué hace, y al acabar se analiza en Repasar.'}</p>
     <button class="pri cta" data-play>${going ? 'Volver a la partida' : 'Jugar esta partida'}</button>`;
 }
 function renderPreview() { analyse(); renderBoard(); renderCur(); if (S.helper) { renderPlans(); renderOppSpeed(); renderMatrix(); renderRules(); } renderBo3(); }
@@ -1782,7 +1782,7 @@ function lvEnd(st, me, op) {
   S.view = 'replays'; renderHeader(); rpPending = { gid: g.gid }; runReplay(st.log.join('\n'));
   LV.pack = lvPack({ g, log: st.log.join('\n'), me: st.names[me] || '' });
   lvInfo('Partida apuntada en tu registro y analizada en Repasar.');
-  const el = $('#lvInfo'); if (el) el.insertAdjacentHTML('beforeend', ' <button id="lvCopy" class="pri">Copiar para la privada</button><span class="small mut"> En tu versión privada: Repasar → Repeticiones, pégalo y pulsa «Analizar».</span>');
+  const el = $('#lvInfo'); if (el) el.insertAdjacentHTML('beforeend', ' <button id="lvCopy" class="pri">Copiar partida</button><span class="small mut"> Para llevarla a otro dispositivo: Repasar → Repeticiones, pégala y pulsa «Analizar».</span>');
 }
 // a finished live game travels to the private version (claude.ai) by copy and paste: tag + base64 JSON
 const LV_TAG = 'COACHVGC1:';
@@ -1935,7 +1935,7 @@ function bind() {
     S.sendReq = { ts: new Date().toISOString(), gids: pend.map(g => g.gid) }; save(); renderLog();
   };
   $('#rpGo').onclick = async () => { const v = $('#rpText').value.trim(); const m = v.match(/^https?:\/\/replay\.pokemonshowdown\.com\/([\w-]+)/);
-    const pk = lvUnpack(v); if (pk === false) { $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'No he podido leer esa partida en directo: vuelve a copiarla con «Copiar para la privada».'; return; } if (pk) return lvImport(pk);
+    const pk = lvUnpack(v); if (pk === false) { $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'No he podido leer esa partida en directo: vuelve a copiarla con «Copiar partida».'; return; } if (pk) return lvImport(pk);
     if (!m) return runReplay(v);
     if (typeof window.claude !== 'undefined') { $('#rpOut').className = 'empty'; $('#rpOut').innerHTML = 'En esta versión privada no puedo descargar enlaces. Tres opciones: 1) pégame el enlace en el chat del proyecto y la analizo y guardo yo; 2) abre el enlace, pulsa «Download» y sube el archivo arriba; 3) añade <b>.log</b> al final del enlace, copia todo el texto y pégalo aquí.'; return; }
     $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'Descargando la repetición…'; rpPending.link = m[0];
