@@ -34,6 +34,8 @@ It's free, works on any phone or computer, needs no account and keeps working of
 ### 📊 Your stats
 In Review → Stats: win rate with open and closed team sheets, streak, ELO, your most played and best leads, good and bad matchups by opponent Pokémon, the players you meet most, your most used fours and Bo3 by sets (sets won, how often you win G1, close after winning it and come back after losing it). Filter by result, format, team sheets, your lead, an opponent Pokémon or minimum ELO, or by tapping any row. All free and in your browser.
 
+Also: **import all your Showdown games at once** with your username (Replays → “Import my replays”), each one analysed; **sessions** (games less than 2 hours apart) and **your teams** as filters; **notes** and the replay link on every game in the log, and **CSV export** for Excel or Google Sheets.
+
 ### 🎮 The game helper
 On the public site the helper records the game (on Showdown it does it by itself) and analyses it when it ends; turn-by-turn advice is in the private version.
 

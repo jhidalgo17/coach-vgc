@@ -34,6 +34,8 @@ Es gratis, funciona en cualquier móvil u ordenador, no necesita cuenta y, una v
 ### 📊 Tus estadísticas
 En Repasar → Estadísticas: % de victorias con y sin hojas abiertas, racha, ELO, tus leads más jugados y los que mejor funcionan, matchups buenos y malos por Pokémon rival, rivales que más te encuentras, tus cuatro más usados y el Bo3 por sets (sets ganados, cuánto ganas la G1, cuánto cierras tras ganarla y cuánto remontas tras perderla). Se filtra por resultado, formato, hojas, tu lead, un Pokémon rival o ELO mínimo, y tocando cualquier fila. Todo gratis y en tu navegador.
 
+También: **importar de golpe todas tus partidas** de Showdown con tu usuario (Repeticiones → «Importar mis repeticiones»), cada una analizada; **sesiones** (partidas con menos de 2 horas entre sí) y **tus equipos** como filtros; **notas** y enlace a la repetición en cada partida del registro, y **exportar a CSV** para Excel o Google Sheets.
+
 ### 🎮 El ayudante de partida
 En la web pública, el ayudante apunta la partida (y en Showdown lo hace solo) y la analiza al acabar; los consejos turno a turno son de la versión privada.
 

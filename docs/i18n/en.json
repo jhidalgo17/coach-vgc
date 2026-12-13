@@ -466,7 +466,7 @@
 "En directo:": "Live:",
 "instala": "install",
 "el script de Coach VGC para Showdown": "the Coach VGC script for Showdown",
-"(con Tampermonkey) y cada partida que juegues se apunta sola, con los consejos del ayudante, y aparece aquí al terminar.": "(with Tampermonkey) and every game you play logs itself, with the helper's advice, and shows up here when it ends.",
+"(con Tampermonkey) y cada partida que juegues se apunta sola y aparece aquí analizada al terminar.": "(with Tampermonkey) and every game you play logs itself and shows up here analysed when it ends.",
 "Empate": "Tie",
 "Copiar para la privada": "Copy for the private version",
 "En tu versión privada: Repasar → Repeticiones, pégalo y pulsa «Analizar».": "In your private version: Review → Replays, paste it and press “Analyse”.",
@@ -513,7 +513,28 @@
 "Sets ganados": "Sets won",
 "Ganas la G1": "You win G1",
 "Cierras tras ganar la G1": "You close after winning G1",
-"Remontas tras perder la G1": "You come back after losing G1"
+"Remontas tras perder la G1": "You come back after losing G1",
+"Exportar CSV": "Export CSV",
+"Descarga el registro para Excel o Google Sheets": "Download the log for Excel or Google Sheets",
+"Importar todas tus partidas de Showdown": "Import all your Showdown games",
+"Busco las repeticiones públicas de VGC de tu usuario (escríbelo abajo), las analizo y las añado al registro y a Estadísticas. Las que ya tengas no se repiten.": "I look up the public VGC replays of your username (type it below), analyse them and add them to your log and Stats. Games you already have are not duplicated.",
+"Importar mis repeticiones": "Import my replays",
+"Parar": "Stop",
+"Escribe primero tu nombre en Showdown.": "Type your Showdown name first.",
+"No encuentro repeticiones públicas de ese usuario.": "I can't find public replays for that user.",
+"No he podido conectar con Showdown. Revisa la conexión y vuelve a probar.": "I couldn't reach Showdown. Check your connection and try again.",
+"Ver solo las últimas 60": "Show only the last 60",
+"· importada": "· imported",
+"importada": "imported",
+"Nota": "Note",
+"Añadir nota": "Add note",
+"Ver la repetición": "Watch the replay",
+"Sesión": "Session",
+"Tus equipos": "Your teams",
+"Cada seis distinto que has usado; pulsa para ver solo ese.": "Each different six you have used; tap one to see only that team.",
+"Tus sesiones": "Your sessions",
+"Partidas con menos de 2 horas entre una y otra. Pulsa una para ver solo esa sesión.": "Games less than 2 hours apart. Tap one to see only that session.",
+"1 partida": "1 game"
 },
 "patterns": [
 [
@@ -1455,6 +1476,30 @@
 [
 "{0#} de {1#}",
 "{0} of {1}"
+],
+[
+"Ver las {0#} partidas",
+"Show all {0} games"
+],
+[
+"Buscando tus repeticiones… {0#}",
+"Looking up your replays… {0}"
+],
+[
+"Analizando {0#} de {1#}…",
+"Analysing {0} of {1}…"
+],
+[
+"{0#} partidas",
+"{0} games"
+],
+[
+"{0} · {1#} partidas",
+"{0} · {1} games"
+],
+[
+"{0} · 1 partida",
+"{0} · 1 game"
 ]
 ]
 }

@@ -55,4 +55,4 @@ async def main():
     for t, tag in found.items(): print(f'[{tag}] {t}')
     print('LEFT', len(found), 'errors', errs)
     sys.exit(1 if found or errs else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
