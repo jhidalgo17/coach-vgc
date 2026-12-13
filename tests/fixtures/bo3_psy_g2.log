@@ -1,0 +1,59 @@
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|t:|1797183417
+|player|p1|Rival|red|1000
+|player|p2|Yo|red|1077
+|rated|
+|clearpoke
+|poke|p1|Regidrago, L50|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Talonflame, L50, M|
+|poke|p1|Meowstic, L50, M|
+|poke|p1|Indeedee, L50, M|
+|poke|p1|Beedrill, L50, M|
+|poke|p2|Whimsicott, L50, F|
+|poke|p2|Garchomp, L50, M|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Incineroar, L50, F|
+|teampreview|4
+|
+|t:|1797183463
+|start
+|switch|p1a: Talonflame|Talonflame, L50, M|100/100
+|switch|p1b: Regidrago|Regidrago, L50|100/100
+|switch|p2a: Garchomp|Garchomp, L50, M|100/100
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|turn|1
+|
+|t:|1797183481
+|move|p1a: Talonflame|Tailwind|p1a: Talonflame
+|-sidestart|p1: Rival|move: Tailwind
+|move|p1b: Regidrago|Dragon Energy|p2b: Basculegion|[spread] p2a,p2b
+|-supereffective|p2a: Garchomp|1
+|-damage|p2a: Garchomp|0 fnt
+|-damage|p2b: Basculegion|0 fnt
+|faint|p2a: Garchomp
+|faint|p2b: Basculegion
+|
+|upkeep
+|
+|t:|1797183486
+|switch|p2a: Floette|Floette-Eternal, L50, F|100/100
+|switch|p2b: Whimsicott|Whimsicott, L50, F|100/100
+|turn|2
+|
+|t:|1797183512
+|move|p1b: Regidrago|Protect|p1b: Regidrago
+|-singleturn|p1b: Regidrago|Protect
+|move|p1a: Talonflame|Brave Bird|p2b: Whimsicott
+|-supereffective|p2b: Whimsicott|1
+|-damage|p2b: Whimsicott|1/100
+|move|p2b: Whimsicott|Tailwind|p2b: Whimsicott
+|move|p2a: Floette|Moonblast|p1b: Regidrago
+|-activate|p1b: Regidrago|move: Protect
+|
+|upkeep
+|turn|3
+|
+|win|Rival

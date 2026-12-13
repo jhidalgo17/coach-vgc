@@ -1,6 +1,10 @@
 // Showdown replay log parser + rule-based mistake finder (Spanish output).
 (function (root) {
   const PROT = ['Protect', 'Detect', 'Spiky Shield', "King's Shield", 'Baneful Bunker', 'Silk Trap', 'Burning Bulwark', 'Obstruct', 'Wide Guard', 'Quick Guard'];
+  const STATUS_MV = ['Thunder Wave', 'Will-O-Wisp', 'Spore', 'Sleep Powder', 'Stun Spore', 'Poison Powder', 'Toxic', 'Glare', 'Hypnosis', 'Sing', 'Lovely Kiss', 'Dark Void', 'Yawn', 'Nuzzle', 'Toxic Thread', 'Grass Whistle'];
+  const ST_ES = { slp: 'dormido', par: 'paralizado', brn: 'quemado', frz: 'congelado', psn: 'envenenado', tox: 'gravemente envenenado' };
+  const CONTACT_ES = { 'Rough Skin': 'Piel Tosca', 'Iron Barbs': 'Punta Acero', 'Rocky Helmet': 'Casco Dentado' };
+  const SPREAD_TIP = { 'Dragon Energy': 'Dracoenergía pega más con los PS llenos: Protección el primer turno o abre con un tipo Hada, que es inmune.', 'Water Spout': 'Salpicar pega más con los PS llenos: Protección o golpéalo antes.', 'Eruption': 'Estallido pega más con los PS llenos: Protección o golpéalo antes.', 'Earthquake': 'Abre con un volador o con Levitación, o protégete.', 'Expanding Force': 'Con Campo Psíquico pega a los dos: un tipo Siniestro es inmune; si no, Protección con uno.' };
   const side = s => (s || '').slice(0, 2), slot = s => (s || '').slice(0, 3);
   const nick = s => (s || '').split(': ').slice(1).join(': ');
   function parse(text) {
@@ -29,7 +33,7 @@
         } else if (t === 'move') cur.ev.push({ t: 'move', who: p[1], sp: spOf(p[1]), move: p[2], target: p[3] || '', tsp: p[3] ? spOf(p[3]) : '', spread: (p.find(x => x && x.startsWith('[spread]')) || '').replace('[spread] ', ''), still: p.includes('[still]'), miss: p.includes('[miss]') });
         else if (t === 'detailschange' && /-Mega/.test(p[2])) { R.megas.push({ who: p[1], sp: spOf(p[1]), turn: cur.n }); cur.ev.push({ t: 'mega', who: p[1], sp: spOf(p[1]) }); }
         else if (t === 'faint') { R.faints.push({ who: p[1], sp: spOf(p[1]), turn: cur.n }); cur.ev.push({ t: 'faint', who: p[1], sp: spOf(p[1]) }); }
-        else if (['-damage', '-fail', '-immune', '-activate', '-miss', '-crit', '-supereffective', '-resisted', 'cant', '-block', '-boost', '-unboost', '-sidestart', '-fieldstart', '-weather', '-singleturn'].includes(t))
+        else if (['-damage', '-fail', '-immune', '-activate', '-miss', '-crit', '-supereffective', '-resisted', 'cant', '-block', '-boost', '-unboost', '-sidestart', '-fieldstart', '-weather', '-singleturn', '-status', '-ability'].includes(t))
           cur.ev.push({ t, who: p[1], sp: p[1] && p[1][0] === 'p' ? spOf(p[1]) : '', a: p[2] || '', b: p[3] || '', raw });
       }
     }
@@ -82,6 +86,20 @@
           if (after.some(x => x.t === '-miss' && side(x.who) === opp) || (e.miss && side(e.target) === me)) luckTheirs++;
         }
       }
+      // luck: a status from a damaging move's side effect (Garra Nociva, Escaldar…), not from a status move
+      ev.forEach((e, i) => { if (e.t !== 'move' || side(e.who) !== opp || STATUS_MV.includes(e.move)) return;
+        let j = i + 1; while (j < ev.length && ev[j].t !== 'move' && ev[j].t !== 'switch') { const x = ev[j]; j++;
+          if (x.t === '-status' && side(x.who) === me && !/\[from\]/.test(x.raw) && ST_ES[x.a]) { luckMine++; add(T.n, 'status', 0, `${N(x.sp)} quedó ${ST_ES[x.a]} por el efecto secundario de ${N(e.move)} de ${N(e.sp)}.`); } } });
+      // fainted to Rough Skin / Iron Barbs / Rocky Helmet after a contact move
+      ev.forEach(x => { if (x.t !== '-damage' || side(x.who) !== me || !/^0 fnt/.test(x.a)) return;
+        const m = x.raw.match(/\[from\] (?:ability|item): (Rough Skin|Iron Barbs|Rocky Helmet)/); if (!m) return;
+        const of = (x.raw.match(/\[of\] (p\d[ab]): /) || [])[1], ofSp = of ? (ev.find(y => y.who && slot(y.who) === of && y.sp) || {}).sp || '' : '';
+        const traced = of && R.turns.some(TT => TT.n <= T.n && TT.ev.some(y => y.t === '-ability' && slot(y.who) === of && /Trace/.test(y.raw) && y.a === m[1]));
+        add(T.n, 'contact', 1, `${N(x.sp)} cayó por ${CONTACT_ES[m[1]]}${ofSp ? ' de ' + N(ofSp) : ''} al golpear con contacto${traced ? ' (la había copiado con Calco al megaevolucionar)' : ''}: usa un ataque sin contacto o golpea a otro.`); });
+      // one spread move knocked out both of yours at once
+      ev.forEach((e, i) => { if (e.t !== 'move' || side(e.who) !== opp || !e.spread) return;
+        let j = i + 1; const ko = []; while (j < ev.length && ev[j].t !== 'move' && ev[j].t !== 'switch') { const x = ev[j]; if (x.t === 'faint' && side(x.who) === me) ko.push(x.sp); j++; }
+        if (ko.length >= 2) add(T.n, 'spread2', 2, `${N(e.move)} de ${N(e.sp)} tumbó a tus dos Pokémon a la vez${T.n === 1 ? ' en el primer turno' : ''}. ${SPREAD_TIP[e.move] || 'Contra eso: Protección con uno de los dos o abrir con quien lo resista.'}`); });
       Object.entries(targetsThisTurn).forEach(([k, arr]) => { if (arr.length >= 2 && protectedNow.has(k)) add(T.n, 'double_protect', 3, `Doble ataque a ${N(arr[0].tsp)} mientras se protegía: turno perdido entero.`); });
       // switch-in punished
       ev.forEach((e, i) => { if (e.t === 'switch' && side(e.who) === me && T.n > 0 && i < ev.length && ev.slice(i + 1).some(x => x.t === '-supereffective' && slot(x.who) === slot(e.who))) add(T.n, 'switchse', 1, `Entrada de ${N(e.sp)} recibió un golpe supereficaz ese mismo turno.`); });

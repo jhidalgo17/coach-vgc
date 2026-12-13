@@ -1,0 +1,22 @@
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|t:|1797183587
+|player|p1|Rival|red|1000
+|player|p2|Yo|red|1077
+|rated|
+|start
+|switch|p1a: Talonflame|Talonflame, L50, M|100/100
+|switch|p1b: Sneasler|Sneasler, L50, F|100/100
+|switch|p2a: Whimsicott|Whimsicott, L50, M|100/100
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|turn|1
+|
+|move|p2a: Whimsicott|Tailwind|p2a: Whimsicott
+|move|p1b: Sneasler|Dire Claw|p2a: Whimsicott
+|-supereffective|p2a: Whimsicott|2
+|-damage|p2a: Whimsicott|1/100
+|move|p2b: Basculegion|Wave Crash|p1b: Sneasler
+|-damage|p1b: Sneasler|0 fnt
+|faint|p1b: Sneasler
+|-damage|p2b: Basculegion|68/100|[from] Recoil
+|
+|win|Yo

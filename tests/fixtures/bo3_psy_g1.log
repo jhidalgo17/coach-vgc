@@ -1,0 +1,115 @@
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|t:|1797183225
+|player|p1|Rival|red|1000
+|player|p2|Yo|red|1077
+|rated|
+|clearpoke
+|poke|p1|Regidrago, L50|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Talonflame, L50, M|
+|poke|p1|Meowstic, L50, M|
+|poke|p1|Indeedee, L50, M|
+|poke|p1|Beedrill, L50, F|
+|poke|p2|Whimsicott, L50, F|
+|poke|p2|Garchomp, L50, M|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Incineroar, L50, F|
+|teampreview|4
+|showteam|p1|Regidrago||DragonFang|DragonsMaw|Protect,EarthPower,DragonEnergy,DracoMeteor|Rash|||||50|]Sneasler||PsychicSeed|Unburden|DireClaw,Protect,CloseCombat,FakeOut|Lonely||F|||50|]Talonflame||FocusSash|GaleWings|Uturn,BraveBird,Protect,Tailwind|Serious||M|||50|]Meowstic||Meowsticite|KeenEye|ThunderWave,Protect,DarkPulse,ExpandingForce|Modest||M|||50|]Indeedee||ChoiceScarf|PsychicSurge|DazzlingGleam,MysticalFire,ExpandingForce,PsychicNoise|Rash||M|||50|]Beedrill||Beedrillite|Swarm|KnockOff,Protect,PoisonJab,Uturn|Hasty||F|||50|
+|showteam|p2|Whimsicott||FocusSash|Prankster|Protect,Encore,Tailwind,Moonblast|Timid||F|||50|]Garchomp||LifeOrb|RoughSkin|Protect,StompingTantrum,RockTomb,DragonClaw|Jolly||M|||50|]Floette-Eternal||Floettite|FlowerVeil|Protect,DazzlingGleam,Moonblast,LightofRuin|Modest||F|||50|]Basculegion||ChoiceBand|Adaptability|FlipTurn,LastRespects,WaveCrash,AquaJet|Adamant||M|||50|]Charizard||CharizarditeY|Blaze|Protect,AncientPower,WeatherBall,HeatWave|Timid||M|||50|]Incineroar||AssaultVest|Intimidate|FakeOut,FlareBlitz,ThroatChop,CloseCombat|Adamant||F|||50|
+|
+|t:|1797183277
+|start
+|switch|p1a: Sneasler|Sneasler, L50, F|100/100
+|switch|p1b: Indeedee|Indeedee, L50, M|100/100
+|switch|p2a: Whimsicott|Whimsicott, L50, F|100/100
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1b: Indeedee
+|-enditem|p1a: Sneasler|Psychic Seed
+|-boost|p1a: Sneasler|spd|1|[from] item: Psychic Seed
+|turn|1
+|
+|t:|1797183301
+|move|p2a: Whimsicott|Tailwind|p2a: Whimsicott
+|-sidestart|p2: Yo|move: Tailwind
+|move|p1a: Sneasler|Dire Claw|p2b: Basculegion
+|-resisted|p2b: Basculegion|1
+|-damage|p2b: Basculegion|74/100
+|-status|p2b: Basculegion|slp
+|cant|p2b: Basculegion|slp
+|move|p1b: Indeedee|Expanding Force|p2b: Basculegion|[spread] p2a,p2b
+|-damage|p2a: Whimsicott|11/100
+|-damage|p2b: Basculegion|14/100 slp
+|
+|upkeep
+|turn|2
+|
+|t:|1797183320
+|switch|p1a: Talonflame|Talonflame, L50, M|100/100
+|move|p2a: Whimsicott|Moonblast|p1a: Talonflame
+|-resisted|p1a: Talonflame|1
+|-damage|p1a: Talonflame|75/100
+|-curestatus|p2b: Basculegion|slp|[msg]
+|move|p2b: Basculegion|Wave Crash|p1b: Indeedee
+|-damage|p1b: Indeedee|0 fnt
+|faint|p1b: Indeedee
+|-damage|p2b: Basculegion|0 fnt|[from] Recoil
+|faint|p2b: Basculegion
+|
+|upkeep
+|
+|t:|1797183336
+|switch|p1b: Meowstic|Meowstic, L50, M|100/100
+|switch|p2b: Garchomp|Garchomp, L50, M|100/100
+|turn|3
+|
+|t:|1797183348
+|detailschange|p1b: Meowstic|Meowstic-M-Mega, L50, M
+|-mega|p1b: Meowstic|Meowstic|Meowsticite
+|-ability|p1b: Meowstic|Rough Skin|Trace|[from] ability: Trace|[of] p2b: Garchomp
+|move|p2a: Whimsicott|Moonblast|p1b: Meowstic
+|-damage|p1b: Meowstic|69/100
+|move|p2b: Garchomp|Rock Tomb|p1a: Talonflame
+|-supereffective|p1a: Talonflame|2
+|-damage|p1a: Talonflame|0 fnt
+|faint|p1a: Talonflame
+|-damage|p2b: Garchomp|90/100|[from] item: Life Orb
+|move|p1b: Meowstic|Expanding Force|p2b: Garchomp|[spread] p2a,p2b
+|-damage|p2a: Whimsicott|0 fnt
+|-damage|p2b: Garchomp|9/100
+|faint|p2a: Whimsicott
+|
+|upkeep
+|
+|t:|1797183365
+|switch|p2a: Floette|Floette-Eternal, L50, F|100/100
+|switch|p1a: Sneasler|Sneasler, L50, F|100/100
+|turn|4
+|
+|t:|1797183391
+|detailschange|p2a: Floette|Floette-Mega, L50, F
+|-mega|p2a: Floette|Floette|Floettite
+|-ability|p2a: Floette|Fairy Aura
+|move|p1a: Sneasler|Protect|p1a: Sneasler
+|-singleturn|p1a: Sneasler|Protect
+|move|p2b: Garchomp|Dragon Claw|p1b: Meowstic
+|-damage|p1b: Meowstic|0 fnt
+|-damage|p2b: Garchomp|0 fnt|[from] ability: Rough Skin|[of] p1b: Meowstic
+|faint|p1b: Meowstic
+|faint|p2b: Garchomp
+|move|p2a: Floette|Light of Ruin|p1a: Sneasler
+|-activate|p1a: Sneasler|move: Protect
+|
+|-sideend|p2: Yo|move: Tailwind
+|upkeep
+|turn|5
+|
+|t:|1797183405
+|move|p2a: Floette|Light of Ruin|p1a: Sneasler
+|-damage|p1a: Sneasler|0 fnt
+|faint|p1a: Sneasler
+|-damage|p2a: Floette|43/100|[from] Recoil
+|
+|win|Yo
