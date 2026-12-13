@@ -12,7 +12,7 @@
     return /^es\b/i.test(navigator.language || 'es') || typeof window.claude !== 'undefined' ? 'es' : 'en';
   };
   const lang = pick();
-  const I = { lang, ready: Promise.resolve(), exact: new Map(), pats: [], cache: new Map() };
+  const I = { lang, ready: Promise.resolve(), exact: new Map(), pats: [], cache: new Map(), done: new Set() };
   const norm = s => s.replace(/\s+/g, ' ').trim();
   const esc = s => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 
@@ -41,6 +41,7 @@
   function tr(s, depth = 0) {
     const key = norm(s); if (!key || !/[a-záéíóúñ¿¡]/i.test(key)) return s;
     if (depth === 0 && I.cache.has(key)) return keepSpace(s, I.cache.get(key));
+    if (depth === 0 && I.done.has(key)) return s;   // already English: translating it again can garble it ("or a link" read as "{0} a {1}")
     let out = I.exact.get(key);
     if (out == null) for (const p of I.pats) {
       const m = p.re.exec(key); if (!m) continue;
@@ -48,7 +49,7 @@
       out = p.en.replace(/\{(\d+)\}/g, (_, n) => val[n] != null ? group(val[n], depth) : ''); break;
     }
     if (out == null) out = key;
-    if (depth === 0) I.cache.set(key, out);
+    if (depth === 0) { I.cache.set(key, out); I.done.add(norm(out)); }
     return depth === 0 ? keepSpace(s, out) : out;
   }
   const keepSpace = (s, out) => (/^\s/.test(s) ? ' ' : '') + out + (/\s$/.test(s) ? ' ' : '');

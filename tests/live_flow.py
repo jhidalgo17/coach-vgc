@@ -160,6 +160,8 @@ async def bo3():
         qh = body[body.find('Qué hacer'):]; chk('Sorpresa' not in qh, 'no Fake Out into Queenly Majesty: ' + qh[:300])
         adv = body[body.find('Basculegion', body.find('Qué hacer')):]
         chk('Envite Acuático' in adv and 'Viraje' not in adv, 'locked Basculegion only offers Wave Crash')
+        chk(await sd.evaluate("localStorage.getItem('cvgc-replay')") == '0', 'replay upload is off for a new user (replays are public)')
+        await sd.evaluate("localStorage.setItem('cvgc-replay', '1')")   # the user turns it on with ⤴
         await sd.evaluate("r => { window.__sent = []; PS.rooms = { [r]: { send: m => window.__sent.push(m) } }; }", room.replace('battle-', 'battle-'))
         await upto(lambda l: l.startswith('|win'))
         s = await st(); g = s['log'][-1] if s['log'] else {}

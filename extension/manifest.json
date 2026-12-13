@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Coach VGC para Showdown",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Apunta y analiza tus combates de Pokémon Showdown con Coach VGC, gratis. Records and analyses your Showdown battles.",
   "homepage_url": "https://jhidalgo17.github.io/coach-vgc/",
   "icons": {

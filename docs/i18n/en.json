@@ -1,5 +1,11 @@
 {
 "exact": {
+"¿Primera vez? Así se usa": "First time? Here's how it works",
+": pega tu equipo (texto de Showdown o enlace de pokepaste).": ": paste your team (Showdown text or a pokepaste link).",
+": en la vista previa, toca los seis del rival (o prueba «Rival de ejemplo») y mira qué cuatro llevar.": ": at team preview, tap your opponent's six (or try “Sample opponent”) and see which four to bring.",
+"y, al acabar,": "and, when you finish,",
+": apunta el resultado o pega la repetición para ver tus fallos.": ": log the result or paste the replay to see your mistakes.",
+"Elige arriba si juegas en Champions o en Showdown, y Bo1 o Bo3. Todo se guarda solo en este dispositivo.": "Choose at the top whether you play on Champions or Showdown, and Bo1 or Bo3. Everything is saved only on this device.",
 "Usó este turno:": "Used this turn:",
 "Usaste este turno:": "You used this turn:",
 "Otro…": "Other…",
@@ -475,7 +481,7 @@
 "Usar mi registro de la app": "Use my log from the app",
 "Tu navegador no lo ha permitido. Abre la app una vez en una pestaña normal y vuelve a probar, o usa la ventana aparte (⧉).": "Your browser didn’t allow it. Open the app once in a normal tab and try again, or use the separate window (⧉).",
 "Listo: usas el mismo registro que en la app.": "Done: you’re using the same log as in the app.",
-"Subir la repetición al acabar tu partida (para la revisión diaria). Toca para activarlo o desactivarlo.": "Upload the replay when your game ends (for the daily review). Tap to turn on or off.",
+"Subir la repetición a Showdown al acabar tu partida, para poder importar tus partidas por nombre de usuario. Las repeticiones son públicas. Toca para activarlo o desactivarlo.": "Upload the replay to Showdown when your game ends, so you can import your games by user name. Replays are public. Tap to turn on or off.",
 "Tus estadísticas": "Your stats",
 "Salen de tu registro: las partidas que apuntas, las que llegan en directo desde Showdown y las repeticiones que guardas. Toca una fila para filtrar por ella.": "They come from your log: the games you record, the ones that arrive live from Showdown and the replays you save. Tap a row to filter by it.",
 "Victorias": "Wins",
@@ -1324,8 +1330,8 @@
 "Opponent loaded. I didn't recognise: {0}"
 ],
 [
-"En esta versión privada no puedo descargar enlaces. Tres opciones: 1) pégame el enlace en el chat del proyecto y la analizo y guardo yo; 2) abre el enlace, pulsa «Download» y sube el archivo arriba; 3) añade",
-"In this private version I can't download links. Three options: 1) paste the link in the project chat and I'll analyse and save it; 2) open the link, press “Download” and upload the file above; 3) add"
+"En esta versión no puedo descargar enlaces. Tres opciones: 1) pégame el enlace en el chat del proyecto y la analizo y guardo yo; 2) abre el enlace, pulsa «Download» y sube el archivo arriba; 3) añade",
+"In this version I can't download links. Three options: 1) paste the link in the project chat and I'll analyse and save it; 2) open the link, press “Download” and upload the file above; 3) add"
 ],
 [
 "Toca cada Pokémon: 1 toque = salió, 2 = abrió, 3 = quitar. Es opcional: si no marcas nada, se guarda igual. {0}",
