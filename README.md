@@ -34,7 +34,7 @@ It's free, works on any phone or computer, needs no account and keeps working of
 <td width="50%" valign="top">
 
 ### 📊 Your stats
-In Review → Stats: win rate with open and closed team sheets, streak, ELO, your most played and best leads, good and bad matchups by opponent Pokémon, the players you meet most, your most used fours and Bo3 by sets (sets won, how often you win G1, close after winning it and come back after losing it). Filter by result, format, team sheets, your lead, an opponent Pokémon or minimum ELO, or by tapping any row. All free and in your browser.
+In Review → Stats: your **MVP** (the Pokémon you win with most when you bring it, big and animated), your **habits** (morning, afternoon or night: when you play best), win rate with open and closed team sheets, streak, ELO, your most played and best leads, good and bad matchups by opponent Pokémon, the players you meet most, your most used fours and Bo3 by sets (sets won, how often you win G1, close after winning it and come back after losing it). Filter by result, format, team sheets, your lead, an opponent Pokémon or minimum ELO, or by tapping any row. All free and in your browser.
 
 Also: **import all your Showdown games at once** with your username (Replays → “Import my replays”), each one analysed; **sessions** (games less than 2 hours apart) and **your teams** as filters; **notes** and the replay link on every game in the log, and **CSV export** for Excel or Google Sheets.
 
@@ -170,6 +170,8 @@ Load attacker and defender from your team or theirs, change nature, item, abilit
 | Open the link → menu **⋮** → **Install app** (or *Add to Home screen*) | Open the link → **Share** → **Add to Home Screen** | Open the link → install icon in the address bar |
 
 Once installed it opens like an app and works offline. On phones the section tabs fit in one row and the menu stays at the bottom, within thumb reach. Your team and log are saved **only on your device**. The website at [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) spots your device and shows these steps, with a one-tap **Install** button where the browser allows it. If you already use the app on that device, the address takes you straight into it (add `?inicio` to see the website).
+
+In **My team** your six stand in an arena, animated; tap one to jump to its sheet.
 
 ### ⚙️ Settings
 

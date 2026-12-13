@@ -34,7 +34,7 @@ Es gratis, funciona en cualquier móvil u ordenador, no necesita cuenta y, una v
 <td width="50%" valign="top">
 
 ### 📊 Tus estadísticas
-En Repasar → Estadísticas: % de victorias con y sin hojas abiertas, racha, ELO, tus leads más jugados y los que mejor funcionan, matchups buenos y malos por Pokémon rival, rivales que más te encuentras, tus cuatro más usados y el Bo3 por sets (sets ganados, cuánto ganas la G1, cuánto cierras tras ganarla y cuánto remontas tras perderla). Se filtra por resultado, formato, hojas, tu lead, un Pokémon rival o ELO mínimo, y tocando cualquier fila. Todo gratis y en tu navegador.
+En Repasar → Estadísticas: tu **MVP** (el Pokémon con el que más ganas cuando lo llevas, en grande y animado), tus **hábitos** (mañana, tarde o noche: cuándo juegas mejor), % de victorias con y sin hojas abiertas, racha, ELO, tus leads más jugados y los que mejor funcionan, matchups buenos y malos por Pokémon rival, rivales que más te encuentras, tus cuatro más usados y el Bo3 por sets (sets ganados, cuánto ganas la G1, cuánto cierras tras ganarla y cuánto remontas tras perderla). Se filtra por resultado, formato, hojas, tu lead, un Pokémon rival o ELO mínimo, y tocando cualquier fila. Todo gratis y en tu navegador.
 
 También: **importar de golpe todas tus partidas** de Showdown con tu usuario (Repeticiones → «Importar mis repeticiones»), cada una analizada; **sesiones** (partidas con menos de 2 horas entre sí) y **tus equipos** como filtros; **notas** y enlace a la repetición en cada partida del registro, y **exportar a CSV** para Excel o Google Sheets.
 
@@ -170,6 +170,8 @@ Carga atacante y defensor de tu equipo o del suyo, cambia naturaleza, objeto, ha
 | Abre el enlace → menú **⋮** → **Instalar aplicación** (o *Añadir a pantalla de inicio*) | Abre el enlace → **Compartir** → **Añadir a pantalla de inicio** | Abre el enlace → icono de instalar en la barra de direcciones |
 
 Una vez instalada se abre como una app y funciona sin conexión. En el móvil las pestañas de cada sección caben en una fila y el menú queda abajo, a mano del pulgar. Tu equipo y tu registro se guardan **solo en tu dispositivo**. La web [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) detecta tu dispositivo y te enseña estos pasos, con un botón **Instalar** de un toque donde el navegador lo permite. Si ya usas la app en ese dispositivo, la dirección te lleva directo a ella (añade `?inicio` para ver la web).
+
+En **Mi equipo** tus seis aparecen de pie en una arena, animados; toca uno para ir a su ficha.
 
 ### ⚙️ Ajustes
 
