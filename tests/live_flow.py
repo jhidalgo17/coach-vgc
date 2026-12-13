@@ -27,11 +27,13 @@ async def serve_sd(route):
 
 async def main(lang):
     lines = open(os.path.join(ROOT, 'tests', 'fixtures', 'live_battle.txt'), encoding='utf8').read().strip().split('\n')
-    # chunks as the server sends them: up to team preview, then one chunk per turn
+    # chunks as the server sends them: the log update up to team preview or a new turn, then (as its own message) your request
     cut = [i for i, l in enumerate(lines) if l.startswith('|turn|') or l.startswith('|teampreview')]
     chunks, a = [], 0
     for c in cut: chunks.append(lines[a:c + 1]); a = c + 1
     chunks.append(lines[a:])
+    reqs = [[l for l in ch if l.startswith('|request|')] for ch in chunks[1:]] + [[]]   # the request after each update
+    chunks = [[l for l in ch if not l.startswith('|request|')] for ch in chunks]
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES' if lang == 'es' else 'en-GB', service_workers='block')
         await ctx.add_init_script("localStorage.setItem('coach-lang','" + lang + "')")
@@ -41,7 +43,11 @@ async def main(lang):
         sd = await ctx.new_page(); sd.on('pageerror', lambda e: errs.append('SD ' + str(e)))
         await sd.goto(SD); await sd.wait_for_timeout(300)
         chk(await sd.evaluate("!!PS.receive.__cvgc"), 'userscript wraps PS.receive')
-        feed = lambda ch: sd.evaluate("d => PS.receive(d)", '>' + ROOM + '\n' + '\n'.join(ch))
+        send = lambda ch: sd.evaluate("d => PS.receive(d)", '>' + ROOM + '\n' + '\n'.join(ch))
+        async def feed(ch):   # Showdown sends the log update first and your |request| after it (sim/battle.ts sendUpdates)
+            n = chunks.index(ch) if ch in chunks else -1
+            await send(ch)
+            if n >= 0 and reqs[n]: await send(reqs[n])
         await feed(chunks[0])          # team preview arrives before the coach is open: it must catch up
         chk(await sd.evaluate(f"CVGC.rooms['{ROOM}'].length") > 10 and not await sd.evaluate(f"CVGC.rooms['{ROOM}'].some(l => l.startsWith('|c|'))"), 'battle lines kept, chat dropped')
         chk(('Grabando' if lang == 'es' else 'Recording') in await sd.inner_text('#cvgc-win'), 'recording badge')
