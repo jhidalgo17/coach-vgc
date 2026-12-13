@@ -600,7 +600,15 @@
 "Oscuro": "Dark",
 "Página de inicio": "Home page",
 "Coach VGC en Showdown": "Coach VGC on Showdown",
-"Hecho": "Done"
+"Hecho": "Done",
+"MVP": "MVP",
+"El Pokémon que más ganas cuando lo llevas.": "The Pokémon you win with most when you bring it.",
+"Tus hábitos": "Your habits",
+"Cuándo juegas mejor (hora de tu dispositivo, con 3 partidas o más).": "When you play best (your device time, with 3 games or more).",
+"Mañana": "Morning",
+"Tarde": "Afternoon",
+"Noche": "Night",
+"Filtros": "Filters"
 },
 "patterns": [
 [
@@ -1578,6 +1586,10 @@
 [
 "Aplicar a {0}",
 "Apply to {0}"
+],
+[
+"{0} de victorias en {1#} partidas",
+"{0} wins in {1} games"
 ]
 ]
 }
