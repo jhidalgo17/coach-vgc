@@ -452,7 +452,11 @@
 "Más rápido que su máximo: lleva Pañuelo Elección o algo que le sube la Velocidad.": "Faster than its maximum: Choice Scarf or another Speed boost.",
 "Va a tope de Velocidad con naturaleza que la sube.": "Max Speed with a Speed-boosting nature.",
 "Velocidad al mínimo (pensado para Espacio Raro).": "Minimum Speed (built for Trick Room).",
-"No va a tope de Velocidad.": "Not max Speed."
+"No va a tope de Velocidad.": "Not max Speed.",
+"¡Tiempo!": "Time!",
+"Quedan 30 s": "30 s left",
+"Quedan 10 s": "10 s left",
+"El móvil vibra a los 30 s, a los 10 s y al acabar": "Your phone vibrates at 30 s, at 10 s and when time is up"
 },
 "patterns": [
 [

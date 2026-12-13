@@ -114,7 +114,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .slot .mg{position:absolute;left:4px;top:4px;font-size:11px;padding:1px 6px;background:var(--red);color:#fff;border-radius:6px;font-weight:700}
 .slot.lead{box-shadow:0 0 0 3px var(--red) inset}.slot.back{box-shadow:0 0 0 3px light-dark(#f59e8b,#7a2b1e) inset}.slot.out{opacity:.38}.slot.nomega .spr{opacity:.45}
 .slot button.ed{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:100%}
-.timer{display:flex;align-items:center;gap:8px}.timer b{font:700 26px "Barlow Condensed";min-width:3ch;text-align:right}.timer.warn b{color:var(--red)}
+.timer{display:flex;align-items:center;gap:8px}.timer b{font:700 26px "Barlow Condensed";min-width:3ch;text-align:right}.timer.mid b{color:#e0a100}.timer.warn b{color:var(--red)}.timer.warn #tlbl,.timer.mid #tlbl{font-weight:700}
 .pick{border:1px solid var(--line);border-radius:14px;padding:10px}
 .pick .bar{display:flex;gap:8px;flex-wrap:wrap}.pick .bar input{flex:1 1 220px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;max-height:310px;overflow:auto;margin-top:10px}
@@ -174,7 +174,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 <main>
 <section class="view" id="v-preview">
   <div class="band" style="padding-bottom:6px"><div class="wrap board">
-    <div class="lbl"><h2>Rival</h2><div class="timer" id="timer"><span class="mut small">Vista previa</span><b id="tleft">90</b><button id="tgo">Empezar 90 s</button></div></div>
+    <div class="lbl"><h2>Rival</h2><div class="timer" id="timer"><span class="mut small" id="tlbl" title="El móvil vibra a los 30 s, a los 10 s y al acabar">Vista previa</span><b id="tleft" aria-live="polite">90</b><button id="tgo">Empezar 90 s</button></div></div>
     <div class="row" id="oppRow"></div>
     <div id="megaPick"></div>
     <div class="pick"><div class="bar"><input id="q" placeholder="Busca en español o inglés: «Indeedee», «Pelipper»…" autocomplete="off" aria-label="Buscar Pokémon"><button id="clr">Vaciar</button><button id="oppPaste" title="Pega la hoja abierta del rival (formato Showdown o Champions)">Pegar hoja del rival</button><button id="demo" title="Carga un rival de prueba para ver cómo funciona">Rival de ejemplo</button></div>
@@ -1308,10 +1308,19 @@ function bind() {
     if (e.target.id === 'rpSave' && RP && RP.A) { const A = RP.A, ids = rpIds;
       saveGame({ gid: gidNew(), ts: Date.now(), date: dateStr(), mode:'showdown', fmt:S.fmt, game:1, opp: ids(A.oppTeam), plan: ids(A.myBrought), lead: ids(A.myLead), tier:'—', res: A.won ? 'W' : 'L', cause: A.won ? '' : A.cause, src:'replay', rival: A.players[A.opp], flags: A.flags.map(f => 'T' + f.turn + ' ' + f.text), ai: RP.ai || '' });
       e.target.textContent = 'Guardado'; e.target.disabled = true; renderLog(); } });
-  let tm = null, left = 90;
-  $('#tgo').onclick = () => { if (tm) { clearInterval(tm); tm = null; left = 90; $('#tleft').textContent = 90; $('#timer').classList.remove('warn'); $('#tgo').textContent = 'Empezar 90 s'; return; }
+  // Team preview timer (90 s): amber at 30 s, red at 10 s; buzzes the phone at 30, 10 and 0 where the Vibration API exists
+  window.PT = { tm: null, left: 90 };
+  const buzz = pat => { try { if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} };
+  const ptPaint = () => { $('#tleft').textContent = Math.max(0, PT.left); $('#timer').classList.toggle('mid', PT.left <= 30 && PT.left > 10); $('#timer').classList.toggle('warn', PT.left <= 10); };
+  const ptStop = (done) => { clearInterval(PT.tm); PT.tm = null; PT.left = 90; ptPaint(); $('#tgo').textContent = 'Empezar 90 s'; $('#tlbl').textContent = done ? '¡Tiempo!' : 'Vista previa'; };
+  window.ptTick = () => { PT.left--; ptPaint();
+    if (PT.left === 30) { buzz(200); $('#tlbl').textContent = 'Quedan 30 s'; }
+    else if (PT.left === 10) { buzz([150, 80, 150]); $('#tlbl').textContent = 'Quedan 10 s'; }
+    else if (PT.left <= 0) { buzz([400, 100, 400]); ptStop(true); } };
+  $('#tgo').onclick = () => { if (PT.tm) return ptStop(false);
     if (!S.cur) S.cur = curNew(); S.cur.start = S.cur.start || Date.now(); renderCur(); save();
-    $('#tgo').textContent = 'Reiniciar'; tm = setInterval(() => { left--; $('#tleft').textContent = Math.max(0, left); if (left <= 15) $('#timer').classList.add('warn'); if (left <= 0) { clearInterval(tm); tm = null; $('#tgo').textContent = 'Empezar 90 s'; left = 90; } }, 1000); };
+    PT.left = 90; ptPaint(); $('#tlbl').textContent = 'Vista previa'; buzz(30);
+    $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 const newGames = () => [0,1,2].map(() => ({ brought:[], lead:[], plan:null, res:null }));
 function renderAll() { renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }

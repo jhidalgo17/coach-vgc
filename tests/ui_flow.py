@@ -14,6 +14,15 @@ async def main(scheme):
         hs=await pg.eval_on_selector_all('#myRow .slot','e=>e.map(x=>x.getBoundingClientRect().height)'); chk(len(set(map(round,hs)))==1,f'myRow heights {hs}')
         await pg.click('#demo'); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('#play').open && document.querySelector('#play').close()")
         chk(await pg.is_visible('#cur [data-play]'),'play button visible with rival')
+        # team preview timer: amber at 30 s, red at 10 s, vibration pattern at 30/10/0, reset afterwards
+        await pg.evaluate("window.__vib=[]; navigator.vibrate = p => { window.__vib.push(p); return true; }")
+        await pg.click('#tgo'); await pg.wait_for_timeout(50)
+        await pg.evaluate("PT.left=31; ptTick()"); t30=await pg.evaluate("[document.querySelector('#timer').className, document.querySelector('#tlbl').textContent]")
+        await pg.evaluate("PT.left=11; ptTick()"); t10=await pg.evaluate("[document.querySelector('#timer').className, document.querySelector('#tlbl').textContent]")
+        await pg.evaluate("PT.left=1; ptTick()"); t0=await pg.evaluate("[document.querySelector('#tleft').textContent, document.querySelector('#tlbl').textContent, document.querySelector('#tgo').textContent, PT.tm]")
+        vib=await pg.evaluate("window.__vib")
+        chk('mid' in t30[0] and '30' in t30[1] and 'warn' in t10[0] and '10' in t10[1], f'preview timer stages {t30} {t10}')
+        chk(vib[-3:]==[200,[150,80,150],[400,100,400]] and t0==['90','¡Tiempo!','Empezar 90 s',None], f'preview timer vibration {vib} end {t0}')
         await pg.evaluate("document.querySelector('[data-view=\"teams\"]').click()"); await pg.wait_for_timeout(150)
         for tf in ['all','rep','fmt']:
             await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(150)
