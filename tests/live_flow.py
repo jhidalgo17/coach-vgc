@@ -9,7 +9,7 @@ APP = 'https://jhidalgo17.github.io/coach-vgc/'
 SD = 'https://play.pokemonshowdown.com/'
 ROOM = 'battle-gen9championsvgc2026regmd-2000000001'
 FAKE_SD = f"""<!doctype html><html><head><title>Showdown</title></head><body><div id="room"></div>
-<script>window.CVGC_APP_URL = '{APP}'; window.PS = {{ n: 0, receive(d) {{ this.n++; }} }};</script>
+<script>window.CVGC_APP_URL = '{APP}'; window.PS = {{ n: 0, user: {{ name: new URLSearchParams(location.search).get('u') || '' }}, receive(d) {{ this.n++; }} }};</script>
 <script src="/live.user.js"></script></body></html>"""
 issues = []
 def chk(c, msg):
@@ -28,7 +28,8 @@ async def serve_sd(route):
 async def main(lang):
     lines = open(os.path.join(ROOT, 'tests', 'fixtures', 'live_battle.txt'), encoding='utf8').read().strip().split('\n')
     # chunks as the server sends them: up to team preview, then one chunk per turn
-    cut = [i for i, l in enumerate(lines) if l.startswith('|turn|') or l.startswith('|teampreview')]
+    # (Showdown sends your team preview |request| right after the |teampreview| update)
+    cut = [i for i, l in enumerate(lines) if l.startswith('|turn|') or (l.startswith('|request|') and '"teamPreview":true' in l)]
     chunks, a = [], 0
     for c in cut: chunks.append(lines[a:c + 1]); a = c + 1
     chunks.append(lines[a:])
@@ -121,5 +122,49 @@ async def main(lang):
         await app.wait_for_timeout(400); chk(len((await st())['log']) == n and (await st())['play'] is None, 'foreign origin ignored')
         await b.close()
     chk(not errs, f'errors {errs}')
-asyncio.run(main('es')); asyncio.run(main('en'))
+async def bo3():
+    """A real Bo3 game (open team sheets, no request lines, as in Jordi's first test): team from the sheets,
+    your side from your Showdown name, Choice Band lock, no priority into Queenly Majesty, who to bring in after a KO."""
+    lines = ['|init|battle'] + open(os.path.join(ROOT, 'tests', 'fixtures', 'bo3_g2.log'), encoding='utf8').read().strip().split('\n')
+    room = 'battle-gen9championsvgc2026regmdbo3-2728156727'
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES', service_workers='block')
+        await ctx.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
+        await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
+        errs = []
+        sd = await ctx.new_page(); sd.on('pageerror', lambda e: errs.append('SD ' + str(e))); await sd.goto(SD + '?u=KiriiRed'); await sd.wait_for_timeout(300)
+        async with ctx.expect_page() as pi: await sd.click('#cvgc-win')
+        app = await pi.value; app.on('pageerror', lambda e: errs.append('APP ' + str(e)))
+        await app.wait_for_load_state(); await app.wait_for_timeout(1800)
+        st = lambda: app.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2'))")
+        async def upto(pred):
+            while lines:
+                l = lines.pop(0); await sd.evaluate("d => PS.receive(d)", '>' + room + '\n' + l)
+                if pred(l): break
+            await app.wait_for_timeout(500)
+        await upto(lambda l: l.startswith('|teamsize'))
+        s = await st(); team = {t['id']: t for t in s['team']}
+        chk(sorted(team) == sorted(['whimsicott', 'garchomp', 'floetteeternal', 'basculegion', 'charizard', 'incineroar']) and team['basculegion']['it'] == 'choiceband' and team['incineroar']['mv'][0] == 'fakeout', f'my team from the open team sheet {list(team)}')
+        ts = next(o for o in s['opp'] if o['id'] == 'tsareena')
+        chk(ts.get('sheet') and ts['sheet']['ab'] == 'queenlymajesty' and 'tripleaxel' in ts['sheet']['mv'], f'their open team sheet {ts.get("sheet")}')
+        chk(s['mode'] == 'showdown' and s['fmt'] == 'bo3', 'Bo3 format detected')
+        await upto(lambda l: l == '|turn|2')
+        await upto(lambda l: l.startswith('|faint|p1a'))
+        bar = await app.inner_text('#playBody .livebar'); chk('saca a' in bar and 'Qué hacer' not in await app.inner_text('#playBody'), 'who to bring in after a KO: ' + bar)
+        await upto(lambda l: l == '|turn|3')
+        s = await st(); P = s['play']; ids = [t['id'] for t in s['team']]; bi = ids.index('basculegion')
+        chk(P['lock'].get(f'm{bi}') == 'wavecrash', f"Choice Band locks Wave Crash {P['lock']}")
+        chk(P['hist'][1]['a'].get(f'm{bi}') == 'wavecrash', f"advice on turn 2 was Wave Crash {P['hist'][1]}")
+        body = await app.inner_text('#playBody')
+        qh = body[body.find('Qué hacer'):]; chk('Sorpresa' not in qh, 'no Fake Out into Queenly Majesty: ' + qh[:300])
+        adv = body[body.find('Basculegion', body.find('Qué hacer')):]
+        chk('Envite Acuático' in adv and 'Viraje' not in adv, 'locked Basculegion only offers Wave Crash')
+        await upto(lambda l: l.startswith('|win'))
+        s = await st(); g = s['log'][-1] if s['log'] else {}
+        chk(g.get('res') == 'W' and g.get('live') == 1 and len(g.get('hist', [])) == 4, f"Bo3 game saved {g.get('res')} {len(g.get('hist', []))}")
+        await b.close()
+    chk(not errs, f'bo3 errors {errs}')
+
+asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3())
 print('ISSUES', len(issues)); sys.exit(1 if issues else 0)

@@ -547,7 +547,7 @@ const playFix = P => { ['tm','lastOpProtect','lock','ord','spd'].forEach(k => { 
 // moves the opponent has shown in this game (marked turn by turn)
 const revealed = key => { const P = S.play, s = new Set(); P.hist.forEach(h => h.o && h.o[key] && s.add(h.o[key])); if (key[0] === 'o' && P.tm[key]) s.add(P.tm[key]); return [...s].filter(m => D.moves[m]); };
 function playSide(side, idx) {
-  if (side === 'me') { const s = sideFromTeam(idx); s.hp = S.play.hp['m' + idx] == null ? 100 : S.play.hp['m' + idx]; return s; }
+  if (side === 'me') { const s = sideFromTeam(idx); s.hp = S.play.hp['m' + idx] == null ? 100 : S.play.hp['m' + idx]; const lk = S.play.lock && S.play.lock['m' + idx]; if (lk) s.mv = [lk]; s.key = 'm' + idx; return s; }
   const o = S.opp[idx], s = sideFromOpp(idx);
   if (o.mega && S.play.opMega !== o.id) { s.mega = false; const m = megaById(o.mega); if (m) s.ab = (o.sheet && o.sheet.ab) || mon(o.id).ab[0]; }
   const rev = revealed('o' + idx), lk = S.play.lock['o' + idx];
@@ -618,11 +618,20 @@ const fmtPct = v => (Math.round(v * 10) / 10).toLocaleString(I18N.lang === 'en' 
 // Turn advice that reasons like a strong player (rules from the project's Wolfey/PokeAlex notes):
 // speed order -> threats both ways -> what the opponent will most likely do -> safe play first,
 // keep your win condition, switch when a teammate takes the hit better, risk only when behind.
+// priority moves do nothing into Psychic Terrain (grounded targets) or Queenly Majesty / Dazzling / Armor Tail on the target's side
+const PRIO_BLOCK = ['queenlymajesty','dazzling','armortail'];
+function prioBlocked(def, F) {
+  if (F.terrain === 'Psychic' && grounded(def)) return true;
+  if (PRIO_BLOCK.includes(playAb(def))) return true;
+  const P = S.play; if (!P || !def.key) return false;
+  const side = def.key[0] === 'o' ? 'op' : 'me', pre = def.key[0];
+  return P[side].some(x => x != null && pre + x !== def.key && !P.ko[pre + x] && PRIO_BLOCK.includes(playAb(playSide(side, x))));
+}
 function bestHit(att, def, F) {
   let best = null;
   for (const mv of att.mv) { const M = D.moves[mv]; if (!M || M.c === 'S') continue;
-    if (M.pr > 0 && F.terrain === 'Psychic' && grounded(def)) continue;
-    const spread = ['allAdjacentFoes','allAdjacent'].includes(M.tg); const r = playCalc(att, def, mv, F, spread); if (r.error) continue;
+    if (M.pr > 0 && prioBlocked(def, F)) continue;
+    const spread = ['allAdjacentFoes','allAdjacent'].includes(M.tg); const r = playCalc(att, def, mv, F, spread); if (r.error || !(r.pmax > 0)) continue;
     if (!best || r.ohko > best.r.ohko || (r.ohko === best.r.ohko && r.pmax > best.r.pmax)) best = { mv, r, prio: M.pr > 0, spread }; }
   return best;
 }
@@ -679,8 +688,8 @@ function playAdvice() {
       if (M.c !== 'S') { const spread = ['allAdjacentFoes','allAdjacent'].includes(M.tg); if (mv === 'fakeout' && onF > 0) continue;
         const targets = foes.filter(Boolean); if (!targets.length) continue;
         for (const tg of spread ? [targets] : targets.map(t => [t])) { let val = 0, hits = [], blocked = 0, risky = false;
-          for (const t of tg) { if (M.pr > 0 && F.terrain === 'Psychic' && grounded(t.s)) { blocked++; continue; }
-            const r = playCalc(mx.s, t.s, mv, F, spread); if (r.error) continue;
+          for (const t of tg) { if (M.pr > 0 && prioBlocked(t.s, F)) { blocked++; continue; }
+            const r = playCalc(mx.s, t.s, mv, F, spread); if (r.error) continue; if (!(r.pmax > 0)) { blocked++; continue; }   // immune: a wasted move
             const pp = pProt(t); let v = r.ohko * 100 + Math.min(100, r.pmax / Math.max(1, t.s.hp) * 100) * 0.35;
             if (out.opWin === t.j) v += 25 * r.ohko;                                   // remove their win condition
             v *= 1 - (spread ? pp * 0.5 : pp) * (mode === 'behind' ? 0.6 : mode === 'ahead' ? 1.2 : 1);
@@ -714,12 +723,19 @@ function playAdvice() {
     if (th && th.fast && th.eff >= 0.5) { const c = other && other.hits && other.hits.find(h => h.t === th.foe && h.r.ohko >= 0.9 && faster(sp('me', ox), sp('op', th.foe)));
       p = th.eff * (c ? 1 - c.r.ohko : 1); cover = c ? mon(ox.s.id).es : null; }
     const fo = foes.find(fx => fx && likely['o' + fx.j].kind === 'fakeout' && likely['o' + fx.j].target === mx); if (fo && !(o.hits && o.hits.some(h => h.t === fo && h.r.ohko >= 0.9 && faster(sp('me', mx), sp('op', fo))))) p = Math.max(p, 0.55);
-    return { v: o.val * (1 - p), cover, flinch: !!fo }; };
+    return { v: o.val * (1 - p * 0.85), cover, flinch: !!fo }; };
   const A = opts[0].length ? opts[0] : [null], B = opts[1].length ? opts[1] : [null];
   let best = null;
   for (const a of A) for (const b of B) { if (a && b && a.switchTo && b.switchTo && a.switchTo.i === b.switchTo.i) continue;
     const la = live(a, mine[0], b, mine[1]), lb = live(b, mine[1], a, mine[0]); let v = la.v + lb.v;
-    if (a && b && a.hits && b.hits && !a.spread && !b.spread && a.hits[0].t === b.hits[0].t) v -= Math.min(a.hits[0].r.ohko, b.hits[0].r.ohko) * 60;
+    if (a && b && a.hits && b.hits && foes.filter(Boolean).length > 1) {     // both into the same foe while another one is free
+      for (const [x, y] of !a.spread ? [[a, b]] : !b.spread ? [[b, a]] : []) {
+        const t = x.hits[0].t, hy = y.hits.find(h => h.t === t); if (!hy) continue;
+        const rx = x.hits[0].r, ry = hy.r, low = y.spread ? x.val : Math.min(x.val, y.val), both = rx.pmin + ry.pmin >= t.s.hp;
+        v -= low * Math.max(rx.ohko, ry.ohko);                     // one of them already KOs: the other attack is wasted
+        if (pProt(t) >= 0.3) v -= low * 0.5;                       // and both are lost if it protects
+        if (!both && Math.max(rx.ohko, ry.ohko) < 0.5) v -= low * 0.3; // not even together they KO it
+      } }
     if (a && b && a.protect && b.protect) v -= mode === 'behind' ? 40 : 15;              // double Protect while behind is usually a mistake
     if (!best || v > best.v) best = { v, a, b, la, lb }; }
   mine.forEach((mx, k) => { if (!mx) { out.me.push(null); return; } const pick = k === 0 ? best.a : best.b, lv = k === 0 ? best.la : best.lb;
@@ -803,7 +819,7 @@ function renderPlay() {
     return;
   }
   if (P.step === 2) {
-    const F = playField(), adv = P.coach && P.me.some(x => x != null) && P.op.some(x => x != null) ? playAdvice() : null;
+    const F = playField(), adv = !P.lvRepl && P.coach && P.me.some(x => x != null) && P.op.some(x => x != null) ? playAdvice() : null;
     const fieldChips = `<div class="chips fl"><button data-pfx="twme" aria-pressed="${P.tw.me > 0}">Tu Viento Afín${P.tw.me > 0 ? ' · ' + P.tw.me : ''}</button><button data-pfx="twop" aria-pressed="${P.tw.op > 0}">Su Viento Afín${P.tw.op > 0 ? ' · ' + P.tw.op : ''}</button><button data-pfx="tr" aria-pressed="${P.tr > 0}">Espacio Raro${P.tr > 0 ? ' · ' + P.tr : ''}</button>${F.weather ? `<span class="pill">${esc({ Sun:'Sol', Rain:'Lluvia', Sand:'Arena', Snow:'Nieve' }[F.weather])}</span>` : ''}${F.terrain ? `<span class="pill">${esc({ Grassy:'Campo de Hierba', Psychic:'Campo Psíquico', Electric:'Campo Eléctrico', Misty:'Campo de Niebla' }[F.terrain])}</span>` : ''}</div>`;
     let advice = '';
     if (P.coach && !adv) advice = '<p class="small mut">Marca quién hay en el campo (los suyos y los tuyos) y te digo qué hacer.</p>';
@@ -824,7 +840,7 @@ function renderPlay() {
       ${adv.notes.map(n => `<p class="small">${esc(n)}</p>`).join('')}
       <p class="small mut">Orden: ${adv.order.map(e => `${esc(e.nm)}${e.side === 'op' ? '*' : ''}`).join(' › ')}${P.tr > 0 ? ' (Espacio Raro)' : ''} · * suyo</p>
       ${S.opp.some(o => !o.sheet) ? '<p class="small mut">Sin su hoja, supongo los sets más usados. Pega su hoja para cálculos con sus movimientos reales.</p>' : ''}`; }
-    el.innerHTML = `${P.lv ? '<p class="small livebar">En directo desde Showdown: se rellena solo cada turno.</p>' : ''}<h2 class="pt">Su lado</h2><div class="two2">${playSlot('op', 0)}${playSlot('op', 1)}</div>
+    el.innerHTML = `${P.lv ? `<p class="small livebar">${P.lvRepl ? esc(lvReplTxt(P.lvRepl)) : 'En directo desde Showdown: se rellena solo cada turno.'}</p>` : ''}<h2 class="pt">Su lado</h2><div class="two2">${playSlot('op', 0)}${playSlot('op', 1)}</div>
       <h2 class="pt">Tu lado</h2><div class="two2">${playSlot('me', 0)}${playSlot('me', 1)}</div>${ordBlock()}${fieldChips}${advice}
       <div class="res" style="margin-top:12px">${P.lv ? '' : '<button class="pri" data-pnext>Siguiente turno</button>'}<button data-pend>Terminar partida</button></div>`;
     return;
@@ -855,7 +871,8 @@ function playEvent(d) {
     deduceSpeeds(); if (Object.keys(P.ord).some(k => P.ord[k])) h.ord = Object.assign({}, P.ord);
     P.hist.push(h); P.lastProtect = {}; P.lastOpProtect = {};
     P.me.forEach(i => { if (i == null) return; const k = 'm' + i, u = P.tm[k], a = adv && adv.me.find(z => z && z.i === i);
-      if (u ? PROTECTS.includes(u) : a && a.pick && a.pick.protect) P.lastProtect[k] = true; });
+      if (u ? PROTECTS.includes(u) : a && a.pick && a.pick.protect) P.lastProtect[k] = true;
+      if (u && D.moves[u] && /^choice/.test(S.team[i].it || '') && !(P.noItem && P.noItem[k])) P.lock[k] = u; });   // your Choice item locks you into that move
     P.op.forEach(j => { if (j == null) return; const k = 'o' + j, u = P.tm[k]; if (!u) return; if (PROTECTS.includes(u)) P.lastOpProtect[k] = true;
       if (D.moves[u] && D.moves[u].c !== 'S' && /^choice/.test(sideFromOpp(j).it || '')) P.lock[k] = u; });
     if (adv) adv.me.forEach(a => { if (a && a.mega && a.pick) P.myMega = true; });
@@ -1221,7 +1238,7 @@ function parsePaste(txt) {
 const LV_OK = o => o === 'https://play.pokemonshowdown.com' || /^https:\/\/[\w-]+\.psim\.us$/.test(o);
 const LV = { on: /[?&]live\b/.test(location.search), st: null, peer: null, last: 0, prev: null, done: (() => { try { return JSON.parse(localStorage.getItem('vgc-coach-live-done') || '{}'); } catch (e) { return {}; } })() };
 const lvNew = room => ({ room, n:0, me:'', names:{}, poke:{ p1:[], p2:[] }, req:null, team0:null, turn:0, act:{}, hp:{}, ko:{}, nick:{}, ev:[], spdMod:{}, noOrd:false,
-  tw:{}, tr:null, weather:'', terrain:'', megas:{}, sheet:{}, seen:{ p1:[], p2:[] }, lead:{ p1:[], p2:[] }, split:0, tier:'', winner:null, log:[] });
+  tw:{}, tr:null, weather:'', terrain:'', megas:{}, sheet:{}, seen:{ p1:[], p2:[] }, lead:{ p1:[], p2:[] }, split:0, tier:'', winner:null, log:[], noItem:{}, myName:'', teamFrom:'' });
 const lvMon = sp => { const s = String(sp || '').replace(/-\*$/, '').replace(/-Mega(-[XYZ])?$/, ''); if (!s) return null; return findMon(s) || monEn(s) || D.mons.find(m => m.id.startsWith(norm(s))) || null; };
 const lvOpp = id => { let j = S.opp.findIndex(o => o.id === id); if (j < 0) j = S.opp.findIndex(o => id.startsWith(o.id) || o.id.startsWith(id)); return j; };
 const lvHp = s => { const v = String(s || '').split(' ')[0]; if (/fnt/.test(s) || v === '0') return 0; const [a, b] = v.split('/').map(parseFloat); return b ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 100; };
@@ -1251,14 +1268,14 @@ const LV_WEATHER = { SunnyDay:'Sun', DesolateLand:'Sun', RainDance:'Rain', Primo
 function lvLine(st, line) {
   if (st.split === 1) { st.split = 0; return null; } if (st.split === 2) st.split = 1;   // |split|: keep the exact line, drop the public copy
   const p = line.split('|').slice(1), t = p[0];
-  if (t === 'request') { try { const r = JSON.parse(p.slice(1).join('|')); if (r && r.side) { st.me = r.side.id; st.req = r; if (!st.team0) st.team0 = r.side.pokemon; } } catch (e) {} return null; }
+  if (t === 'request') { try { const r = JSON.parse(p.slice(1).join('|')); if (r && r.side) { st.me = r.side.id; st.req = r; if (!st.team0) st.team0 = r.side.pokemon; if (r.teamPreview && st.pv) return 'sheet'; } } catch (e) {} return null; }   // Showdown sends the request right after |teampreview|: re-read the teams
   if (t === 'split') { st.split = 2; return null; }
   st.log.push(line);
   if (t === 'player') { if (p[2]) st.names[p[1]] = p[2]; }
   else if (t === 'tier') st.tier = p[1] || '';
   else if (t === 'poke') { if (st.poke[p[1]]) st.poke[p[1]].push(p[2].split(',')[0]); }
-  else if (t === 'showteam') st.sheet[p[1]] = p.slice(2).join('|').split(']').map(x => x.split('|')).filter(x => x[0] || x[1]).map(x => ({ species: x[1] || x[0], it: norm(x[2] || ''), ab: norm(x[3] || ''), nat: norm(x[5] || '') || 'hardy', mv: (x[4] || '').split(',').map(m => findMove(m)).filter(Boolean) }));
-  else if (t === 'teampreview') return 'preview';
+  else if (t === 'showteam') { st.sheet[p[1]] = p.slice(2).join('|').split(']').map(x => x.split('|')).filter(x => x[0] || x[1]).map(x => ({ species: x[1] || x[0], it: norm(x[2] || ''), ab: norm(x[3] || ''), nat: norm(x[5] || '') || 'hardy', mv: (x[4] || '').split(',').map(m => findMove(m)).filter(Boolean) })); if (st.pv) return 'sheet'; }
+  else if (t === 'teampreview') { st.pv = true; return 'preview'; }
   else if (t === 'switch' || t === 'drag' || t === 'replace') {
     const pos = p[1].slice(0, 3), sd = pos.slice(0, 2), m = lvMon(p[2].split(',')[0]); if (!m) return null;
     st.nick[sd + p[1].slice(3)] = m.id; st.act[pos] = m.id; const k = sd + ':' + m.id; if (p[3]) st.hp[k] = lvHp(p[3]); st.ko[k] = false; delete st.spdMod[k];
@@ -1267,7 +1284,8 @@ function lvLine(st, line) {
   }
   else if (t === 'move') { if (!/\[from\]/.test(line)) { const w = lvWho(st, p[1]); if (w) st.ev.push({ t:'move', sd:w.sd, id:w.id, mv:p[2] }); } }
   else if (t === '-damage' || t === '-heal' || t === '-sethp') { const w = lvWho(st, p[1]); if (w && p[2]) st.hp[w.k] = lvHp(p[2]); }
-  else if (t === 'faint') { const w = lvWho(st, p[1]); if (w) { st.ko[w.k] = true; st.hp[w.k] = 0; } }
+  else if (t === 'faint') { const w = lvWho(st, p[1]); if (w) { st.ko[w.k] = true; st.hp[w.k] = 0; if (w.sd === st.me && st.turn > 0) return 'faint'; } }
+  else if (t === '-enditem' && !/\[eat\]|\[weaken\]/.test(line)) { const w = lvWho(st, p[1]); if (w) st.noItem[w.k] = true; }
   else if (t === 'detailschange' || t === '-mega') { const w = lvWho(st, p[1]); if (w && (t === '-mega' || /-Mega/.test(p[2]))) st.megas[w.sd] = w.id; }
   else if ((t === '-boost' || t === '-unboost' || t === '-setboost') && p[2] === 'spe') { const w = lvWho(st, p[1]); if (w) st.spdMod[w.k] = true; }
   else if (t === '-status' && p[2] === 'par') { const w = lvWho(st, p[1]); if (w) st.spdMod[w.k] = true; }
@@ -1281,18 +1299,34 @@ function lvLine(st, line) {
   else if (t === 'win' || t === 'tie') { st.winner = t === 'win' ? p[1] : ''; return 'end'; }
   return null;
 }
+// your six: Showdown's request has the exact sets (spreads from the stats); an open team sheet (Bo3) has item, ability and moves
+function lvMyTeam(st, me) {
+  let mine = lvTeam(st.team0), from = mine.length ? 'req' : '';
+  if (!mine.length && st.sheet[me]) { from = 'sheet';
+    mine = st.sheet[me].map(h => { const m = lvMon(h.species); if (!m) return null; const old = S.team.find(t => t.id === m.id) || {};
+      return { id:m.id, it:h.it, ab: m.ab.includes(h.ab) || (D.megas.some(x => x.base === m.id)) ? h.ab : m.ab[0], nat: old.nat || h.nat || 'hardy', sp: old.sp || {}, mv: h.mv.filter(x => D.moves[x]).slice(0, 4) }; }).filter(Boolean); }
+  if (!from) return;
+  st.teamFrom = from;
+  const same = mine.map(t => t.id).sort().join() === S.team.map(t => t.id).sort().join();
+  if (mine.length >= 4 && (!same || from === 'req' || S.team.some(t => { const n = mine.find(x => x.id === t.id); return n && (n.it !== t.it || n.mv.join() !== t.mv.join()); }))) {
+    if (same) S.team = S.team.map(t => mine.find(x => x.id === t.id)); else S.team = mine;   // same order keeps the helper's indices
+    S.code = ''; S.calc = null; }
+}
+// their open team sheet (Bo3 formats show both): real item, ability and moves for the calcs
+function lvOppSheet(st, op) {
+  (st.sheet[op] || []).forEach(h => { const m = lvMon(h.species), o = m && S.opp.find(x => x.id === m.id); if (!o) return; const mg = megaForItem(o.id, h.it);
+    o.mega = mg ? mg.id : null; o.sheet = { it:h.it, ab:h.ab, nat:h.nat, sp:{}, mv:h.mv.filter(x => D.moves[x]) }; o.flags = new Set(o.sheet.mv); o.flags.add(mg ? mg.ab[0] : h.ab); });
+}
 // a new battle (team preview): your team, their six, then the helper's step 1 with the plans
 function lvSetup(st, me, op) {
   S.mode = 'showdown'; S.fmt = /bo3/i.test(st.tier + ' ' + st.room) ? 'bo3' : 'bo1';
-  const mine = lvTeam(st.team0);
-  if (mine.length >= 4 && mine.map(t => t.id).sort().join() !== S.team.map(t => t.id).sort().join()) { S.team = mine; S.code = ''; S.calc = null; }
+  lvMyTeam(st, me);
   const ids = st.poke[op].map(s => (lvMon(s) || {}).id).filter(Boolean);
   if (ids.length && ids.slice().sort().join() !== S.opp.map(o => o.id).sort().join()) {
     S.opp = []; S.chosen = null; S.cell = null; if (S.fmt === 'bo3') { S.games = newGames(); S.game = 0; }
     ids.forEach(id => { if (S.opp.some(o => o.id === id)) return; const s = D.sets[id], mega = s && s.mega ? s.mega : null; S.opp.push({ id, mega, flags: Engine.oppDefaults(D, id, mega).flags }); });
   }
-  (st.sheet[op] || []).forEach(h => { const m = lvMon(h.species), o = m && S.opp.find(x => x.id === m.id); if (!o) return; const mg = megaForItem(o.id, h.it);
-    o.mega = mg ? mg.id : null; o.sheet = { it:h.it, ab:h.ab, nat:h.nat, sp:{}, mv:h.mv.filter(x => D.moves[x]) }; o.flags = new Set(o.sheet.mv); o.flags.add(mg ? mg.ab[0] : h.ab); });
+  lvOppSheet(st, op);
   if (st.names[me]) S.sdName = st.names[me];
   S.megaUsed = null; S.cur = curNew(); S.cur.start = Date.now(); S.view = 'preview';
   renderAll(); S.play = playNew(); S.play.lv = { room: st.room }; openPlay();
@@ -1316,6 +1350,8 @@ function lvApply(st, me, op) {
   Object.keys(st.hp).forEach(k => { const [sd, id] = k.split(':'), i = sd === me ? ti(id) : lvOpp(id); if (i < 0) return; const key = (sd === me ? 'm' : 'o') + i; P.hp[key] = st.hp[k]; P.ko[key] = !!st.ko[k]; });
   ['me','op'].forEach(side => P[side].forEach(x => { if (x != null && !prev[side].includes(x)) P.onField[(side === 'me' ? 'm' : 'o') + x] = 0; }));
   prev.op.forEach(j => { if (j != null && !P.op.includes(j)) delete P.lock['o' + j]; });
+  prev.me.forEach(i => { if (i != null && !P.me.includes(i)) delete P.lock['m' + i]; });
+  P.noItem = P.noItem || {}; Object.keys(st.noItem).forEach(k => { const [sd, id] = k.split(':'), i = sd === me ? ti(id) : lvOpp(id); if (i < 0) return; const key = (sd === me ? 'm' : 'o') + i; P.noItem[key] = true; delete P.lock[key]; });
   P.op.forEach(j => { if (j != null && !P.seen.includes(S.opp[j].id)) P.seen.push(S.opp[j].id); });
   P.tw.me = st.tw[me] != null ? Math.max(0, st.tw[me] + 4 - N) : 0; P.tw.op = st.tw[op] != null ? Math.max(0, st.tw[op] + 4 - N) : 0;
   P.tr = st.tr != null ? Math.max(0, st.tr + 5 - N) : 0;
@@ -1327,17 +1363,39 @@ function lvApply(st, me, op) {
   if (br.length) S.cur.brought = br; if (st.lead[me].length) S.cur.lead = st.lead[me].slice();
   P.turn = N; P.lv.turn = N;
 }
+// one of yours fainted: which benched teammate to bring in (hits their actives hardest, takes their hits best)
+function lvRepl(st, me, op) {
+  const P = S.play, ti = id => S.team.findIndex(t => t.id === id), F = { weather: st.weather, terrain: st.terrain };
+  const pool = st.seen[me].concat(S.cur.brought).filter((id, n, a) => a.indexOf(id) === n);
+  const act = ['a','b'].map(x => st.act[me + x]).filter(id => id && !st.ko[me + ':' + id]);
+  const cands = pool.filter(id => ti(id) >= 0 && !st.ko[me + ':' + id] && !act.includes(id));
+  const foes = ['a','b'].map(x => st.act[op + x]).filter(id => id && !st.ko[op + ':' + id]).map(id => { const j = lvOpp(id); if (j < 0) return null; const f = playSide('op', j); f.hp = st.hp[op + ':' + id] ?? 100; return f; }).filter(Boolean);
+  if (!cands.length) { P.lvRepl = null; return; }
+  if (!foes.length) { P.lvRepl = { id: cands[0], txt: '' }; return; }
+  const best = cands.map(id => { const s = playSide('me', ti(id)); s.hp = st.hp[me + ':' + id] ?? 100;
+    const out = foes.map(f => { const h = bestHit(s, f, F); return h ? Math.min(100, h.r.pmax / Math.max(1, f.hp) * 100) + h.r.ohko * 50 : 0; });
+    const inc = Math.max(0, ...foes.map(f => { const h = bestHit(f, s, F); return h ? Math.min(100, h.r.pmax / Math.max(1, s.hp) * 100) : 0; }));
+    const k = out.indexOf(Math.max(...out));
+    return { id, v: out.reduce((a, b) => a + b, 0) - inc * 0.8 + (playAb(s) === 'intimidate' ? 10 : 0), tgt: foes[k].id, hit: foes.length ? bestHit(s, foes[k], F) : null, inc }; }).sort((a, b) => b.v - a.v)[0];
+  P.lvRepl = { id: best.id, tgt: best.tgt, ko: best.hit ? best.hit.r.ohko >= 0.9 : false, pct: best.hit ? Math.round(Math.min(100, best.hit.r.pmax)) : 0, inc: Math.round(best.inc) };
+}
+const lvReplTxt = r => `Te han debilitado un Pokémon: saca a ${mon(r.id).es}.` + (r.tgt ? ` ${r.ko ? `Puede dejar KO a ${mon(r.tgt).es}` : `Le hace hasta un ${r.pct} % a ${mon(r.tgt).es}`}; ${r.inc >= 100 ? 'ojo, lo que hay en el campo puede debilitarlo' : `lo peor que recibe es un ${r.inc} %`}.` : '');
 // the advice on screen at the start of the turn, kept for the turn record
 function lvSnap() {
   const P = S.play; P.lvAdv = null; if (!P.coach || !P.me.some(x => x != null) || !P.op.some(x => x != null)) return;
   try { const a = {}; playAdvice().me.forEach(z => { if (z && z.pick) a['m' + z.i] = z.pick.switchTo ? '>' + z.pick.switchTo.i : z.pick.mv; }); P.lvAdv = a; } catch (e) { console.error(e); }
 }
 function lvCommit(st, kind) {
-  const me = st.me || Object.keys(st.names).find(k => S.sdName && norm(st.names[k]) === norm(S.sdName)) || '';
+  const who = n => Object.keys(st.names).find(k => n && norm(st.names[k]) === norm(n));
+  const me = st.me || who(st.myName) || who(S.sdName) || '';
   if (!me) { lvInfo('Partida de otros jugadores: solo apunto las tuyas.'); return; }
   st.me = me; const op = me === 'p1' ? 'p2' : 'p1';
-  if (kind === 'preview' || !S.play || !S.play.lv || S.play.lv.room !== st.room) { lvSetup(st, me, op); if (kind === 'preview') return lvInfo(); }
+  if (kind === 'sheet' && S.play && S.play.lv && S.play.lv.room === st.room && S.play.step === 1) { lvMyTeam(st, me); lvOppSheet(st, op); S.cur.brought = []; S.cur.lead = []; S.chosen = null; renderAll(); openPlay(); return lvInfo(); }
+  if (kind === 'preview' || kind === 'sheet' || !S.play || !S.play.lv || S.play.lv.room !== st.room) { lvSetup(st, me, op); if (kind === 'preview' || kind === 'sheet') return lvInfo(); }
   const P = playFix(S.play), n = st.next || st.turn + 1;
+  if (st.team0 && st.teamFrom !== 'req' && !P.hist.length) { lvMyTeam(st, me); analyse(); }
+  if (kind === 'faint') { lvRepl(st, me, op); renderPlay(); save(); return; }
+  P.lvRepl = null;
   if (P.step === 1 || (kind === 'turn' && n === 1)) { if (P.step === 1) playEvent({ pstart:'' }); }
   else if (P.step === 2) { lvMarks(st, me); playEvent({ pnext:'' }); }
   st.ev = []; st.noOrd = false; if (kind === 'turn') st.turn = n;
@@ -1380,10 +1438,11 @@ function lvReceive(e) {
   if (!LV_OK(e.origin) || !e.data || e.data.cvgc !== 'lines' || !D || !S) return;
   const { room, from, lines } = e.data; if (typeof room !== 'string' || !Array.isArray(lines) || !/^battle-/.test(room)) return;
   if (LV.done[room]) { LV.prev = { room, n: from + lines.length }; return; }
-  LV.peer = e.source; LV.last = Date.now();
+  LV.peer = e.source; LV.last = Date.now(); const myName = typeof e.data.me === 'string' ? e.data.me : '';
   let st = LV.st;
   if (!st || st.room !== room) { if (from > 0) { e.source.postMessage({ cvgc:'ready', room, n:0 }, e.origin); return; } st = LV.st = lvNew(room); }
   if (from > st.n) { e.source.postMessage({ cvgc:'ready', room, n:st.n }, e.origin); return; }
+  if (myName) st.myName = myName;
   for (let k = Math.max(0, st.n - from); k < lines.length; k++) {
     st.n = from + k + 1; const kind = lvLine(st, String(lines[k]));
     if (kind) { try { lvCommit(st, kind); } catch (err) { console.error(err); } if (kind === 'end') return; }
