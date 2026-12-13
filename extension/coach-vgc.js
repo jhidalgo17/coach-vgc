@@ -1,8 +1,8 @@
-window.__cvgcExt = '1.6.0';   // tells the script it runs as the extension, which doesn't update itself
+window.__cvgcExt = '1.6.1';   // tells the script it runs as the extension, which doesn't update itself
 // ==UserScript==
 // @name         Coach VGC · en directo en Showdown
 // @namespace    https://jhidalgo17.github.io/coach-vgc/
-// @version      1.6.0
+// @version      1.6.1
 // @description  Records your Showdown battles and feeds them to Coach VGC: every game lands in your log, analysed.
 // @author       Coach VGC
 // @match        https://play.pokemonshowdown.com/*
@@ -24,7 +24,7 @@ window.__cvgcExt = '1.6.0';   // tells the script it runs as the extension, whic
   'use strict';
   if (window.__cvgcLive) return; window.__cvgcLive = true;   // one copy only (script, extension or bookmark)
   // only a real string can point the script elsewhere (tests); an element named CVGC_APP_URL in the page can't
-  const APP = (typeof window.CVGC_APP_URL === 'string' && /^https?:\/\//.test(window.CVGC_APP_URL) ? window.CVGC_APP_URL : 'https://jhidalgo17.github.io/coach-vgc/') + 'app.html?live=1';
+  const APP = (typeof window.CVGC_APP_URL === 'string' && /^https?:\/\//.test(window.CVGC_APP_URL) ? window.CVGC_APP_URL : 'https://jhidalgo17.github.io/coach-vgc/') + 'app.html?live=1' + (() => { try { const k = localStorage.getItem('cvgc-k'); return k ? '&k=' + encodeURIComponent(k) : ''; } catch (e) { return ''; } })();
   const APP_ORIGIN = new URL(APP).origin;
   const EN = !/^es\b/i.test(navigator.language || '');
   const T = EN
