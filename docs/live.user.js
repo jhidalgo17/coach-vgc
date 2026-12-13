@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Coach VGC · en directo en Showdown
 // @namespace    https://jhidalgo17.github.io/coach-vgc/
-// @version      1.0.0
+// @version      1.1.0
 // @description  Records your Showdown battles turn by turn and feeds them to Coach VGC: the helper fills itself in and the game lands in your log for review.
 // @author       Coach VGC
 // @match        https://play.pokemonshowdown.com/*
@@ -33,9 +33,11 @@
   function send(msg) {
     peers.forEach(p => { try { if (p.closed) peers.delete(p); else p.postMessage(msg, APP_ORIGIN); } catch (e) { peers.delete(p); } });
   }
+  // your Showdown name tells the coach which side is yours, even before Showdown sends your team
+  const myName = () => { try { return (window.PS && PS.user && PS.user.name) || (window.app && app.user && app.user.get && app.user.get('name')) || ''; } catch (e) { return ''; } };
   function sendRoom(room, from) {
     const L = rooms[room]; if (!L) return;
-    send({ cvgc: 'lines', room, from: from || 0, lines: L.slice(from || 0) });
+    send({ cvgc: 'lines', room, from: from || 0, lines: L.slice(from || 0), me: myName() });
   }
   function onData(data) {
     if (data.charAt(0) !== '>') return;

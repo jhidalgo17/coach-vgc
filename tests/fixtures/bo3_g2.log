@@ -1,0 +1,85 @@
+|player|p1|KiriiRed|red|1040
+|player|p2|Flamigosday1Amigo|266|1000
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|clearpoke
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Garchomp, L50, M|
+|poke|p1|Floette-Eternal, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Charizard, L50, F|
+|poke|p1|Incineroar, L50, M|
+|poke|p2|Lopunny, L50, M, shiny|
+|poke|p2|Tsareena, L50, F|
+|poke|p2|Delphox, L50, F, shiny|
+|poke|p2|Gardevoir, L50, F, shiny|
+|poke|p2|Mawile, L50, F, shiny|
+|poke|p2|Ditto, L50, shiny|
+|teampreview|4
+|showteam|p1|Whimsicott||FocusSash|Prankster|Protect,Encore,Tailwind,Moonblast|Timid||F|||50|]Garchomp||LifeOrb|RoughSkin|Protect,StompingTantrum,RockTomb,DragonClaw|Jolly||M|||50|]Floette-Eternal||Floettite|FlowerVeil|Protect,DazzlingGleam,Moonblast,LightofRuin|Modest||F|||50|]Basculegion||ChoiceBand|Adaptability|FlipTurn,LastRespects,WaveCrash,AquaJet|Adamant||M|||50|]Charizard||CharizarditeY|Blaze|Protect,AncientPower,WeatherBall,HeatWave|Timid||F|||50|]Incineroar||AssaultVest|Intimidate|FakeOut,FlareBlitz,ThroatChop,CloseCombat|Adamant||M|||50|
+|showteam|p2|Lopunny||Lopunnite|CuteCharm|FakeOut,CloseCombat,Uturn,AfterYou|Jolly||M|||50|]Tsareena||WeaknessPolicy|QueenlyMajesty|RapidSpin,TropKick,KnockOff,TripleAxel|Adamant||F|||50|]Delphox||SitrusBerry|Magician|Flamethrower,DazzlingGleam,ExpandingForce,LightScreen|Timid||F|||50|]Gardevoir||Metronome|Trace|TrickRoom,DrainingKiss,Taunt,Encore|Sassy||F|||50|]Mawile||Mawilite|Intimidate|SwordsDance,PlayRough,ThunderPunch,PsychicFangs|Adamant||F|||50|]Ditto||QuickClaw|Limber|Transform|Timid|||||50|
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Garchomp|Garchomp, L50, M|100/100
+|switch|p1b: Basculegion|Basculegion, L50, M|100/100
+|switch|p2a: I got lazy with na|Lopunny, L50, M, shiny|100/100
+|switch|p2b: Fast N Furious|Tsareena, L50, F|100/100
+|turn|1
+|detailschange|p2a: I got lazy with na|Lopunny-Mega, L50, M, shiny
+|-mega|p2a: I got lazy with na|Lopunny|Lopunnite
+|move|p1a: Garchomp|Protect|p1a: Garchomp
+|-singleturn|p1a: Garchomp|Protect
+|move|p2a: I got lazy with na|Fake Out|p1b: Basculegion
+|-damage|p1b: Basculegion|77/100
+|cant|p1b: Basculegion|flinch
+|move|p2b: Fast N Furious|Triple Axel|p1a: Garchomp
+|-activate|p1a: Garchomp|move: Protect
+|turn|2
+|move|p2a: I got lazy with na|After You|p2b: Fast N Furious
+|-activate|p2b: Fast N Furious|move: After You
+|move|p2b: Fast N Furious|Triple Axel|p1a: Garchomp
+|-supereffective|p1a: Garchomp|2
+|-damage|p1a: Garchomp|71/100
+|-damage|p2b: Fast N Furious|87/100|[from] ability: Rough Skin|[of] p1a: Garchomp
+|-supereffective|p1a: Garchomp|2
+|-damage|p1a: Garchomp|8/100
+|-damage|p2b: Fast N Furious|75/100|[from] ability: Rough Skin|[of] p1a: Garchomp
+|-supereffective|p1a: Garchomp|2
+|-damage|p1a: Garchomp|0 fnt
+|-damage|p2b: Fast N Furious|63/100|[from] ability: Rough Skin|[of] p1a: Garchomp
+|faint|p1a: Garchomp
+|-hitcount|p1: Garchomp|3
+|move|p1b: Basculegion|Wave Crash|p2a: I got lazy with na
+|-damage|p2a: I got lazy with na|0 fnt
+|faint|p2a: I got lazy with na
+|-damage|p1b: Basculegion|53/100|[from] Recoil
+|switch|p2a: hi|Gardevoir, L50, F, shiny|100/100
+|switch|p1a: Incineroar|Incineroar, L50, M|100/100
+|-ability|p2a: hi|Adaptability|Trace|[from] ability: Trace|[of] p1b: Basculegion
+|-ability|p1a: Incineroar|Intimidate|boost
+|-unboost|p2a: hi|atk|1
+|-unboost|p2b: Fast N Furious|atk|1
+|turn|3
+|move|p1b: Basculegion|Wave Crash|p2a: hi
+|-damage|p2a: hi|0 fnt
+|faint|p2a: hi
+|-damage|p1b: Basculegion|24/100|[from] Recoil
+|move|p2b: Fast N Furious|Trop Kick|p1b: Basculegion
+|-supereffective|p1b: Basculegion|1
+|-damage|p1b: Basculegion|0 fnt
+|faint|p1b: Basculegion
+|move|p1a: Incineroar|Flare Blitz|p2b: Fast N Furious
+|-supereffective|p2b: Fast N Furious|1
+|-damage|p2b: Fast N Furious|0 fnt
+|faint|p2b: Fast N Furious
+|-damage|p1a: Incineroar|81/100|[from] Recoil
+|switch|p1b: Floette|Floette-Eternal, L50, F|100/100
+|switch|p2b: Mirror Mirror|Ditto, L50, shiny|100/100
+|turn|4
+|detailschange|p1b: Floette|Floette-Mega, L50, F
+|-mega|p1b: Floette|Floette|Floettite
+|-ability|p1b: Floette|Fairy Aura
+|move|p1b: Floette|Moonblast|p2b: Mirror Mirror
+|-damage|p2b: Mirror Mirror|0 fnt
+|faint|p2b: Mirror Mirror
+|win|KiriiRed

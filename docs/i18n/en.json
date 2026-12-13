@@ -1327,6 +1327,26 @@
 [
 "En directo: apuntando tu partida de Showdown (turno {0#}).",
 "Live: logging your Showdown game (turn {0})."
+],
+[
+"Te han debilitado un Pokémon: saca a {0}. Puede dejar KO a {1}; ojo, lo que hay en el campo puede debilitarlo.",
+"One of yours fainted: bring in {0}. It can KO {1}; careful, what is on the field can KO it."
+],
+[
+"Te han debilitado un Pokémon: saca a {0}. Puede dejar KO a {1}; lo peor que recibe es un {2#} %.",
+"One of yours fainted: bring in {0}. It can KO {1}; the worst it takes is {2} %."
+],
+[
+"Te han debilitado un Pokémon: saca a {0}. Le hace hasta un {1#} % a {2}; ojo, lo que hay en el campo puede debilitarlo.",
+"One of yours fainted: bring in {0}. It does up to {1} % to {2}; careful, what is on the field can KO it."
+],
+[
+"Te han debilitado un Pokémon: saca a {0}. Le hace hasta un {1#} % a {2}; lo peor que recibe es un {3#} %.",
+"One of yours fainted: bring in {0}. It does up to {1} % to {2}; the worst it takes is {3} %."
+],
+[
+"Te han debilitado un Pokémon: saca a {0}.",
+"One of yours fainted: bring in {0}."
 ]
 ]
 }
