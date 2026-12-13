@@ -1,0 +1,159 @@
+|player|p1|KiriiRed|red|1070
+|player|p2|fartninja101|102|1050
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|clearpoke
+|poke|p1|Whimsicott, L50, M|
+|poke|p1|Garchomp, L50, F|
+|poke|p1|Floette-Eternal, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Charizard, L50, F|
+|poke|p1|Incineroar, L50, F|
+|poke|p2|Archaludon, L50, M|
+|poke|p2|Dondozo, L50, F|
+|poke|p2|Pelipper, L50, F|
+|poke|p2|Meganium, L50, M|
+|poke|p2|Tatsugiri, L50, M|
+|poke|p2|Sinistcha, L50|
+|teampreview|4
+|showteam|p1|Whimsicott||FocusSash|Prankster|Protect,Encore,Tailwind,Moonblast|Timid||M|||50|]Garchomp||LifeOrb|RoughSkin|Protect,StompingTantrum,RockTomb,DragonClaw|Jolly||F|||50|]Floette-Eternal||Floettite|FlowerVeil|Protect,DazzlingGleam,Moonblast,LightofRuin|Modest||F|||50|]Basculegion||ChoiceBand|Adaptability|FlipTurn,LastRespects,WaveCrash,AquaJet|Adamant||M|||50|]Charizard||CharizarditeY|Blaze|Protect,AncientPower,WeatherBall,HeatWave|Timid||F|||50|]Incineroar||AssaultVest|Intimidate|FakeOut,FlareBlitz,ThroatChop,CloseCombat|Adamant||F|||50|
+|showteam|p2|Archaludon||AssaultVest|Stamina|DracoMeteor,ElectroShot,FlashCannon,Snarl|Calm||M|||50|]Dondozo||Leftovers|Unaware|WaveCrash,OrderUp,Earthquake,Protect|Adamant||F|||50|]Pelipper||FocusSash|Drizzle|WideGuard,WeatherBall,Hurricane,Protect|Modest||F|||50|]Meganium||Meganiumite|Overgrow|WeatherBall,DazzlingGleam,SolarBeam,Protect|Modest||M|||50|]Tatsugiri||Tatsugirinite|Commander|MuddyWater,IcyWind,DragonPulse,Protect|Timid||M|||50|]Sinistcha||SitrusBerry|Hospitality|MatchaGotcha,StrengthSap,RagePowder,Protect|Bold|||||50|
+|
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Whimsicott|Whimsicott, L50, M|100/100
+|switch|p1b: Charizard|Charizard, L50, F|100/100
+|switch|p2a: Pelipper|Pelipper, L50, F|100/100
+|switch|p2b: Dondozo|Dondozo, L50, F|100/100
+|-weather|RainDance|[from] ability: Drizzle|[of] p2a: Pelipper
+|turn|1
+|
+|switch|p2a: Archaludon|Archaludon, L50, M|100/100
+|detailschange|p1b: Charizard|Charizard-Mega-Y, L50, F
+|-mega|p1b: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p1b: Charizard
+|move|p1a: Whimsicott|Moonblast|p2a: Archaludon
+|-crit|p2a: Archaludon
+|-damage|p2a: Archaludon|69/100
+|-ability|p2a: Archaludon|Stamina|boost
+|-boost|p2a: Archaludon|def|1
+|move|p1b: Charizard|Ancient Power|p2a: Archaludon
+|-resisted|p2a: Archaludon|1
+|-damage|p2a: Archaludon|62/100
+|-ability|p2a: Archaludon|Stamina|boost
+|-boost|p2a: Archaludon|def|1
+|move|p2b: Dondozo|Wave Crash|p1b: Charizard
+|-supereffective|p1b: Charizard|1
+|-damage|p1b: Charizard|44/100
+|-damage|p2b: Dondozo|85/100|[from] Recoil
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p2b: Dondozo|91/100|[from] item: Leftovers
+|upkeep
+|turn|2
+|
+|switch|p2b: Pelipper|Pelipper, L50, F|100/100
+|-weather|RainDance|[from] ability: Drizzle|[of] p2b: Pelipper
+|move|p1a: Whimsicott|Tailwind|p1a: Whimsicott
+|-sidestart|p1: KiriiRed|move: Tailwind
+|move|p1b: Charizard|Weather Ball|p2a: Archaludon
+|-resisted|p2a: Archaludon|1
+|-damage|p2a: Archaludon|46/100
+|-ability|p2a: Archaludon|Stamina|boost
+|-boost|p2a: Archaludon|def|1
+|move|p2a: Archaludon|Electro Shot||[still]
+|-prepare|p2a: Archaludon|Electro Shot
+|-boost|p2a: Archaludon|spa|1
+|-anim|p2a: Archaludon|Electro Shot|p1b: Charizard
+|-supereffective|p1b: Charizard|1
+|-damage|p1b: Charizard|0 fnt
+|faint|p1b: Charizard
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|
+|switch|p1b: Floette|Floette-Eternal, L50, F|100/100
+|turn|3
+|
+|move|p1a: Whimsicott|Moonblast|p2b: Pelipper
+|-crit|p2b: Pelipper
+|-enditem|p2b: Pelipper|Focus Sash
+|-damage|p2b: Pelipper|1/100
+|move|p1b: Floette|Moonblast|p2a: Archaludon
+|-damage|p2a: Archaludon|17/100
+|-ability|p2a: Archaludon|Stamina|boost
+|-boost|p2a: Archaludon|def|1
+|move|p2b: Pelipper|Weather Ball|p1b: Floette
+|-damage|p1b: Floette|40/100
+|move|p2a: Archaludon|Flash Cannon|p1b: Floette
+|-supereffective|p1b: Floette|1
+|-damage|p1b: Floette|0 fnt
+|faint|p1b: Floette
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|
+|switch|p1b: Garchomp|Garchomp, L50, F|100/100
+|turn|4
+|
+|move|p1a: Whimsicott|Moonblast|p2a: Archaludon
+|-damage|p2a: Archaludon|0 fnt
+|faint|p2a: Archaludon
+|move|p1b: Garchomp|Rock Tomb|p2b: Pelipper
+|-supereffective|p2b: Pelipper|1
+|-damage|p2b: Pelipper|0 fnt
+|faint|p2b: Pelipper
+|-damage|p1b: Garchomp|90/100|[from] item: Life Orb
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|
+|switch|p2b: Tatsugiri|Tatsugiri, L50, M|100/100
+|switch|p2a: Dondozo|Dondozo, L50, F|91/100
+|-activate|p2b: Tatsugiri|ability: Commander|[of] p2a: Dondozo
+|-boost|p2a: Dondozo|atk|2
+|-boost|p2a: Dondozo|spa|2
+|-boost|p2a: Dondozo|spe|2
+|-boost|p2a: Dondozo|def|2
+|-boost|p2a: Dondozo|spd|2
+|turn|5
+|
+|move|p1a: Whimsicott|Moonblast|p2a: Dondozo
+|-damage|p2a: Dondozo|70/100
+|move|p1b: Garchomp|Dragon Claw|p2a: Dondozo
+|-damage|p2a: Dondozo|49/100
+|-damage|p1b: Garchomp|80/100|[from] item: Life Orb
+|move|p2a: Dondozo|Order Up|p1b: Garchomp
+|-supereffective|p1b: Garchomp|1
+|-damage|p1b: Garchomp|0 fnt
+|faint|p1b: Garchomp
+|-boost|p2a: Dondozo|atk|1
+|
+|-weather|RainDance|[upkeep]
+|-heal|p2a: Dondozo|55/100|[from] item: Leftovers
+|-sideend|p1: KiriiRed|move: Tailwind
+|upkeep
+|turn|6
+|
+|move|p1a: Whimsicott|Moonblast|p2a: Dondozo
+|-damage|p2a: Dondozo|35/100
+|move|p2a: Dondozo|Wave Crash|p1a: Whimsicott
+|-resisted|p1a: Whimsicott|1
+|-enditem|p1a: Whimsicott|Focus Sash
+|-damage|p1a: Whimsicott|1/100
+|-damage|p2a: Dondozo|15/100|[from] Recoil
+|
+|-weather|none
+|-heal|p2a: Dondozo|22/100|[from] item: Leftovers
+|upkeep
+|turn|7
+|
+|move|p1a: Whimsicott|Moonblast|p2a: Dondozo
+|-damage|p2a: Dondozo|2/100
+|move|p2a: Dondozo|Wave Crash|p1a: Whimsicott
+|-resisted|p1a: Whimsicott|1
+|-damage|p1a: Whimsicott|0 fnt
+|faint|p1a: Whimsicott
+|-damage|p2a: Dondozo|1/100|[from] Recoil
+|
+|win|fartninja101

@@ -473,7 +473,10 @@
 "No he podido leer esa partida en directo: vuelve a copiarla con «Copiar para la privada».": "I couldn't read that live game: copy it again with “Copy for the private version”.",
 "Esa partida ya estaba en tu registro": "That game was already in your log",
 "Partida en directo añadida a tu registro": "Live game added to your log",
-"Partidas en directo de Showdown: pega aquí lo que copiaste con «Copiar para la privada» en la web pública.": "Live Showdown games: paste here what you copied with “Copy for the private version” on the public site."
+"Partidas en directo de Showdown: pega aquí lo que copiaste con «Copiar para la privada» en la web pública.": "Live Showdown games: paste here what you copied with “Copy for the private version” on the public site.",
+"Cuidado con Tatsugiri y Dondozo: si coinciden en el campo, Dondozo sube +2 en todo (Comandante) y a Tatsugiri no se le puede atacar. Si puedes, debilita a uno antes.": "Watch out for Tatsugiri and Dondozo: if they meet on the field, Dondozo gets +2 in every stat (Commander) and Tatsugiri can’t be hit. If you can, KO one of them first.",
+"Tatsugiri está dentro de Dondozo (Comandante): no se le puede atacar y Dondozo lleva +2 en todo. Céntrate en Dondozo.": "Tatsugiri is inside Dondozo (Commander): it can’t be hit and Dondozo has +2 in every stat. Focus Dondozo.",
+"tormenta de arena": "sandstorm"
 },
 "patterns": [
 [
@@ -1347,6 +1350,46 @@
 [
 "Te han debilitado un Pokémon: saca a {0}.",
 "One of yours fainted: bring in {0}."
+],
+[
+"Piensa en lo que tienen detrás: {0} ({1}) puede entrar y poner {2} antes de que ataques; los cambios van antes que los movimientos.",
+"Think about what they have in the back: {0} ({1}) can come in and set {2} before you attack; switches go before moves."
+],
+[
+"Pueden sacar a {0} con Intimidación: tus ataques físicos bajarían un nivel.",
+"They can bring in {0} with Intimidate: your physical attacks would drop one stage."
+],
+[
+"{0} tiene {1}: cada golpe le sube la Defensa (ya lleva +{2#}). Mejor golpes especiales, y no le metas dos físicos el mismo turno.",
+"{0} has {1}: every hit raises its Defense (already +{2}). Prefer special attacks, and don’t send two physical hits into it in the same turn."
+],
+[
+"{0} tiene {1}: cada golpe le sube la Defensa. Mejor golpes especiales, y no le metas dos físicos el mismo turno.",
+"{0} has {1}: every hit raises its Defense. Prefer special attacks, and don’t send two physical hits into it in the same turn."
+],
+[
+"Tu {0} de este turno es seguro (megaevolucionas después de los cambios), pero {1} puede entrar el siguiente y poner {2}: no cuentes con él más allá.",
+"Your {0} this turn is safe (you Mega Evolve after switches), but {1} can come in next turn and set {2}: don’t count on it beyond that."
+],
+[
+"{0}: atacas antes, pero no debilitas a {1} y te deja KO con {2}.",
+"{0}: you move first, but you don’t KO {1} and it KOs you with {2}."
+],
+[
+"Atq {0}",
+"Atk {0}"
+],
+[
+"AtEsp {0}",
+"SpA {0}"
+],
+[
+"DefEsp {0}",
+"SpD {0}"
+],
+[
+"Vel {0}",
+"Spe {0}"
 ]
 ]
 }
