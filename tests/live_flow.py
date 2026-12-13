@@ -325,5 +325,35 @@ async def public():
         await b.close()
     chk(not errs, f'public errors {errs}')
 
-asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3()); asyncio.run(rain()); asyncio.run(panel()); asyncio.run(series()); asyncio.run(public())
+async def backup():
+    """Optional backup: with a token and a repository in Showdown's storage, each of your finished games is PUT to
+    repeticiones/<id>.json (also private replays, whose room ends in pw), once, in the collector's format; other people's battles are not."""
+    log = open(os.path.join(ROOT, 'tests', 'fixtures', 'bo3_speed_g1.log'), encoding='utf8').read().strip().split('\n')
+    puts = []
+    async def gh(route):
+        puts.append((route.request.method, route.request.url, route.request.headers.get('authorization'), route.request.post_data))
+        await route.fulfill(status=201 if len(puts) > 1 else 500, body='{}', headers={'content-type': 'application/json', 'access-control-allow-origin': '*'})
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, service_workers='block')
+        await ctx.add_init_script("localStorage.setItem('cvgc-gh','tok123');localStorage.setItem('cvgc-gh-repo','someone/partidas')")
+        await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd); await ctx.route('https://api.github.com/**', gh)
+        errs = []
+        sd = await ctx.new_page(); sd.on('pageerror', lambda e: errs.append('SD ' + str(e))); await sd.goto(SD + '?u=KiriiRed'); await sd.wait_for_timeout(300)
+        for room in ['battle-gen9championsvgc2026regmdbo3-77-abcpw', 'battle-gen9championsvgc2026regmdbo3-78']:
+            other = room.endswith('-78')
+            for l in ['|init|battle'] + [x.replace('KiriiRed', 'Otro') if other else x for x in log] + ['|request|{"x":1}']:
+                await sd.evaluate("d => PS.receive(d)", '>' + room + '\n' + l)
+        await sd.wait_for_timeout(800)
+        chk(len(puts) >= 1 and all(x[1] == puts[0][1] for x in puts) and puts[0][0] == 'PUT' and puts[0][1].endswith('/repos/someone/partidas/contents/repeticiones/gen9championsvgc2026regmdbo3-77-abcpw.json') and puts[0][2] == 'Bearer tok123', f'backup: one PUT for your private game only {[x[:2] for x in puts]}')
+        if len(puts) == 1: chk(json.loads(await sd.evaluate("localStorage.getItem('cvgc-gh-q')"))[0]['id'].endswith('abcpw'), 'backup: a failed upload stays queued')
+        await sd.evaluate("window.dispatchEvent(new Event('online'))"); await sd.wait_for_timeout(800)
+        chk(len(puts) >= 2 and await sd.evaluate("localStorage.getItem('cvgc-gh-q')") == '[]', f'backup: retried and saved {len(puts)}')
+        if puts:
+            import base64
+            d = json.loads(base64.b64decode(json.loads(puts[-1][3])['content']).decode('utf8'))
+            chk(d['id'] == 'gen9championsvgc2026regmdbo3-77-abcpw' and d['players'] == ['KiriiRed', 'valpreon'] and d['rating'] == 1048 and 'Reg M-D' in d['format'] and '|win|' in d['log'] and '|request|' not in d['log'], 'backup: collector format ' + str({k: str(v)[:40] for k, v in d.items()}))
+        await b.close()
+    chk(not errs, f'backup errors {errs}')
+
+asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3()); asyncio.run(rain()); asyncio.run(panel()); asyncio.run(series()); asyncio.run(public()); asyncio.run(backup())
 print('ISSUES', len(issues)); sys.exit(1 if issues else 0)

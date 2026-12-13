@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Coach VGC · en directo en Showdown
 // @namespace    https://jhidalgo17.github.io/coach-vgc/
-// @version      1.6.1
+// @version      1.7.0
 // @description  Records your Showdown battles and feeds them to Coach VGC: every game lands in your log, analysed.
 // @author       Coach VGC
 // @match        https://play.pokemonshowdown.com/*
@@ -18,6 +18,8 @@
  * (a panel on the right; the page gets narrower so nothing is covered) or in its own window. The app does all the reading.
  * The only thing it may send to Showdown is /savereplay when one of your games ends (the same as the
  * «Upload and share replay» button). That makes the replay public, so it is off until you turn it on with ⤴. It never plays for you.
+ * Optional backup: if this page's storage has a GitHub token (cvgc-gh) and a repository (cvgc-gh-repo, owner/name),
+ * each of your finished games is also saved there as repeticiones/<id>.json, even when the replay is private.
  */
 (function () {
   'use strict';
@@ -58,8 +60,38 @@
     if (rooms[room].length === from) return;
     cur = room; badge(true);
     sendRoom(room, from);
-    if (lines.some(l => /^\|(win|tie)(\||$)/.test(l))) autoReplay(room);
+    if (lines.some(l => /^\|(win|tie)(\||$)/.test(l))) { autoReplay(room); backup(room); }
   }
+  // optional: save each of your finished games in your own GitHub repository (token and repository set by you in this page's storage)
+  const backed = new Set(), slug = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function backup(room) {
+    const id = room.slice(7), L = rooms[room] || [], me = slug(myName());
+    if (backed.has(room) || !LS.get('cvgc-gh') || !/^[\w-]{1,120}$/.test(id)) return;
+    const pl = L.filter(l => l.startsWith('|player|')).map(l => l.split('|')), mine = pl.find(p => slug(p[3]) === me);
+    if (!me || !mine) return;   // only your own battles
+    backed.add(room);
+    const name = s => (pl.find(p => p[2] === s && p[3]) || [])[3] || '', tier = (L.find(l => l.startsWith('|tier|')) || '').slice(6);
+    const r = pl.filter(p => slug(p[3]) === me && p[5]).map(p => +p[5]).pop();
+    ghQueue(q => q.concat({ id, data: { id, format: tier, players: [name('p1'), name('p2')], uploadtime: Math.floor(Date.now() / 1000), rating: r || null, log: L.filter(l => !l.startsWith('|request|')).join('\n') } }));
+    ghFlush();
+  }
+  function ghQueue(f) { let q = []; try { q = JSON.parse(LS.get('cvgc-gh-q') || '[]'); } catch (e) {} q = f(Array.isArray(q) ? q : []).slice(-30); LS.set('cvgc-gh-q', JSON.stringify(q)); return q; }
+  let ghBusy = false;
+  async function ghFlush() {
+    const tok = LS.get('cvgc-gh'), repo = LS.get('cvgc-gh-repo') || '';
+    if (ghBusy || !tok || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return; ghBusy = true;
+    try {
+      for (const it of ghQueue(q => q)) {
+        const body = JSON.stringify({ message: 'Partida ' + it.id, content: btoa(unescape(encodeURIComponent(JSON.stringify(it.data)))) });
+        const res = await fetch(`https://api.github.com/repos/${repo}/contents/repeticiones/${it.id}.json`, { method: 'PUT', headers: { Authorization: 'Bearer ' + tok.trim(), Accept: 'application/vnd.github+json' }, body });
+        if (res.ok || res.status === 422) ghQueue(q => q.filter(x => x.id !== it.id));   // 422: already saved
+        else { console.warn('[Coach VGC] backup', res.status); break; }
+      }
+    } catch (e) { console.warn('[Coach VGC] backup', e); }
+    ghBusy = false;
+  }
+  setTimeout(ghFlush, 4000);   // games left over from a time without connection
+  window.addEventListener('online', ghFlush);
   // when your game ends, upload its replay (like Showdown's own button) so the daily review finds it
   const saved = new Set();
   function autoReplay(room) {
