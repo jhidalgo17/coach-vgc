@@ -662,6 +662,23 @@ function bestHit(att, def, F) {
   return best;
 }
 const minSpeedOf = s => { const f = sideForm(s); return Engine.stats(f.bs, Object.assign({}, s.sp, { spe: 0 }), 'hardy').spe; };
+// earlier games of this Bo3 (same six, last 3 hours) and this one so far, with species ids
+function seriesHist() {
+  const ids = S.opp.map(o => o.id).sort().join(), now = Date.now();
+  const past = S.fmt !== 'bo3' ? [] : S.log.filter(g => g.fmt === 'bo3' && (g.opp || []).slice().sort().join() === ids && now - (g.ts || 0) < 3 * 3600e3);
+  return { past, hists: past.map(g => g.hist || []).concat([S.play ? histIds(S.play.hist) : []]) };
+}
+function oppTend(id) {
+  const T = { n:0, np:0, t1:0, t1p:0, sw:0 };
+  seriesHist().hists.forEach(H => H.forEach(h => { if ((h.osw || []).includes(id)) T.sw++; const mv = h.o && h.o[id]; if (!mv) return;
+    const p = PROTECTS.includes(mv); T.n++; if (p) T.np++; if (h.t === 1) { T.t1++; if (p) T.t1p++; } }));
+  return T;
+}
+function seriesNote() {
+  const { past } = seriesHist(); if (!past.length) return '';
+  const leads = past.map(g => (g.oppLead || []).map(id => mon(id).es).join(' + ')).filter(Boolean);
+  return leads.length ? `<p class="small" style="margin:6px 0 0"><b>${esc(`${I18N.lang === 'en' ? 'In this series they led with' : 'En esta serie abrió con'}: ${leads.map((l, k) => `${l} (${I18N.lang === 'en' ? 'game' : 'partida'} ${past[k].game || k + 1})`).join('; ')}.`)}</b></p>` : '';
+}
 function playAdvice() {
   const P = S.play, F = adviceField(), out = { me:[], order:[], notes:[], likely:[] };
   const mine = P.me.map(i => i == null || P.ko['m' + i] ? null : { i, s: playSide('me', i) });
@@ -703,6 +720,11 @@ function playAdvice() {
     else if (mv.includes('trickroom') && !tr && all.filter(e => e.side === 'op').every(e => all.filter(z => z.side === 'me').every(z => z.v > e.v))) L = { kind:'support', mv:'trickroom', pProtect: 0 };
     else if (mv.includes('tailwind') && P.tw.op <= 0 && !tr) L = { kind:'support', mv:'tailwind', pProtect: 0 };
     if (endangered && mv.some(m => PROTECTS.includes(m)) && !P.lastOpProtect?.['o' + fx.j]) L.pProtect = mode === 'ahead' ? 0.5 : 0.4;
+    const T = oppTend(fx.s.id), canProt = mv.some(m => PROTECTS.includes(m)) || T.np > 0;   // what it has done in this Bo3
+    if (canProt && !P.lastOpProtect?.['o' + fx.j]) {
+      if (P.turn === 1 && T.t1 && T.t1p / T.t1 >= 0.5) { L.pProtect = Math.max(L.pProtect, 0.65); L.learn = `se protegió en el T1 ${T.t1p} de ${T.t1} veces`; }
+      else if (T.n >= 3 && T.np / T.n >= 0.34) { L.pProtect = Math.max(L.pProtect, Math.min(0.6, T.np / T.n)); L.learn = `se protege ${T.np} de ${T.n} turnos`; } }
+    if (T.sw >= 2) L.sw = T.sw;
     if (endangered && L.pProtect && L.kind === 'attack') L.alt = 'protect';
     if (P.lock['o' + fx.j]) L.locked = true; if (P.lastOpProtect['o' + fx.j]) L.prot2 = true;
     likely['o' + fx.j] = L; out.likely.push({ fx, L }); });
@@ -870,7 +892,7 @@ function renderPlay() {
       <p class="small mut" style="margin:0">Toca para cambiar: 1 toque = lo llevas, 2 = abre, 3 = quitar.</p>
       ${P.coach ? `<ul class="why">${why.map(w => `<li class="${w[0] === '+' ? 'g' : 'b'}">${esc(w[1])}</li>`).join('')}</ul>
       <div class="chips">${S.res.top.map((p, k) => `<button data-pplan="${k}" aria-pressed="${(S.chosen != null ? S.chosen : 0) === k}">Plan ${k + 1} · ${esc(p.tier.toLowerCase())}</button>`).join('')}</div>` : ''}
-      <button class="pri cta" data-pstart>Empezar la partida</button>`;
+      ${seriesNote()}<button class="pri cta" data-pstart>Empezar la partida</button>`;
     return;
   }
   if (P.step === 2) {
@@ -880,7 +902,7 @@ function renderPlay() {
     if (P.coach && !adv) advice = '<p class="small mut">Marca quién hay en el campo (los suyos y los tuyos) y te digo qué hacer.</p>';
     if (adv) { const M = adv.mode, nmT = i => esc(mon(S.team[i].id).es), nmO = j => esc(mon(S.opp[j].id).es);
       const modeTxt = M.mode === 'ahead' ? `Vas ganando (${M.myLeft} contra ${M.opLeft}): juega seguro, sin lecturas.` : M.mode === 'behind' ? `Vas perdiendo (${M.myLeft} contra ${M.opLeft}): la jugada segura no basta, busca la línea que gana.` : `Partida igualada (${M.myLeft} contra ${M.opLeft}): primero lo seguro, luego castiga su jugada más probable.`;
-      const likely = adv.likely.map(({ fx, L }) => `<span>${esc(mon(fx.s.id).es)}: ${L.kind === 'fakeout' ? `Sorpresa a ${L.target ? esc(mon(L.target.s.id).es) : 'uno de los tuyos'}` : L.kind === 'support' ? esc(mvEs(L.mv)) : L.mv ? `${esc(mvEs(L.mv))} a ${esc(mon(L.target.s.id).es)}` : '—'}${L.pProtect ? ' (o Protección)' : ''}${L.locked ? ' <em>· bloqueado por su objeto elegido</em>' : ''}${L.prot2 ? ' <em>· se acaba de proteger, difícil que repita</em>' : ''}</span>`).join(' · ');
+      const likely = adv.likely.map(({ fx, L }) => `<span>${esc(mon(fx.s.id).es)}: ${L.kind === 'fakeout' ? `Sorpresa a ${L.target ? esc(mon(L.target.s.id).es) : 'uno de los tuyos'}` : L.kind === 'support' ? esc(mvEs(L.mv)) : L.mv ? `${esc(mvEs(L.mv))} a ${esc(mon(L.target.s.id).es)}` : '—'}${L.pProtect ? ' (o Protección)' : ''}${L.locked ? ' <em>· bloqueado por su objeto elegido</em>' : ''}${L.prot2 ? ' <em>· se acaba de proteger, difícil que repita</em>' : ''}${L.learn ? ` <em>· ${esc(L.learn)}</em>` : ''}${L.sw ? ` <em>· ${esc(`ha cambiado ${L.sw} veces`)}</em>` : ''}</span>`).join(' · ');
       advice = `<div class="planbox"><p style="margin:0"><b>${esc(modeTxt)}</b></p>
         ${adv.myWin != null || adv.opWin != null ? `<p class="small" style="margin:4px 0 0">${adv.myWin != null ? `<span>Tu baza: ${nmT(adv.myWin)}, cuídala.</span>` : ''} ${adv.opWin != null ? (P.op.includes(adv.opWin) ? `<span>Su mayor amenaza: ${nmO(adv.opWin)}, quítala cuanto antes.</span>` : `<span>Su mayor amenaza: ${nmO(adv.opWin)} (aún no ha salido).</span>`) : ''}</p>` : ''}
         ${likely ? `<p class="small mut" style="margin:4px 0 0"><span>Lo más probable del rival:</span> ${likely}</p>` : ''}</div>
@@ -924,6 +946,7 @@ function playEvent(d) {
     Object.entries(P.tm).forEach(([k, mv]) => { if (mv) (k[0] === 'm' ? h.m : h.o)[k] = mv; });
     if (P.lvAdv) h.a = Object.assign({}, P.lvAdv); else if (adv) adv.me.forEach(a => { if (a && a.pick) h.a['m' + a.i] = a.pick.switchTo ? '>' + a.pick.switchTo.i : a.pick.mv; });
     deduceSpeeds(); if (Object.keys(P.ord).some(k => P.ord[k])) h.ord = Object.assign({}, P.ord);
+    if (P.osw && P.osw.length) { h.osw = P.osw.map(id => { const j = lvOpp(id); return j >= 0 ? 'o' + j : null; }).filter(Boolean); } P.osw = null;
     P.hist.push(h); P.lastProtect = {}; P.lastOpProtect = {};
     P.me.forEach(i => { if (i == null) return; const k = 'm' + i, u = P.tm[k], a = adv && adv.me.find(z => z && z.i === i);
       if (u ? PROTECTS.includes(u) : a && a.pick && a.pick.protect) P.lastProtect[k] = true;
@@ -945,7 +968,7 @@ function playEvent(d) {
 function histIds(hist) {
   const id = k => (k[0] === 'm' ? S.team : S.opp)[+k.slice(1)] ? (k[0] === 'm' ? S.team : S.opp)[+k.slice(1)].id : k;
   const map = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [id(k), v]));
-  return hist.map(h => ({ t: h.t, m: map(h.m), o: map(h.o), a: Object.fromEntries(Object.entries(h.a || {}).map(([k, v]) => [id(k), v[0] === '>' ? '>' + id('m' + v.slice(1)) : v])) }));
+  return hist.map(h => ({ t: h.t, m: map(h.m), o: map(h.o), osw: (h.osw || []).map(id), a: Object.fromEntries(Object.entries(h.a || {}).map(([k, v]) => [id(k), v[0] === '>' ? '>' + id('m' + v.slice(1)) : v])) }));
 }
 function logResult(res, note) {
   const c = S.cur || curNew(), p = S.res && S.chosen != null ? S.res.top[S.chosen] : null;
@@ -1164,7 +1187,7 @@ function renderReplayOut() {
 }
 function rpMerge(g, A) {
   g.flags = A.flags.map(f => 'T' + f.turn + ' ' + f.text); g.rival = A.players[A.opp]; if (RP.link) g.replay = RP.link;
-  g.oppBrought = rpIds(A.oppBrought); g.oppLead = rpIds(A.oppLead); if (RP.diffTxt) g.coachDiff = RP.diffTxt; if (!g.res) g.res = A.won ? 'W' : 'L';
+  if (A.oppBrought.length) g.oppBrought = rpIds(A.oppBrought); if (A.oppLead.length) g.oppLead = rpIds(A.oppLead); if (RP.diffTxt) g.coachDiff = RP.diffTxt; if (!g.res) g.res = A.won ? 'W' : 'L';
   g.rpDone = true; if (RP.ai) g.ai = RP.ai; updateGame(g); renderLog();
 }
 async function aiReplay() {
@@ -1343,10 +1366,11 @@ function lvLine(st, line) {
   else if (t === 'teampreview') { st.pv = true; return 'preview'; }
   else if (t === 'switch' || t === 'drag' || t === 'replace') {
     const pos = p[1].slice(0, 3), sd = pos.slice(0, 2), m = lvMon(p[2].split(',')[0]); if (!m) return null;
+    const out = st.act[pos] && !st.ko[sd + ':' + st.act[pos]] ? st.act[pos] : null;
     if (st.act[pos]) delete st.bst[sd + ':' + st.act[pos]];   // stat stages go away on switching out
     st.nick[sd + p[1].slice(3)] = m.id; st.act[pos] = m.id; const k = sd + ':' + m.id; delete st.bst[k]; if (p[3]) st.hp[k] = lvHp(p[3]); st.ko[k] = false; delete st.spdMod[k];
     if (st.seen[sd] && !st.seen[sd].includes(m.id)) st.seen[sd].push(m.id); if (st.turn === 0 && st.lead[sd] && st.lead[sd].length < 2) st.lead[sd].push(m.id);
-    st.ev.push({ t:'switch', sd, id:m.id });
+    st.ev.push({ t:'switch', sd, id:m.id, out });
   }
   else if (t === 'move') { if (!/\[from\]/.test(line)) { const w = lvWho(st, p[1]); if (w) st.ev.push({ t:'move', sd:w.sd, id:w.id, mv:p[2] }); } }
   else if (t === '-damage' || t === '-heal' || t === '-sethp') { const w = lvWho(st, p[1]); if (w && p[2]) st.hp[w.k] = lvHp(p[2]); }
@@ -1354,11 +1378,11 @@ function lvLine(st, line) {
   else if (t === '-enditem' && !/\[eat\]|\[weaken\]/.test(line)) { const w = lvWho(st, p[1]); if (w) st.noItem[w.k] = true; }
   else if (t === 'detailschange' || t === '-mega') { const w = lvWho(st, p[1]); if (w && (t === '-mega' || /-Mega/.test(p[2]))) st.megas[w.sd] = w.id; }
   else if (t === '-boost' || t === '-unboost' || t === '-setboost') { const w = lvWho(st, p[1]), k = p[2];   // stat stages (Intimidate, Snarl, Stamina, Commander…)
-    if (w && LV_STATS.includes(k)) { const b = st.bst[w.k] = st.bst[w.k] || {}, n = +p[3] || 0; b[k] = Math.max(-6, Math.min(6, t === '-setboost' ? n : (b[k] || 0) + (t === '-boost' ? n : -n))); if (!b[k]) delete b[k]; if (k === 'spe') st.spdMod[w.k] = true; } }
+    if (w && LV_STATS.includes(k)) { const b = st.bst[w.k] = st.bst[w.k] || {}, n = +p[3] || 0; b[k] = Math.max(-6, Math.min(6, t === '-setboost' ? n : (b[k] || 0) + (t === '-boost' ? n : -n))); if (!b[k]) delete b[k]; if (k === 'spe' && st.spdMod[w.k] == null) st.spdMod[w.k] = st.ev.length; } }
   else if (t === '-clearboost') { const w = lvWho(st, p[1]); if (w) delete st.bst[w.k]; }
   else if (t === '-clearallboost') st.bst = {};
   else if (t === '-clearnegativeboost' || t === '-clearpositiveboost') { const w = lvWho(st, p[1]), b = w && st.bst[w.k]; if (b) Object.keys(b).forEach(k => { if (t === '-clearnegativeboost' ? b[k] < 0 : b[k] > 0) delete b[k]; }); }
-  else if (t === '-status' && p[2] === 'par') { const w = lvWho(st, p[1]); if (w) st.spdMod[w.k] = true; }
+  else if (t === '-status' && p[2] === 'par') { const w = lvWho(st, p[1]); if (w && st.spdMod[w.k] == null) st.spdMod[w.k] = st.ev.length; }
   else if (t === '-activate' && /Quick Claw|Quick Draw|After You|Quash|Instruct|Custap/.test(line)) st.noOrd = true;
   else if (t === '-sidestart' && /Tailwind/.test(p[2])) { st.tw[p[1].slice(0, 2)] = st.turn; st.noOrd = true; }
   else if (t === '-sideend' && /Tailwind/.test(p[2])) st.tw[p[1].slice(0, 2)] = null;
@@ -1406,10 +1430,13 @@ function lvMarks(st, me) {
   const P = S.play, first = {}; P.tm = {}; P.ord = {};
   st.ev.forEach((e, n) => { if (e.t !== 'move') return; const i = e.sd === me ? S.team.findIndex(t => t.id === e.id) : lvOpp(e.id); if (i < 0) return;
     const key = (e.sd === me ? 'm' : 'o') + i, mv = findMove(e.mv); if (!mv || !D.moves[mv] || P.tm[key]) return; P.tm[key] = mv; first[key] = n; });
-  if (st.noOrd) return;
   const op = me === 'p1' ? 'p2' : 'p1';
+  P.osw = st.ev.filter(e => e.t === 'switch' && e.sd === op && e.out).map(e => e.out);   // their switches this turn (for what they tend to do)
+  if (st.noOrd) return;
+  // Speed Boost, Icy Wind… only count if they came before the second mover acted; P.bst still has the stages the order was played with
+  const mod = (k, n) => st.spdMod[k] != null && st.spdMod[k] <= n;
   ordPairs().forEach(({ j, i, k }) => { const a = first['o' + j], b = first['m' + i]; if (a == null || b == null) return;
-    if (st.spdMod[op + ':' + S.opp[j].id] || st.spdMod[me + ':' + S.team[i].id]) return; P.ord[k] = a < b ? 'o' : 'm'; });
+    if (mod(op + ':' + S.opp[j].id, Math.max(a, b)) || mod(me + ':' + S.team[i].id, Math.max(a, b))) return; P.ord[k] = a < b ? 'o' : 'm'; });
 }
 // the field as Showdown has it now
 function lvApply(st, me, op) {
@@ -1469,7 +1496,7 @@ function lvCommit(st, kind) {
   P.lvRepl = null;
   if (P.step === 1 || (kind === 'turn' && n === 1)) { if (P.step === 1) playEvent({ pstart:'' }); }
   else if (P.step === 2) { lvMarks(st, me); playEvent({ pnext:'' }); }
-  st.ev = []; st.noOrd = false; if (kind === 'turn') st.turn = n;
+  st.ev = []; st.noOrd = false; st.spdMod = {}; if (kind === 'turn') st.turn = n;
   if (kind === 'end') return lvEnd(st, me, op);
   lvApply(st, me, op); lvSnap(); renderPlay(); save(); lvInfo();
 }

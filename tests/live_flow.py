@@ -160,9 +160,12 @@ async def bo3():
         qh = body[body.find('Qué hacer'):]; chk('Sorpresa' not in qh, 'no Fake Out into Queenly Majesty: ' + qh[:300])
         adv = body[body.find('Basculegion', body.find('Qué hacer')):]
         chk('Envite Acuático' in adv and 'Viraje' not in adv, 'locked Basculegion only offers Wave Crash')
+        await sd.evaluate("r => { window.__sent = []; PS.rooms = { [r]: { send: m => window.__sent.push(m) } }; }", room.replace('battle-', 'battle-'))
         await upto(lambda l: l.startswith('|win'))
         s = await st(); g = s['log'][-1] if s['log'] else {}
         chk(g.get('res') == 'W' and g.get('live') == 1 and len(g.get('hist', [])) == 4, f"Bo3 game saved {g.get('res')} {len(g.get('hist', []))}")
+        await sd.wait_for_timeout(1800)
+        chk(await sd.evaluate("window.__sent") == ['/savereplay'], 'your finished game uploads its replay once: ' + str(await sd.evaluate("window.__sent")))
         await b.close()
     chk(not errs, f'bo3 errors {errs}')
 
@@ -245,5 +248,42 @@ async def panel():
         await b.close()
     chk(not errs, f'panel errors {errs}')
 
-asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3()); asyncio.run(rain()); asyncio.run(panel())
+async def series():
+    """Jordi's Bo3 against Blaziken + Salamence: Speed Boost no longer hides who moved first (speed is deduced with
+    the stages it had), and game 2 remembers what they did in game 1 (both protected on turn 1, their lead)."""
+    log = open(os.path.join(ROOT, 'tests', 'fixtures', 'bo3_speed_g1.log'), encoding='utf8').read().strip().split('\n')
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES', service_workers='block')
+        await ctx.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
+        await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
+        errs = []
+        sd = await ctx.new_page(); sd.on('pageerror', lambda e: errs.append('SD ' + str(e))); await sd.goto(SD + '?u=KiriiRed'); await sd.wait_for_timeout(300)
+        async with ctx.expect_page() as pi: await sd.click('#cvgc-win')
+        app = await pi.value; app.on('pageerror', lambda e: errs.append('APP ' + str(e)))
+        await app.wait_for_load_state(); await app.wait_for_timeout(1800)
+        st = lambda: app.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2'))")
+        for g, room in enumerate(['battle-gen9championsvgc2026regmdbo3-2728320653', 'battle-gen9championsvgc2026regmdbo3-2728321297']):
+            lines = ['|init|battle'] + log
+            async def upto(pred):
+                while lines:
+                    l = lines.pop(0); await sd.evaluate("d => PS.receive(d)", '>' + room + '\n' + l)
+                    if pred(l): break
+                await app.wait_for_timeout(500)
+            if g == 0:
+                await upto(lambda l: l == '|turn|3')
+                s = await st(); bj = next(j for j, o in enumerate(s['opp']) if o['id'] == 'blaziken')
+                chk((s['play'].get('spd', {}).get(f'o{bj}') or {}).get('lo'), f"Speed Boost doesn't stop the speed read: Blaziken moved before Floette {s['play'].get('spd')}")
+                await upto(lambda l: l.startswith('|win'))
+            else:
+                await upto(lambda l: l.startswith('|showteam|p2'))
+                body = await app.inner_text('#playBody'); s = await st()
+                chk('En esta serie abrió con: Blaziken + Salamence (partida 1)' in body, 'game 2 step 1 shows their lead in game 1: ' + body[:600] + ' LOG ' + str([(g.get('fmt'), g.get('opp'), g.get('oppLead'), g.get('game')) for g in s['log']]))
+                await upto(lambda l: l == '|turn|1')
+                body = await app.inner_text('#playBody')
+                chk(body.count('se protegió en el T1 1 de 1 veces') == 2, 'game 2 turn 1 expects Protect from both: ' + body[body.find('Lo más probable'):][:300])
+        await b.close()
+    chk(not errs, f'series errors {errs}')
+
+asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3()); asyncio.run(rain()); asyncio.run(panel()); asyncio.run(series())
 print('ISSUES', len(issues)); sys.exit(1 if issues else 0)
