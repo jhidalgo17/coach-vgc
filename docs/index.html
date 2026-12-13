@@ -99,6 +99,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
   <button role="tab" data-g="prep" data-view="calc" aria-selected="false">Daño</button>
   <button role="tab" data-g="prep" data-view="teams" aria-selected="false">Equipos</button>
   <button role="tab" data-g="review" data-view="replays" aria-selected="false">Repeticiones</button>
+  <button role="tab" data-g="review" data-view="stats" aria-selected="false">Estadísticas</button>
   <button role="tab" data-g="review" data-view="log" aria-selected="false">Registro</button>
   <button role="tab" data-g="prep" data-view="team" aria-selected="false">Mi equipo</button>
 </div></div>
@@ -266,6 +267,22 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .log td,.log th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;font-size:14px;vertical-align:middle}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
 </style>
+<style>
+.st-f{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}.st-f label{flex:1 1 140px}
+.st-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.st-k div{border:1px solid var(--line);border-radius:12px;padding:10px}.st-k b{font:700 28px "Barlow Condensed";display:block}
+.st-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.st-t{width:100%;border-collapse:collapse}.st-t td,.st-t th{border-bottom:1px solid var(--line);padding:4px;text-align:left;font-size:14px;vertical-align:middle}.st-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-t tr[data-stf]{cursor:pointer}.st-t tr[data-stf]:hover{background:var(--pan)}
+.st-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:60px}.st-bar i{display:block;height:100%;background:var(--ok)}
+.st-sp{display:inline-flex;vertical-align:middle;margin-right:4px}.st-t td:first-child{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.st-set{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}
+</style>
+<section class="view band" id="v-stats" hidden><div class="wrap">
+  <div class="lbl"><h2>Tus estadísticas</h2></div>
+  <p class="small mut">Salen de tu registro: las partidas que apuntas, las que llegan en directo desde Showdown y las repeticiones que guardas. Toca una fila para filtrar por ella.</p>
+  <div class="st-f" id="stF"></div>
+  <div id="stOut"></div>
+</div></section>
 <section class="view band" id="v-log" hidden><div class="wrap">
   <div class="lbl"><h2>Tu registro real</h2><div style="display:flex;gap:8px"><button id="copyLog" title="Copia el registro como texto">Copiar registro</button><button id="wipe">Borrar</button></div></div>
   <p class="small" id="sendInfo" style="margin:6px 0 0"></p>
@@ -316,7 +333,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
 </div></footer>
 </main>
 <dialog id="play" aria-label="Ayudante de partida"><div class="phd"><div><b id="playStep">Paso 1 de 3</b></div>
-  <div class="seg lite sm" role="group" aria-label="Modo"><button data-pcoach="1" aria-pressed="true">Con consejos</button><button data-pcoach="0" aria-pressed="false">Solo apuntar</button></div>
+  <div class="seg lite sm" role="group" aria-label="Modo" id="pcoachSeg"><button data-pcoach="1" aria-pressed="true">Con consejos</button><button data-pcoach="0" aria-pressed="false">Solo apuntar</button></div>
   <button class="x" id="playClose" aria-label="Cerrar">✕</button></div><div id="playBody" class="pbd"></div></dialog>
 <dialog id="pasteDlg"><form method="dialog" style="display:grid;gap:10px;min-width:min(520px,86vw)"><h3 style="margin:0">Hoja del rival</h3>
 <p class="small mut" style="margin:0">Pega su equipo en formato Showdown (o el enlace de su pokepaste) o en el de Champions. Cargo sus seis con objeto, habilidad y movimientos reales, y el coach y la calculadora dejan de suponer.</p>
@@ -413,7 +430,7 @@ function renderHeader() {
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
   $$('[data-fmt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fmt === S.fmt)));
   S.helper = true;
-  const grp = ['replays','log'].includes(S.view) ? 'review' : 'prep'; if (grp === 'prep') S.lastPrep = S.view; else S.lastRev = S.view;
+  const grp = ['replays','stats','log'].includes(S.view) ? 'review' : 'prep'; if (grp === 'prep') S.lastPrep = S.view; else S.lastRev = S.view;
   $$('[data-group]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.group === grp)));
   $$('.subtabs [data-view]').forEach(b => { b.hidden = b.dataset.g !== grp; b.setAttribute('aria-selected', String(b.dataset.view === S.view)); });
   $$('.view').forEach(v => v.hidden = v.id !== 'v-' + S.view);
@@ -557,8 +574,10 @@ const PROTECTS = ['protect','detect','spikyshield','kingsshield','banefulbunker'
 const REDIRECT = ['followme','ragepowder'];
 const WEATHER_AB = { drought:'Sun', drizzle:'Rain', sandstream:'Sand', snowwarning:'Snow', megasol:'Sun' }, TERRAIN_AB = { grassysurge:'Grassy', psychicsurge:'Psychic', electricsurge:'Electric', mistysurge:'Misty' };
 const SPEED_AB = { chlorophyll:'Sun', swiftswim:'Rain', sandrush:'Sand', slushrush:'Snow' };
-const playNew = () => ({ step:1, turn:1, coach:true, me:[null, null], op:[null, null], hp:{}, ko:{}, onField:{}, lastProtect:{}, seen:[], myMega:false, opMega:null, tw:{ me:0, op:0 }, tr:0, weather:'', terrain:'', fieldAuto:true, used:{}, tm:{}, lastOpProtect:{}, lock:{}, hist:[], ord:{}, spd:{} });
-const playFix = P => { ['tm','lastOpProtect','lock','ord','spd'].forEach(k => { P[k] = P[k] || {}; }); P.hist = P.hist || []; return P; };
+// The turn-by-turn helper lives only in the private version (claude.ai); the public site logs the game and analyses it afterwards.
+const TURN_HELP = typeof window.claude !== 'undefined' || (() => { try { return localStorage.getItem('coach-turnhelp') === '1'; } catch (e) { return false; } })();
+const playNew = () => ({ step:1, turn:1, coach:TURN_HELP, me:[null, null], op:[null, null], hp:{}, ko:{}, onField:{}, lastProtect:{}, seen:[], myMega:false, opMega:null, tw:{ me:0, op:0 }, tr:0, weather:'', terrain:'', fieldAuto:true, used:{}, tm:{}, lastOpProtect:{}, lock:{}, hist:[], ord:{}, spd:{} });
+const playFix = P => { if (!TURN_HELP) P.coach = false; ['tm','lastOpProtect','lock','ord','spd'].forEach(k => { P[k] = P[k] || {}; }); P.hist = P.hist || []; return P; };
 // moves the opponent has shown in this game (marked turn by turn)
 const revealed = key => { const P = S.play, s = new Set(); P.hist.forEach(h => h.o && h.o[key] && s.add(h.o[key])); if (key[0] === 'o' && P.tm[key]) s.add(P.tm[key]); return [...s].filter(m => D.moves[m]); };
 function playSide(side, idx) {
@@ -928,7 +947,7 @@ function renderPlay() {
 }
 function playEvent(d) {
   const P = playFix(S.play);
-  if (d.pcoach !== undefined) { P.coach = d.pcoach === '1'; }
+  if (d.pcoach !== undefined) { P.coach = TURN_HELP && d.pcoach === '1'; }
   else if (d.pplan !== undefined) { S.chosen = +d.pplan; const p = S.res.top[S.chosen]; S.cur.brought = [...p.L, ...p.back].map(i => S.team[i].id); S.cur.lead = p.L.map(i => S.team[i].id); renderPreview(); }
   else if (d.pstart !== undefined) { P.step = 2; P.turn = 1; const lead = S.cur.lead.map(id => S.team.findIndex(t => t.id === id)).filter(i => i >= 0); P.me = [lead[0] ?? null, lead[1] ?? null]; P.op = [null, null]; }
   else if (d.pslot) { const [side, k, x] = d.pslot.split(':'); const prev = P[side][+k]; P[side][+k] = +x; P.swap = null; const key = (side === 'me' ? 'm' : 'o') + x; if (prev !== +x) P.onField[key] = 0;
@@ -1185,8 +1204,9 @@ function renderReplayOut() {
     ${!A.won ? `<p class="small" style="margin-top:10px">Causa probable según los datos: <b>${esc(A.cause)}</b>. Revísala tú: el log no ve tus intenciones.</p>` : ''}
     <div class="res" style="margin-top:10px">${RP.demo ? '' : LG ? (LG.rpDone ? '<span class="small mut">Ya está unida a tu partida del registro.</span>' : `<button class="pri" id="rpSave">${esc(`Añadir a mi partida del ${LG.date}`)}</button>`) : '<button class="pri" id="rpSave">Guardar en mi registro</button>'}${sampler ? '<button id="rpAI">Analizar con Claude</button>' : ''}</div><div id="rpAIout"></div>`;
 }
+const rpExtra = (R, A) => { const o = { rival: A.players[A.opp], ots: !!(R.sheet[A.opp] && R.sheet[A.opp].length) }; if (R.ratings && R.ratings[A.me]) o.elo = R.ratings[A.me]; return o; };
 function rpMerge(g, A) {
-  g.flags = A.flags.map(f => 'T' + f.turn + ' ' + f.text); g.rival = A.players[A.opp]; if (RP.link) g.replay = RP.link;
+  g.flags = A.flags.map(f => 'T' + f.turn + ' ' + f.text); Object.assign(g, rpExtra(RP.R, A)); if (RP.link) g.replay = RP.link;
   if (A.oppBrought.length) g.oppBrought = rpIds(A.oppBrought); if (A.oppLead.length) g.oppLead = rpIds(A.oppLead); if (RP.diffTxt) g.coachDiff = RP.diffTxt; if (!g.res) g.res = A.won ? 'W' : 'L';
   g.rpDone = true; if (RP.ai) g.ai = RP.ai; updateGame(g); renderLog();
 }
@@ -1209,6 +1229,62 @@ function renderLog() {
     <td data-l="Causa">${g.res === 'L' ? `<select data-cause="${esc(g.gid)}" aria-label="Causa"><option value="">—</option>${['equipo','vista previa','juego','suerte'].map(x => `<option value="${x}"${g.cause === x ? ' selected' : ''}>${x}</option>`).join('')}</select>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Elige un plan, juega y marca el resultado, o guarda una repetición.</td></tr>';
 }
 
+/* ---------- stats (dashboard) ---------- */
+const ST = { res:'', lead:'', opp:'', elo:'', fmt:'', ots:'' };
+const pairKey = a => (a || []).slice(0, 2).slice().sort().join('+');
+const gOts = g => g.ots != null ? g.ots : g.fmt === 'bo3' && g.mode === 'showdown';
+// Bo3 sets: consecutive Bo3 games against the same six (and the same player when known), within 3 hours
+function bo3Sets(games) {
+  const sets = []; let cur = null;
+  games.filter(g => g.fmt === 'bo3').slice().sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(g => {
+    const six = (g.opp || []).slice().sort().join();
+    if (cur && cur.six === six && (!g.rival || !cur.rival || g.rival === cur.rival) && (g.ts || 0) - cur.last < 3 * 3600e3 && cur.games.length < 3 && cur.w < 2 && cur.l < 2) { cur.games.push(g); }
+    else { cur = { six, rival: g.rival || '', games: [g], w: 0, l: 0 }; sets.push(cur); }
+    cur.last = g.ts || 0; if (g.res === 'W') cur.w++; else if (g.res === 'L') cur.l++; if (g.rival) cur.rival = g.rival; });
+  return sets;
+}
+function renderStats() {
+  const WL = I18N.lang === 'en' ? ['W', 'L'] : ['V', 'D'];
+  const all = S.log.filter(g => g.res === 'W' || g.res === 'L');
+  const leads = [...new Set(all.map(g => pairKey(g.lead)).filter(Boolean))], opps = [...new Set(all.flatMap(g => g.opp || []))].sort((a, b) => mon(a).es.localeCompare(mon(b).es));
+  const sel = (k, lbl, opts) => `<label>${lbl}<select data-stk="${k}"><option value="">Todas</option>${opts.map(([v, t]) => `<option value="${esc(v)}"${ST[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const pairNm = k => k.split('+').map(id => mon(id).es).join(' + ');
+  $('#stF').innerHTML = sel('res', 'Resultado', [['W', 'Victorias'], ['L', 'Derrotas']]) + sel('fmt', 'Formato', [['bo1', 'Bo1'], ['bo3', 'Bo3']]) + sel('ots', 'Hojas', [['1', 'Abiertas (OTS)'], ['0', 'Cerradas (CTS)']])
+    + sel('lead', 'Tu lead', leads.map(k => [k, pairNm(k)])) + sel('opp', 'Pokémon rival', opps.map(id => [id, mon(id).es]))
+    + `<label>ELO mínimo<input data-stk="elo" type="number" inputmode="numeric" min="0" step="50" value="${esc(ST.elo)}" placeholder="—"></label>${Object.values(ST).some(Boolean) ? '<button id="stClear">Quitar filtros</button>' : ''}`;
+  const G = all.filter(g => (!ST.res || g.res === ST.res) && (!ST.fmt || g.fmt === ST.fmt) && (!ST.ots || String(+gOts(g)) === ST.ots) && (!ST.lead || pairKey(g.lead) === ST.lead)
+    && (!ST.opp || (g.opp || []).includes(ST.opp)) && (!ST.elo || (g.elo || 0) >= +ST.elo));
+  if (!G.length) { $('#stOut').innerHTML = `<div class="empty">${all.length ? 'Ninguna partida con estos filtros.' : 'Aún no hay partidas en tu registro. Juega con el script de Showdown, guarda repeticiones o apunta tus partidas, y aquí verás tus números.'}</div>`; return; }
+  const pc = (w, n) => n ? Math.round(100 * w / n) + ' %' : '—', wr = a => ({ n: a.length, w: a.filter(g => g.res === 'W').length });
+  const t = wr(G), o = wr(G.filter(gOts)), c = wr(G.filter(g => !gOts(g)));
+  const seq = G.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0)); let streak = 0, best = 0, run = 0;
+  seq.forEach(g => { run = g.res === 'W' ? run + 1 : 0; best = Math.max(best, run); });
+  for (let k = seq.length - 1; k >= 0 && seq[k].res === seq[seq.length - 1].res; k--) streak++;
+  const elos = seq.filter(g => g.elo), elo = elos.length ? elos[elos.length - 1].elo : null, eloD = elos.length > 1 ? elo - elos[0].elo : 0;
+  const kpi = (v, l, sub) => `<div><span class="small mut">${l}</span><b>${v}</b>${sub ? `<span class="small mut">${sub}</span>` : ''}</div>`;
+  let h = `<div class="st-k">${kpi(pc(t.w, t.n), 'Victorias', `${t.w}-${t.n - t.w} en ${t.n}`)}${kpi(pc(o.w, o.n), 'Con hojas abiertas', `${o.w}-${o.n - o.w}`)}${kpi(pc(c.w, c.n), 'Con hojas cerradas', `${c.w}-${c.n - c.w}`)}`
+    + kpi(`${streak} ${seq[seq.length - 1].res === 'W' ? WL[0] : WL[1]}`, 'Racha actual', `mejor: ${best} victorias`) + (elo ? kpi(elo, 'ELO', eloD ? `${eloD > 0 ? '+' : ''}${eloD} desde la primera` : '') : '') + `</div>`;
+  // tables: rows with games, record, win % bar; a row can set a filter
+  const table = (title, rows, key, note) => !rows.length ? '' : `<div class="card"><h3 style="margin:0 0 6px">${title}</h3>${note ? `<p class="small mut" style="margin:0 0 6px">${note}</p>` : ''}<table class="st-t"><tbody>${rows.map(r => `<tr${key ? ` data-stf="${key}:${esc(r.k)}"` : ''}><td>${r.html}</td><td class="n">${r.w}-${r.n - r.w}</td><td class="n">${pc(r.w, r.n)}</td><td><div class="st-bar"><i style="width:${Math.round(100 * r.w / r.n)}%"></i></div></td></tr>`).join('')}</tbody></table></div>`;
+  const group = (keyOf, many) => { const m = new Map(); G.forEach(g => (many ? keyOf(g) : [keyOf(g)]).forEach(k => { if (!k) return; const e = m.get(k) || { k, n: 0, w: 0 }; e.n++; if (g.res === 'W') e.w++; m.set(k, e); })); return [...m.values()]; };
+  const sprs = ids => `<span class="st-sp">${ids.map(id => spr(id, 28)).join('')}</span>`;
+  const L = group(g => pairKey(g.lead)).sort((a, b) => b.n - a.n).slice(0, 8).map(r => Object.assign(r, { html: sprs(r.k.split('+')) + ' <span class="small">' + esc(pairNm(r.k)) + '</span>' }));
+  const bestL = group(g => pairKey(g.lead)).filter(r => r.n >= 3).sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 3).map(r => Object.assign(r, { html: sprs(r.k.split('+')) + ' <span class="small">' + esc(pairNm(r.k)) + '</span>' }));
+  const M = group(g => g.oppBrought && g.oppBrought.length ? g.oppBrought : g.opp, true).filter(r => r.n >= 2).map(r => Object.assign(r, { html: sprs([r.k]) + ' <span class="small">' + esc(mon(r.k).es) + '</span>' }));
+  const good = M.slice().sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 6), bad = M.slice().sort((a, b) => a.w / a.n - b.w / b.n || b.n - a.n).slice(0, 6);
+  const R = group(g => g.rival).sort((a, b) => b.n - a.n).slice(0, 8).map(r => Object.assign(r, { html: esc(r.k) }));
+  const F = group(g => (g.plan || []).slice().sort().join('+')).filter(r => r.k).sort((a, b) => b.n - a.n).slice(0, 5).map(r => Object.assign(r, { html: sprs(r.k.split('+')) }));
+  h += `<div class="st-g">${table('Tus leads más jugados', L, 'lead')}${table('Tus leads que mejor funcionan', bestL, 'lead', 'Con 3 partidas o más.')}`
+    + table('Matchups buenos', good, 'opp', 'Pokémon rivales que trajeron a la partida (2 partidas o más).') + table('Matchups malos', bad, 'opp', 'Los que más te cuestan: prepara un plan contra ellos.')
+    + table('Rivales que más te encuentras', R, '') + table('Tus cuatro más usados', F, '') + `</div>`;
+  // Bo3 by sets
+  const sets = bo3Sets(G);
+  const done = sets.filter(x => x.w === 2 || x.l === 2);   // only finished sets count; a set with games missing from the log is listed but not counted
+  if (sets.length) { const g1w = done.filter(x => x.games[0].res === 'W'), g1l = done.filter(x => x.games[0].res === 'L'), won = x => x.w === 2;
+    h += `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">Bo3 por sets</h3><div class="st-k">${kpi(pc(done.filter(won).length, done.length), 'Sets ganados', `${done.filter(won).length} de ${done.length}`)}${kpi(pc(g1w.length, done.length), 'Ganas la G1', '')}${kpi(pc(g1w.filter(won).length, g1w.length), 'Cierras tras ganar la G1', `${g1w.filter(won).length} de ${g1w.length}`)}${kpi(pc(g1l.filter(won).length, g1l.length), 'Remontas tras perder la G1', `${g1l.filter(won).length} de ${g1l.length}`)}</div>`
+      + sets.slice(-8).reverse().map(x => `<div class="st-set"><b style="color:${won(x) ? 'var(--ok)' : x.l === 2 ? 'var(--bad)' : 'var(--mut)'}">${x.w}-${x.l}</b>${x.rival ? `<span class="small">${esc(x.rival)}</span>` : ''}<span style="display:flex">${x.six.split(',').map(id => spr(id, 24)).join('')}</span><span class="small mut">${x.games.map(g => (g.res === 'W' ? WL[0] : WL[1])).join(' · ')} · ${esc(x.games[0].date || '')}</span></div>`).join('') + `</div>`; }
+  $('#stOut').innerHTML = h;
+}
 /* ---------- my team ---------- */
 const sixKey = mons => mons.map(x => x.id).sort().join(',');
 function renderMyCode() {
@@ -1423,8 +1499,10 @@ function lvSetup(st, me, op) {
   lvOppSheet(st, op);
   if (st.names[me]) S.sdName = st.names[me];
   S.megaUsed = null; S.cur = curNew(); S.cur.start = Date.now(); S.view = 'preview';
-  renderAll(); S.play = playNew(); S.play.lv = { room: st.room }; openPlay();
+  renderAll(); S.play = playNew(); S.play.lv = { room: st.room }; lvOpen();
 }
+// the private version opens the helper; the public one just records (the game is in Review when it ends)
+function lvOpen() { if (TURN_HELP) return openPlay(); if (!S.cur) S.cur = curNew(); renderPlay(); save(); }
 // what was played this turn: moves used and, for same-priority pairs, who moved first (skipped if anyone's Speed was changed)
 function lvMarks(st, me) {
   const P = S.play, first = {}; P.tm = {}; P.ord = {};
@@ -1488,7 +1566,7 @@ function lvCommit(st, kind) {
   const me = st.me || who(st.myName) || who(S.sdName) || '';
   if (!me) { lvInfo('Partida de otros jugadores: solo apunto las tuyas.'); return; }
   st.me = me; const op = me === 'p1' ? 'p2' : 'p1';
-  if (kind === 'sheet' && S.play && S.play.lv && S.play.lv.room === st.room && S.play.step === 1) { lvMyTeam(st, me); lvOppSheet(st, op); S.cur.brought = []; S.cur.lead = []; S.chosen = null; renderAll(); openPlay(); return lvInfo(); }
+  if (kind === 'sheet' && S.play && S.play.lv && S.play.lv.room === st.room && S.play.step === 1) { lvMyTeam(st, me); lvOppSheet(st, op); S.cur.brought = []; S.cur.lead = []; S.chosen = null; renderAll(); lvOpen(); return lvInfo(); }
   if (kind === 'preview' || kind === 'sheet' || !S.play || !S.play.lv || S.play.lv.room !== st.room) { lvSetup(st, me, op); if (kind === 'preview' || kind === 'sheet') return lvInfo(); }
   const P = playFix(S.play), n = st.next || st.turn + 1;
   if (st.team0 && st.teamFrom !== 'req' && !P.hist.length) { lvMyTeam(st, me); analyse(); }
@@ -1576,11 +1654,14 @@ function lvShareBar() {
 
 /* ---------- events ---------- */
 function bind() {
+  document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.stk; if (k == null) return; ST[k] = e.target.value; renderStats(); });
+  document.addEventListener('click', e => { if (e.target.id === 'stClear') { Object.keys(ST).forEach(k => { ST[k] = ''; }); renderStats(); return; }
+    const r = e.target.closest('[data-stf]'); if (!r) return; const [k, v] = r.dataset.stf.split(/:(.*)/s); ST[k] = ST[k] === v ? '' : v; renderStats(); window.scrollTo({ top: $('#v-stats').offsetTop - 60, behavior: 'smooth' }); });
   $$('[data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; renderHeader(); save(); });
   $$('[data-fmt]').forEach(b => b.onclick = () => { S.fmt = b.dataset.fmt; renderHeader(); renderPreview(); renderTeams(); save(); });
   $$('[data-group]').forEach(b => b.onclick = () => { const v = b.dataset.group === 'prep' ? (S.lastPrep || 'preview') : (S.lastRev || 'log'); $(`.subtabs [data-view="${v}"]`).click(); });
   $('#playClose').onclick = () => $('#play').close();
-  $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'team') renderTeam(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
+  $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'stats') renderStats(); if (S.view === 'team') renderTeam(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
   $('#oppPaste').onclick = () => { $('#oppErr').textContent = ''; $('#pasteDlg').showModal(); $('#oppTxt').focus(); };
   $('#oppLoad').onclick = async e => { e.preventDefault(); let txt = $('#oppTxt').value; if (!txt.trim()) return;
     try { txt = await pasteText(txt); } catch (err) { $('#oppErr').textContent = err.message; return; }
@@ -1670,7 +1751,7 @@ function bind() {
     if (e.target.id === 'rpAI') aiReplay();
     if (e.target.id === 'rpSave' && RP && RP.A && RP.lg) { rpMerge(RP.lg, RP.A); renderReplayOut(); toast('Análisis añadido a tu partida'); return; }
     if (e.target.id === 'rpSave' && RP && RP.A) { const A = RP.A, ids = rpIds;
-      saveGame({ gid: gidNew(), ts: Date.now(), date: dateStr(), mode:'showdown', fmt:S.fmt, game:1, opp: ids(A.oppTeam), plan: ids(A.myBrought), lead: ids(A.myLead), tier:'—', res: A.won ? 'W' : 'L', cause: A.won ? '' : A.cause, src:'replay', rival: A.players[A.opp], flags: A.flags.map(f => 'T' + f.turn + ' ' + f.text), ai: RP.ai || '' });
+      saveGame(Object.assign({ gid: gidNew(), ts: Date.now(), date: dateStr(), mode:'showdown', fmt: /bo3/i.test(RP.R.format || '') ? 'bo3' : S.fmt, game:1, opp: ids(A.oppTeam), oppBrought: ids(A.oppBrought), oppLead: ids(A.oppLead), plan: ids(A.myBrought), lead: ids(A.myLead), tier:'—', res: A.won ? 'W' : 'L', cause: A.won ? '' : A.cause, src:'replay', flags: A.flags.map(f => 'T' + f.turn + ' ' + f.text), ai: RP.ai || '' }, rpExtra(RP.R, A), RP.link ? { replay: RP.link } : {}));
       e.target.textContent = 'Guardado'; e.target.disabled = true; renderLog(); } });
   // Team preview timer (90 s): amber at 30 s, red at 10 s; buzzes the phone at 30, 10 and 0 where the Vibration API exists
   window.PT = { tm: null, left: 90 };
@@ -1687,7 +1768,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 const newGames = () => [0,1,2].map(() => ({ brought:[], lead:[], plan:null, res:null }));
-function renderAll() { renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
+function renderAll() { if (S.view === 'stats') setTimeout(renderStats); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
 
 (async () => {
   try { D = await (await fetch('data.json')).json(); } catch (e) { $('#plans').innerHTML = '<div class="empty">No se han podido cargar los datos. Recarga la página.</div>'; return; }
@@ -1699,6 +1780,7 @@ function renderAll() { renderHeader(); renderPreview(); renderTeams(); renderLog
   applyState(loadLocal()); LV.done = lvDone();
   S.game = Math.max(0, S.games.findIndex(g => !g.res)); if (S.games.every(g => g.res)) S.game = 2;
   if (typeof window.claude !== 'undefined') document.body.classList.add('inclaude');
+  if (!TURN_HELP) { document.body.classList.add('nohelp'); $('#pcoachSeg').hidden = true; }
   document.documentElement.style.setProperty('--sprites', `url(sprites.webp?v=${D.spv || D.rows})`);
   $('#sub').innerHTML = `<span class="desc">Vista previa, calculadora, equipos reales y análisis de repeticiones. </span>${esc(D.v)}`;
   $('#srcLine').textContent = `Uso y sets: ${D.src}. Equipos: ${D.teamsSrc.replace(/^Limitless: (.*)$/, '$1 (Limitless)')}. Regulación ${D.v}.`;

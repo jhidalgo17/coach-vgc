@@ -31,7 +31,12 @@ Es gratis, funciona en cualquier móvil u ordenador, no necesita cuenta y, una v
 <tr>
 <td width="50%" valign="top">
 
+### 📊 Tus estadísticas
+En Repasar → Estadísticas: % de victorias con y sin hojas abiertas, racha, ELO, tus leads más jugados y los que mejor funcionan, matchups buenos y malos por Pokémon rival, rivales que más te encuentras, tus cuatro más usados y el Bo3 por sets (sets ganados, cuánto ganas la G1, cuánto cierras tras ganarla y cuánto remontas tras perderla). Se filtra por resultado, formato, hojas, tu lead, un Pokémon rival o ELO mínimo, y tocando cualquier fila. Todo gratis y en tu navegador.
+
 ### 🎮 El ayudante de partida
+En la web pública, el ayudante apunta la partida (y en Showdown lo hace solo) y la analiza al acabar; los consejos turno a turno son de la versión privada.
+
 Añades los seis del rival y se abre un ayudante a pantalla completa. **Paso 1:** qué cuatro llevar y con quién abrir, con las dos o tres razones que importan. **Paso 2, cada turno:** tocas quién hay en el campo y cuánta vida tiene, y te dice qué hacer con cada uno de tus dos Pokémon, con la calculadora real, el orden de velocidad y las mecánicas (Campo Psíquico que bloquea la prioridad, Viento Afín, Espacio Raro, Protección cuando te van a debilitar…). **Paso 3:** victoria o derrota, directo a tu registro.
 
 Razona como un jugador fuerte, no solo como una calculadora: te dice si vas ganando o perdiendo (jugar seguro o arriesgar), cuál es tu baza y su mayor amenaza, qué hará con más probabilidad el rival (Sorpresa, Protección, Viento Afín…), prefiere la jugada que no te pueden castigar, marca las lecturas como lecturas, evita la doble Protección cuando vas por detrás y te propone cambiar a un compañero que aguante mejor el golpe. Piensa también en lo que tienen detrás: si pueden sacar a un Pokémon que cambia el clima (Pelipper contra tu sol), Intimidación o el combo Tatsugiri + Dondozo. En directo cuenta las subidas y bajadas de estadísticas (Firmeza, Comandante, Alarido…) y la Banda Focus.

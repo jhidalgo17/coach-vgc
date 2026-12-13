@@ -7,7 +7,7 @@ def chk(c,msg):
     if not c: issues.append(msg); print('FAIL',msg)
 async def main(scheme):
     async with async_playwright() as p:
-        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme=scheme,permissions=['clipboard-read','clipboard-write']); await ctx.add_init_script("localStorage.setItem('coach-lang','es')"); pg=await ctx.new_page()
+        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme=scheme,permissions=['clipboard-read','clipboard-write']); await ctx.add_init_script("localStorage.setItem('coach-turnhelp','1');localStorage.setItem('coach-lang','es')"); pg=await ctx.new_page()
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type':'text/css'}))  # offline-safe
         errs=[]; pg.on('pageerror',lambda e: errs.append('PE '+str(e))); pg.on('console',lambda m: errs.append('CE '+m.text) if m.type=='error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(1500)
