@@ -169,7 +169,7 @@ Load attacker and defender from your team or theirs, change nature, item, abilit
 |---|---|---|
 | Open the link → menu **⋮** → **Install app** (or *Add to Home screen*) | Open the link → **Share** → **Add to Home Screen** | Open the link → install icon in the address bar |
 
-Once installed it opens like an app and works offline. Your team and log are saved **only on your device**. The website at [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) spots your device and shows these steps, with a one-tap **Install** button where the browser allows it. If you already use the app on that device, the address takes you straight into it (add `?inicio` to see the website).
+Once installed it opens like an app and works offline. On phones the section tabs fit in one row and the menu stays at the bottom, within thumb reach. Your team and log are saved **only on your device**. The website at [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) spots your device and shows these steps, with a one-tap **Install** button where the browser allows it. If you already use the app on that device, the address takes you straight into it (add `?inicio` to see the website).
 
 ### ⚙️ Settings
 
