@@ -152,7 +152,7 @@ Load attacker and defender from your team or theirs, change nature, item, abilit
 - **Champions** can't export battle logs, so play it with **Play** (with advice or *Just log*), or add a game by hand here.
 
 #### Live (Showdown)
-1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser (on Android, use Firefox) and open [`live.user.js`](https://jhidalgo17.github.io/coach-vgc/live.user.js): Tampermonkey offers to install it.
+1. Open [the install page](https://jhidalgo17.github.io/coach-vgc/instalar.html). The easiest is the **one-click bookmark**: drag it to your bookmarks bar and click it on Showdown, free and nothing to install. There is also an extension (the `extension/` folder, or [the .zip](https://jhidalgo17.github.io/coach-vgc/coach-vgc-extension.zip) to load unpacked) and the [`live.user.js`](https://jhidalgo17.github.io/coach-vgc/live.user.js) script for Tampermonkey (on Android, use Firefox).
 2. Go to Showdown. A **Coach VGC** button appears at the bottom right: the coach docks on the right of Showdown, which gets narrower so nothing is covered. Drag its edge to resize, **›** hides it and **⧉** opens it in its own window. It stays open when you reload Showdown.
 3. Play. At team preview you get their six and your plans; every turn, who is on the field, HP, moves, move order, Tailwind, Trick Room, weather, terrain and Megas fill themselves in, and each turn's advice is kept. When the game ends it goes to your log and is analysed in Review (advice vs what you played), no replay needed.
 - If you open the window mid-game, it catches up. Your team is read from Showdown, with points and nature worked out from its stats.

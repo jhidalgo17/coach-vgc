@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coach VGC · Instalar en Showdown</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#16181d,#f1f1f2);--mut:light-dark(#5d6370,#a3a8b3);--pan:light-dark(#f2f3f5,#1c1e23);--line:light-dark(#dfe1e6,#2c2f36);--red:light-dark(#d7330f,#ff5a36)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:22px 16px}header a{color:#fff}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}h1{font-size:34px}h2{font-size:24px;margin-bottom:6px}
+.wrap{max-width:760px;margin:0 auto}main{padding:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}.card.rec{border:2px solid var(--red)}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--pan);margin-left:6px;vertical-align:middle}
+.rec .pill{background:var(--red);color:#fff}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}.mut{color:var(--mut)}small{font-size:14px}
+.bm{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;cursor:grab;margin:6px 0}
+.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid var(--line);color:inherit;text-decoration:none;margin:4px 6px 4px 0}
+kbd{font:13px ui-monospace,monospace;background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.lang{float:right;color:#fff;background:transparent;border:1px solid #fff8;border-radius:99px;padding:4px 12px;font:inherit;cursor:pointer}
+[data-l]{display:none}html[lang=es] [data-l=es],html[lang=en] [data-l=en]{display:revert}
+</style>
+</head>
+<body>
+<header><div class="wrap"><button class="lang" id="lang">EN</button>
+  <h1 data-l="es">Coach VGC en Showdown</h1><h1 data-l="en">Coach VGC on Showdown</h1>
+  <p data-l="es" style="margin:6px 0 0">Gratis y sin anuncios. Apunta tus combates de Showdown solo y te los deja analizados en <a href="./">Coach VGC</a>. Nunca juega por ti.</p>
+  <p data-l="en" style="margin:6px 0 0">Free, no ads. It records your Showdown battles by itself and leaves them analysed in <a href="./">Coach VGC</a>. It never plays for you.</p>
+</div></header>
+<main class="wrap">
+  <section class="card rec">
+    <h2><span data-l="es">1. Marcador de un clic</span><span data-l="en">1. One-click bookmark</span> <span class="pill" data-l="es">Recomendado</span><span class="pill" data-l="en">Recommended</span></h2>
+    <p data-l="es">Sin instalar nada. Vale en Chrome, Edge, Firefox, Opera y Brave de ordenador, y se actualiza solo.</p>
+    <p data-l="en">Nothing to install. Works in desktop Chrome, Edge, Firefox, Opera and Brave, and always up to date.</p>
+    <a class="bm" id="bm" href="#" title="Coach VGC">▶ Coach VGC</a>
+    <ol data-l="es">
+      <li>Muestra la barra de marcadores: <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>B</kbd> (en Mac, <kbd>⌘</kbd>+<kbd>Mayús</kbd>+<kbd>B</kbd>).</li>
+      <li><b>Arrastra</b> el botón rojo de arriba hasta la barra de marcadores.</li>
+      <li>Abre <a href="https://play.pokemonshowdown.com/" target="_blank" rel="noopener">Showdown</a> y pulsa el marcador <b>▶ Coach VGC</b>. Aparece el botón del coach. El marcador se pulsa cada vez que abres o recargas Showdown.</li>
+    </ol>
+    <ol data-l="en">
+      <li>Show the bookmarks bar: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (on Mac, <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>).</li>
+      <li><b>Drag</b> the red button above to your bookmarks bar.</li>
+      <li>Open <a href="https://play.pokemonshowdown.com/" target="_blank" rel="noopener">Showdown</a> and click the <b>▶ Coach VGC</b> bookmark. The coach button appears. Click the bookmark each time you open or reload Showdown.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2><span data-l="es">2. Extensión</span><span data-l="en">2. Extension</span></h2>
+    <p data-l="es">Se pone en marcha sola cada vez que abres Showdown. <span id="storeEs" class="mut">Pronto en las tiendas de complementos de Edge y Firefox (un clic). Mientras tanto, en Chrome, Edge o Brave:</span></p>
+    <p data-l="en">Starts by itself every time you open Showdown. <span id="storeEn" class="mut">Coming soon to the Edge and Firefox add-on stores (one click). Meanwhile, in Chrome, Edge or Brave:</span></p>
+    <ol data-l="es">
+      <li><a href="coach-vgc-extension.zip" download>Descarga la extensión</a> y descomprímela en una carpeta que no vayas a borrar.</li>
+      <li>Abre <kbd>chrome://extensions</kbd> (en Edge, <kbd>edge://extensions</kbd>) y activa el <b>Modo de desarrollador</b>.</li>
+      <li>Pulsa <b>Cargar descomprimida</b> y elige la carpeta. Listo.</li>
+    </ol>
+    <ol data-l="en">
+      <li><a href="coach-vgc-extension.zip" download>Download the extension</a> and unzip it into a folder you'll keep.</li>
+      <li>Open <kbd>chrome://extensions</kbd> (in Edge, <kbd>edge://extensions</kbd>) and turn on <b>Developer mode</b>.</li>
+      <li>Click <b>Load unpacked</b> and pick the folder. Done.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2><span data-l="es">3. Con Tampermonkey</span><span data-l="en">3. With Tampermonkey</span></h2>
+    <p data-l="es">Si ya usas <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener">Tampermonkey</a>, abre <a href="live.user.js">el script de Coach VGC</a> y pulsa «Instalar».</p>
+    <p data-l="en">If you already use <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener">Tampermonkey</a>, open <a href="live.user.js">the Coach VGC script</a> and click “Install”.</p>
+  </section>
+  <p class="mut"><small data-l="es">Qué hace: lee los mensajes de tus combates que Showdown ya muestra en pantalla y se los pasa a Coach VGC, que se abre acoplado a la derecha. Lo único que envía a Showdown es «subir repetición» al acabar cada partida tuya (se apaga con ⤴). Todo el código es abierto: <a href="https://github.com/jhidalgo17/coach-vgc">GitHub</a>.</small>
+  <small data-l="en">What it does: it reads the battle messages Showdown already shows you and passes them to Coach VGC, docked on the right. The only thing it sends to Showdown is “upload replay” when each of your games ends (turn it off with ⤴). All the code is open: <a href="https://github.com/jhidalgo17/coach-vgc">GitHub</a>.</small></p>
+</main>
+<script>
+// the bookmark loads the live script from this site, so it is always the latest version; it runs only once per page
+const SCRIPT = new URL('live.user.js', location.href).href;
+document.getElementById('bm').href = "javascript:(function(){if(window.__cvgcLive)return;var s=document.createElement('script');s.src='" + SCRIPT + "?v='+Date.now();document.body.appendChild(s)})()";
+document.getElementById('bm').addEventListener('click', e => { e.preventDefault(); alert0(); });
+function alert0() { const es = document.documentElement.lang === 'es'; document.getElementById('bm').textContent = es ? '↑ Arrástralo a la barra de marcadores' : '↑ Drag it to your bookmarks bar'; setTimeout(() => { document.getElementById('bm').textContent = '▶ Coach VGC'; }, 2500); }
+let lang = 'es'; try { lang = localStorage.getItem('coach-lang') || (/^es\b/i.test(navigator.language || '') ? 'es' : 'en'); } catch (e) {}
+const setLang = l => { document.documentElement.lang = l; document.getElementById('lang').textContent = l === 'es' ? 'EN' : 'ES'; try { localStorage.setItem('coach-lang', l); } catch (e) {} };
+setLang(lang); document.getElementById('lang').onclick = () => setLang(document.documentElement.lang === 'es' ? 'en' : 'es');
+</script>
+</body>
+</html>

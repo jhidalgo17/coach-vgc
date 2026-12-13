@@ -466,7 +466,6 @@
 "En directo:": "Live:",
 "instala": "install",
 "el script de Coach VGC para Showdown": "the Coach VGC script for Showdown",
-"(con Tampermonkey) y cada partida que juegues se apunta sola y aparece aquí analizada al terminar.": "(with Tampermonkey) and every game you play logs itself and shows up here analysed when it ends.",
 "Empate": "Tie",
 "Copiar para la privada": "Copy for the private version",
 "En tu versión privada: Repasar → Repeticiones, pégalo y pulsa «Analizar».": "In your private version: Review → Replays, paste it and press “Analyse”.",
@@ -578,7 +577,9 @@
 "Los demás puntos no cambian.": "Your other points stay the same.",
 "Los demás puntos no cambian. El rival lleva su objeto, habilidad y naturaleza más usados.": "Your other points stay the same. The opponent has its most used item, ability and nature.",
 "Puntos aplicados": "Points applied",
-"Objetivo": "Goal"
+"Objetivo": "Goal",
+"pon Coach VGC en Showdown": "put Coach VGC on Showdown",
+"(un marcador de un clic, gratis y sin instalar nada) y cada partida que juegues se apunta sola y aparece aquí analizada al terminar.": "(a one-click bookmark, free and nothing to install) and every game you play logs itself and shows up here analysed when it ends."
 },
 "patterns": [
 [
