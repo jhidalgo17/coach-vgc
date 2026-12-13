@@ -28,7 +28,8 @@ async def serve_sd(route):
 async def main(lang):
     lines = open(os.path.join(ROOT, 'tests', 'fixtures', 'live_battle.txt'), encoding='utf8').read().strip().split('\n')
     # chunks as the server sends them: up to team preview, then one chunk per turn
-    cut = [i for i, l in enumerate(lines) if l.startswith('|turn|') or l.startswith('|teampreview')]
+    # (Showdown sends your team preview |request| right after the |teampreview| update)
+    cut = [i for i, l in enumerate(lines) if l.startswith('|turn|') or (l.startswith('|request|') and '"teamPreview":true' in l)]
     chunks, a = [], 0
     for c in cut: chunks.append(lines[a:c + 1]); a = c + 1
     chunks.append(lines[a:])

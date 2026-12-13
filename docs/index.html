@@ -1268,7 +1268,7 @@ const LV_WEATHER = { SunnyDay:'Sun', DesolateLand:'Sun', RainDance:'Rain', Primo
 function lvLine(st, line) {
   if (st.split === 1) { st.split = 0; return null; } if (st.split === 2) st.split = 1;   // |split|: keep the exact line, drop the public copy
   const p = line.split('|').slice(1), t = p[0];
-  if (t === 'request') { try { const r = JSON.parse(p.slice(1).join('|')); if (r && r.side) { st.me = r.side.id; st.req = r; if (!st.team0) st.team0 = r.side.pokemon; } } catch (e) {} return null; }
+  if (t === 'request') { try { const r = JSON.parse(p.slice(1).join('|')); if (r && r.side) { st.me = r.side.id; st.req = r; if (!st.team0) st.team0 = r.side.pokemon; if (r.teamPreview && st.pv) return 'sheet'; } } catch (e) {} return null; }   // Showdown sends the request right after |teampreview|: re-read the teams
   if (t === 'split') { st.split = 2; return null; }
   st.log.push(line);
   if (t === 'player') { if (p[2]) st.names[p[1]] = p[2]; }
