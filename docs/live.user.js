@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Coach VGC · en directo en Showdown
 // @namespace    https://jhidalgo17.github.io/coach-vgc/
-// @version      1.1.0
+// @version      1.2.0
 // @description  Records your Showdown battles turn by turn and feeds them to Coach VGC: the helper fills itself in and the game lands in your log for review.
 // @author       Coach VGC
 // @match        https://play.pokemonshowdown.com/*
@@ -14,8 +14,8 @@
 /* How it works
  * Showdown sends each battle as text lines (its protocol). This script wraps the client's receive()
  * (PS.receive in the current client, app.receive in the old one), keeps the lines of every battle room
- * you are in (chat lines are dropped) and posts them with postMessage to Coach VGC, opened in a window
- * (recommended: your log stays the same as in the app) or in a side panel. The app does all the reading.
+ * you are in (chat lines are dropped) and posts them with postMessage to Coach VGC, docked inside Showdown
+ * (a panel on the right; the page gets narrower so nothing is covered) or in its own window. The app does all the reading.
  * It never sends anything to Showdown and never plays for you.
  */
 (function () {
@@ -24,8 +24,8 @@
   const APP_ORIGIN = new URL(APP).origin;
   const EN = !/^es\b/i.test(navigator.language || '');
   const T = EN
-    ? { btn: 'Coach VGC', win: 'Open the coach in a window', panel: 'Side panel', close: 'Close', rec: 'Recording', note: 'In the side panel the browser keeps the log apart from the app. Use the window to keep everything together.' }
-    : { btn: 'Coach VGC', win: 'Abrir el coach en una ventana', panel: 'Panel lateral', close: 'Cerrar', rec: 'Grabando', note: 'En el panel lateral el navegador guarda el registro aparte del de la app. Usa la ventana para tenerlo todo junto.' };
+    ? { btn: 'Coach VGC', win: 'Open the coach in its own window', panel: 'Open the coach next to the battle', hide: 'Hide the coach', resize: 'Drag to resize', rec: 'Recording' }
+    : { btn: 'Coach VGC', win: 'Abrir el coach en una ventana aparte', panel: 'Abrir el coach junto al combate', hide: 'Ocultar el coach', resize: 'Arrastra para cambiar el ancho', rec: 'Grabando' };
   const SKIP = /^\|(c|c:|chat|j|J|l|L|n|N|raw|html|uhtml|uhtmlchange|inactive|inactiveoff|t:|join|leave|name|notify|tempnotify|tempnotifyoff|title|gametype|gen|rated|rule|clearpoke|bigerror|debug|seed)?(\||$)/;
   const rooms = {}; // roomid -> lines
   let cur = '', peers = new Set(), win = null, frame = null;
@@ -71,32 +71,61 @@
     if (from < rooms[room].length || room !== d.room) sendRoom(room, from);
   });
 
-  // UI: a small button (bottom right) to open the coach in a window, or as a side panel
+  // UI: the coach docked inside Showdown (a panel on the right that makes the page narrower), or in its own window
   const css = document.createElement('style');
-  css.textContent = `#cvgc-bar{position:fixed;right:10px;bottom:10px;z-index:2147483646;display:flex;gap:6px;font:600 13px system-ui,sans-serif}
+  css.textContent = `html.cvgc-dock{position:relative!important;height:100%!important;width:calc(100% - var(--cvgc-w,420px))!important;overflow:hidden!important}
+html.cvgc-dock>body{height:100%!important}
+#cvgc-bar{position:fixed;right:10px;bottom:10px;z-index:2147483646;display:flex;gap:6px;font:600 13px system-ui,sans-serif}
 #cvgc-bar button{border:0;border-radius:999px;padding:8px 12px;background:#1f2937;color:#fff;cursor:pointer;box-shadow:0 2px 8px #0004}
-#cvgc-bar button.rec::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px;vertical-align:1px}
-#cvgc-panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);z-index:2147483645;background:#111;display:flex;flex-direction:column;box-shadow:-2px 0 12px #0006}
-#cvgc-panel header{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;color:#ddd;font:12px system-ui,sans-serif;gap:8px}
-#cvgc-panel header button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
-#cvgc-panel iframe{flex:1;border:0;width:100%;background:#fff}`;
+html.cvgc-dock #cvgc-bar{display:none}
+.cvgc-rec::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px;vertical-align:1px}
+#cvgc-panel{position:fixed;top:0;right:0;bottom:0;width:var(--cvgc-w,420px);z-index:2147483645;background:#111;display:flex;flex-direction:column;box-shadow:-2px 0 10px #0005}
+#cvgc-panel header{display:flex;align-items:center;gap:4px;padding:3px 6px;color:#ddd;font:600 12px system-ui,sans-serif;background:#1f2937}
+#cvgc-panel header span{flex:1}
+#cvgc-panel header button{background:none;border:0;color:#fff;font-size:15px;cursor:pointer;padding:2px 6px;border-radius:6px}
+#cvgc-panel header button:hover{background:#ffffff22}
+#cvgc-panel iframe{flex:1;border:0;width:100%;background:#fff}
+#cvgc-grip{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:ew-resize;z-index:1}
+#cvgc-panel.drag iframe{pointer-events:none}`;
   document.head.appendChild(css);
+  const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const root = document.documentElement;
+  let width = Math.max(320, Math.min(900, +LS.get('cvgc-w') || 420));
+  const setW = w => { width = Math.max(320, Math.min(Math.round(window.innerWidth * 0.7), w)); root.style.setProperty('--cvgc-w', width + 'px'); };
+  setW(width);
+  const relayout = () => { try { window.dispatchEvent(new Event('resize')); } catch (e) {} };
   const bar = document.createElement('div'); bar.id = 'cvgc-bar';
-  bar.innerHTML = `<button id="cvgc-win" title="${T.win}">${T.btn}</button><button id="cvgc-pan" title="${T.note}">${T.panel}</button>`;
+  bar.innerHTML = `<button id="cvgc-pan" title="${T.panel}">${T.btn}</button><button id="cvgc-win" title="${T.win}" aria-label="${T.win}">⧉</button>`;
   document.body.appendChild(bar);
-  function badge(on) { const b = document.getElementById('cvgc-win'); if (b) { b.classList.toggle('rec', on); b.textContent = on ? `${T.btn} · ${T.rec}` : T.btn; } }
-  document.getElementById('cvgc-win').onclick = () => {
+  function badge(on) {
+    rec = on;
+    document.querySelectorAll('#cvgc-pan, #cvgc-panel header span').forEach(b => { b.classList.toggle('cvgc-rec', on); b.textContent = on ? `${T.btn} · ${T.rec}` : T.btn; });
+  }
+  let rec = false;
+  function openWin() {
     if (win && !win.closed) { win.focus(); return; }
     win = window.open(APP, 'coachvgc', 'popup,width=440,height=920');
     if (win) peers.add(win);
-  };
-  document.getElementById('cvgc-pan').onclick = () => {
-    if (frame) { frame.remove(); frame = null; return; }
-    frame = document.createElement('div'); frame.id = 'cvgc-panel';
-    frame.innerHTML = `<header><span>${T.note}</span><button aria-label="${T.close}">×</button></header><iframe src="${APP}" allow="vibrate"></iframe>`;
-    document.body.appendChild(frame);
-    frame.querySelector('button').onclick = () => { frame.remove(); frame = null; };
-    peers.add(frame.querySelector('iframe').contentWindow);
-  };
+  }
+  function dock(on) {
+    LS.set('cvgc-open', on ? '1' : '');
+    if (!on) { if (frame) frame.style.display = 'none'; root.classList.remove('cvgc-dock'); relayout(); return; }
+    if (!frame) {
+      frame = document.createElement('div'); frame.id = 'cvgc-panel';
+      frame.innerHTML = `<div id="cvgc-grip" title="${T.resize}"></div><header><span>${T.btn}</span><button data-w title="${T.win}" aria-label="${T.win}">⧉</button><button data-x title="${T.hide}" aria-label="${T.hide}">›</button></header><iframe src="${APP}" allow="storage-access; clipboard-write"></iframe>`;
+      document.body.appendChild(frame);
+      frame.querySelector('[data-x]').onclick = () => dock(false);
+      frame.querySelector('[data-w]').onclick = () => { dock(false); openWin(); };
+      peers.add(frame.querySelector('iframe').contentWindow);
+      const grip = frame.querySelector('#cvgc-grip');
+      grip.onpointerdown = e => { e.preventDefault(); grip.setPointerCapture(e.pointerId); frame.classList.add('drag');
+        grip.onpointermove = m => setW(window.innerWidth - m.clientX);
+        grip.onpointerup = () => { grip.onpointermove = grip.onpointerup = null; frame.classList.remove('drag'); LS.set('cvgc-w', width); relayout(); }; };
+    }
+    frame.style.display = ''; root.classList.add('cvgc-dock'); badge(rec); relayout();
+  }
+  document.getElementById('cvgc-pan').onclick = () => dock(true);
+  document.getElementById('cvgc-win').onclick = openWin;
+  if (LS.get('cvgc-open')) dock(true);   // it stays open after reloading Showdown
   window.CVGC = { rooms, onData, hook }; // for tests and curious users
 })();

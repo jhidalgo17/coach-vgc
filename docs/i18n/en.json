@@ -476,7 +476,11 @@
 "Partidas en directo de Showdown: pega aquí lo que copiaste con «Copiar para la privada» en la web pública.": "Live Showdown games: paste here what you copied with “Copy for the private version” on the public site.",
 "Cuidado con Tatsugiri y Dondozo: si coinciden en el campo, Dondozo sube +2 en todo (Comandante) y a Tatsugiri no se le puede atacar. Si puedes, debilita a uno antes.": "Watch out for Tatsugiri and Dondozo: if they meet on the field, Dondozo gets +2 in every stat (Commander) and Tatsugiri can’t be hit. If you can, KO one of them first.",
 "Tatsugiri está dentro de Dondozo (Comandante): no se le puede atacar y Dondozo lleva +2 en todo. Céntrate en Dondozo.": "Tatsugiri is inside Dondozo (Commander): it can’t be hit and Dondozo has +2 in every stat. Focus Dondozo.",
-"tormenta de arena": "sandstorm"
+"tormenta de arena": "sandstorm",
+"Dentro de Showdown el navegador guarda tus datos aparte.": "Inside Showdown the browser keeps your data separately.",
+"Usar mi registro de la app": "Use my log from the app",
+"Tu navegador no lo ha permitido. Abre la app una vez en una pestaña normal y vuelve a probar, o usa la ventana aparte (⧉).": "Your browser didn’t allow it. Open the app once in a normal tab and try again, or use the separate window (⧉).",
+"Listo: usas el mismo registro que en la app.": "Done: you’re using the same log as in the app."
 },
 "patterns": [
 [

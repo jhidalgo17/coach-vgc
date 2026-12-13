@@ -357,14 +357,28 @@ const spSum = sp => SK.reduce((s, k) => s + (+sp[k] || 0), 0);
 
 /* ---------- persistence: account (db) with localStorage fallback ---------- */
 const LS = 'vgc-coach-md-v2';
+// docked inside Showdown the app is a cross-site frame and the browser gives it a separate storage;
+// with the browser's Storage Access permission it reads and writes the app's own (same log as in a tab)
+let store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+const EMBED = window.parent !== window && /[?&]live\b/.test(location.search);
+let storeShared = !EMBED;
+async function storeAccess(ask) {
+  if (!EMBED || !document.requestStorageAccess) return false;
+  try {
+    if (!ask) { const p = navigator.permissions ? await navigator.permissions.query({ name: 'storage-access' }).catch(() => null) : null; if (!p || p.state !== 'granted') return false; }
+    const h = await document.requestStorageAccess({ localStorage: true });   // Chrome hands back the shared storage; Firefox and Safari share window.localStorage
+    if (h && h.localStorage) store = h.localStorage; else store = window.localStorage;
+    storeShared = true; return true;
+  } catch (e) { return false; }
+}
 const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, sendReq:S.sendReq || null, cur:S.cur || null, megaUsed:S.megaUsed || null, play:S.play || null, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags], sheet:o.sheet || null})) });
 let saveT = null, saving = false;
-function save() { try { localStorage.setItem(LS, JSON.stringify(Object.assign(pack(), { log:S.log }))); } catch (e) {}
+function save() { try { store.setItem(LS, JSON.stringify(Object.assign(pack(), { log:S.log }))); } catch (e) {}
   if (!DB || !UID) return; clearTimeout(saveT); saveT = setTimeout(async () => { if (saving) return save(); saving = true; try { await DB.doc(`data/users/${UID}/state`).set(Object.assign(pack(), { updated: new Date().toISOString(), version: 2 })); } catch (e) { setSync('No se pudo guardar en tu cuenta; queda en este navegador.'); } saving = false; }, 900); }
 async function saveGame(g) { S.log.push(g); save(); if (!DB || !UID) return; try { await DB.doc(`data/users/${UID}/state`).collection('games').doc(g.gid).set(g); } catch (e) { setSync('Partida guardada solo en este navegador.'); } }
 async function updateGame(g) { save(); if (!DB || !UID) return; try { await DB.doc(`data/users/${UID}/state`).collection('games').doc(g.gid).set(g); } catch (e) {} }
 const setSync = t => { $('#sync').textContent = t; };
-function loadLocal() { try { return JSON.parse(localStorage.getItem(LS) || 'null') || JSON.parse(localStorage.getItem('vgc-coach-md-v1') || 'null'); } catch (e) { return null; } }
+function loadLocal() { try { return JSON.parse(store.getItem(LS) || 'null') || JSON.parse(store.getItem('vgc-coach-md-v1') || 'null'); } catch (e) { return null; } }
 async function connect() {
   if (typeof window.claude === 'undefined' || !window.claude.use) { setSync('Versión web: tus datos se guardan en este dispositivo.'); return; }
   try {
@@ -1285,7 +1299,8 @@ function parsePaste(txt) {
 // HP, KOs, moves used and their order, Tailwind, Trick Room, weather, terrain and Megas. Each turn it fills the helper
 // and keeps the advice it showed; at the end the game goes to your log and is analysed like a replay.
 const LV_OK = o => o === 'https://play.pokemonshowdown.com' || /^https:\/\/[\w-]+\.psim\.us$/.test(o);
-const LV = { on: /[?&]live\b/.test(location.search), st: null, peer: null, last: 0, prev: null, done: (() => { try { return JSON.parse(localStorage.getItem('vgc-coach-live-done') || '{}'); } catch (e) { return {}; } })() };
+const lvDone = () => { try { return JSON.parse(store.getItem('vgc-coach-live-done') || '{}'); } catch (e) { return {}; } };
+const LV = { on: /[?&]live\b/.test(location.search), st: null, peer: null, last: 0, prev: null, done: lvDone() };
 const lvNew = room => ({ room, n:0, me:'', names:{}, poke:{ p1:[], p2:[] }, req:null, team0:null, turn:0, act:{}, hp:{}, ko:{}, nick:{}, ev:[], spdMod:{}, noOrd:false,
   tw:{}, tr:null, weather:'', terrain:'', megas:{}, sheet:{}, bst:{}, seen:{ p1:[], p2:[] }, lead:{ p1:[], p2:[] }, split:0, tier:'', winner:null, log:[], noItem:{}, myName:'', teamFrom:'' });
 const lvMon = sp => { const s = String(sp || '').replace(/-\*$/, '').replace(/-Mega(-[XYZ])?$/, ''); if (!s) return null; return findMon(s) || monEn(s) || D.mons.find(m => m.id.startsWith(norm(s))) || null; };
@@ -1460,7 +1475,7 @@ function lvCommit(st, kind) {
 }
 function lvEnd(st, me, op) {
   const P = S.play; LV.done[st.room] = Date.now(); LV.prev = { room: st.room, n: st.n }; LV.st = null;   // never log the same battle twice, even after a reload
-  try { localStorage.setItem('vgc-coach-live-done', JSON.stringify(Object.fromEntries(Object.entries(LV.done).sort((a, b) => b[1] - a[1]).slice(0, 50)))); } catch (e) {}
+  try { store.setItem('vgc-coach-live-done', JSON.stringify(Object.fromEntries(Object.entries(LV.done).sort((a, b) => b[1] - a[1]).slice(0, 50)))); } catch (e) {}
   if (!P) return;
   S.cur.oB = Array.from(new Set(P.seen.concat(st.seen[op].map(id => { const j = lvOpp(id); return j >= 0 ? S.opp[j].id : null; }).filter(Boolean))));
   S.cur.oL = st.lead[op].map(id => { const j = lvOpp(id); return j >= 0 ? S.opp[j].id : null; }).filter(Boolean);
@@ -1515,6 +1530,21 @@ function lvInit() {
   const hi = () => { const p = window.opener && !window.opener.closed ? window.opener : window.parent !== window ? window.parent : null; if (!p) return;
     const c = LV.st || LV.prev; try { p.postMessage({ cvgc:'ready', room: c ? c.room : '', n: c ? c.n : 0 }, '*'); } catch (e) {} };
   hi(); setInterval(hi, 4000); lvInfo();
+  if (EMBED && !storeShared) lvShareBar();
+}
+// inside Showdown: one tap to use the same log as the app (the browser asks once)
+function lvShareBar() {
+  const el = document.createElement('div'); el.className = 'sync live'; el.id = 'lvShare';
+  el.innerHTML = '<span>Dentro de Showdown el navegador guarda tus datos aparte. </span><button id="lvShareBtn" class="pri">Usar mi registro de la app</button>';
+  $('#lvInfo').after(el);
+  $('#lvShareBtn').onclick = async () => {
+    if (!(await storeAccess(true))) { el.innerHTML = '<span>Tu navegador no lo ha permitido. Abre la app una vez en una pestaña normal y vuelve a probar, o usa la ventana aparte (⧉).</span>'; return; }
+    const mine = S.log, now = S.play && S.play.lv ? pack() : null, app = loadLocal();   // a battle in progress stays as it is
+    applyState(app); if (now) applyState(now);
+    const byId = new Map(((app && app.log) || []).concat(mine).map(g => [g.gid, g])); S.log = [...byId.values()].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    LV.done = Object.assign(lvDone(), LV.done);
+    save(); renderAll(); el.remove(); lvInfo('Listo: usas el mismo registro que en la app.');
+  };
 }
 
 /* ---------- events ---------- */
@@ -1638,7 +1668,8 @@ function renderAll() { renderHeader(); renderPreview(); renderTeams(); renderLog
   { const o = I18N.lang === 'en' ? 'es' : 'en'; $('#langBtn span').textContent = o.toUpperCase(); $('#langBtn').setAttribute('aria-label', o === 'en' ? 'Switch to English' : 'Cambiar a español'); $('#langBtn').onclick = () => I18N.setLang(o); }
   Engine.ensureStab(D);
   S = { mode:'champions', fmt:'bo1', helper:true, view:'preview', team: JSON.parse(JSON.stringify(D.team)), log:[], games:newGames(), game:0, chosen:null, opp:[], sdName:'', teamFilter:'fmt', calc:null, cell:null };
-  applyState(loadLocal());
+  if (EMBED) await storeAccess(false);
+  applyState(loadLocal()); LV.done = lvDone();
   S.game = Math.max(0, S.games.findIndex(g => !g.res)); if (S.games.every(g => g.res)) S.game = 2;
   if (typeof window.claude !== 'undefined') document.body.classList.add('inclaude');
   document.documentElement.style.setProperty('--sprites', `url(sprites.webp?v=${D.spv || D.rows})`);

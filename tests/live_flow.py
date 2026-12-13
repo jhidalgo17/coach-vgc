@@ -45,7 +45,7 @@ async def main(lang):
         feed = lambda ch: sd.evaluate("d => PS.receive(d)", '>' + ROOM + '\n' + '\n'.join(ch))
         await feed(chunks[0])          # team preview arrives before the coach is open: it must catch up
         chk(await sd.evaluate(f"CVGC.rooms['{ROOM}'].length") > 10 and not await sd.evaluate(f"CVGC.rooms['{ROOM}'].some(l => l.startsWith('|c|'))"), 'battle lines kept, chat dropped')
-        chk(('Grabando' if lang == 'es' else 'Recording') in await sd.inner_text('#cvgc-win'), 'recording badge')
+        chk(('Grabando' if lang == 'es' else 'Recording') in await sd.inner_text('#cvgc-pan'), 'recording badge')
         async with ctx.expect_page() as pi: await sd.click('#cvgc-win')
         app = await pi.value; app.on('pageerror', lambda e: errs.append('APP ' + str(e))); app.on('console', lambda m: errs.append('CE ' + m.text + ' ' + str(m.location)) if m.type == 'error' and 'favicon' not in str(m.location) else None)
         await app.wait_for_load_state(); await app.wait_for_timeout(1800)
@@ -209,5 +209,41 @@ async def rain():
         await b.close()
     chk(not errs, f'rain errors {errs}')
 
-asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3()); asyncio.run(rain())
+async def panel():
+    """The coach docked inside Showdown: the page gets narrower, the panel records the battle, reopens after a reload,
+    can be resized and hidden, and offers to share the app's log."""
+    lines = ['|init|battle'] + open(os.path.join(ROOT, 'tests', 'fixtures', 'bo3_g2.log'), encoding='utf8').read().strip().split('\n')
+    room = 'battle-gen9championsvgc2026regmdbo3-2728156727'
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1400, 'height': 900}, locale='es-ES', service_workers='block')
+        await ctx.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
+        await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
+        errs = []
+        sd = await ctx.new_page(); sd.on('pageerror', lambda e: errs.append('SD ' + str(e))); await sd.goto(SD + '?u=KiriiRed'); await sd.wait_for_timeout(300)
+        await sd.click('#cvgc-pan'); await sd.wait_for_timeout(2200)
+        w = await sd.evaluate("[document.documentElement.classList.contains('cvgc-dock'), document.documentElement.getBoundingClientRect().width, document.querySelector('#cvgc-panel').getBoundingClientRect().left]")
+        chk(w[0] and abs(w[1] - 980) < 2 and abs(w[2] - 980) < 2, f'docked: Showdown narrows to make room for the panel {w}')
+        fr = sd.frame_locator('#cvgc-panel iframe')
+        for l in lines:
+            await sd.evaluate("d => PS.receive(d)", '>' + room + '\n' + l)
+            if l == '|turn|2': break
+        await sd.wait_for_timeout(800)
+        info = await fr.locator('#lvInfo').inner_text()
+        chk('turno 2' in info, 'the docked coach follows the battle: ' + info)
+        chk('Qué hacer' in await fr.locator('#playBody').inner_text(), 'advice inside Showdown')
+        chk(await fr.locator('#lvShareBtn').count() == 1, 'offers to use the same log as the app')
+        g = await sd.locator('#cvgc-grip').bounding_box()
+        await sd.mouse.move(g['x'] + 4, 400); await sd.mouse.down(); await sd.mouse.move(800, 400, steps=5); await sd.mouse.up(); await sd.wait_for_timeout(200)
+        w = await sd.evaluate("[document.documentElement.getBoundingClientRect().width, localStorage.getItem('cvgc-w')]")
+        chk(abs(w[0] - 800) < 6 and w[1] and abs(int(w[1]) - 600) < 6, f'resized by dragging {w}')
+        await sd.reload(); await sd.wait_for_timeout(1500)
+        chk(await sd.evaluate("document.documentElement.classList.contains('cvgc-dock') && !!document.querySelector('#cvgc-panel iframe')"), 'reopens after reloading Showdown')
+        await sd.click('#cvgc-panel [data-x]'); await sd.wait_for_timeout(200)
+        w = await sd.evaluate("[document.documentElement.classList.contains('cvgc-dock'), document.documentElement.getBoundingClientRect().width, getComputedStyle(document.querySelector('#cvgc-bar')).display]")
+        chk(not w[0] and w[1] == 1400 and w[2] != 'none', f'hidden: full width again and the button is back {w}')
+        await b.close()
+    chk(not errs, f'panel errors {errs}')
+
+asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3()); asyncio.run(rain()); asyncio.run(panel())
 print('ISSUES', len(issues)); sys.exit(1 if issues else 0)
