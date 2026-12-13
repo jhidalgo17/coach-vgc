@@ -534,7 +534,51 @@
 "Cada seis distinto que has usado; pulsa para ver solo ese.": "Each different six you have used; tap one to see only that team.",
 "Tus sesiones": "Your sessions",
 "Partidas con menos de 2 horas entre una y otra. Pulsa una para ver solo esa sesión.": "Games less than 2 hours apart. Tap one to see only that session.",
-"1 partida": "1 game"
+"1 partida": "1 game",
+"Hoja de juego": "Game sheet",
+"Imprimir o guardar en PDF": "Print or save as PDF",
+"Copiar en texto": "Copy as text",
+"Tu equipo y un plan para cada rival: el lead y los dos de atrás que propone el coach, por qué, tu registro contra equipos parecidos y tus notas. Para el PDF, elige «Guardar como PDF» al imprimir.": "Your team and a plan for each opponent: the lead and back two the coach suggests, why, your record against similar teams and your notes. For a PDF, choose “Save as PDF” when printing.",
+"Rivales de la hoja": "Opponents on the sheet",
+"Los 8 mejores equipos del meta": "The meta's top 8 teams",
+"Los equipos que más te encuentras": "The teams you face most",
+"Solo los que he guardado": "Only the ones I saved",
+"Primero elige tu equipo en «Mi equipo» o en «Equipos».": "First pick your team in “My team” or “Teams”.",
+"No hay rivales para esta hoja: añade uno en «Rival», guarda alguno o cambia la lista de arriba.": "No opponents for this sheet: add one in “Opponent”, save some or change the list above.",
+"Tu rival de ahora": "Your current opponent",
+"Rival guardado": "Saved opponent",
+"Atrás": "Back",
+"Sin partidas contra equipos parecidos": "No games against similar teams",
+"Tu plan: qué hacer el turno 1, a quién apuntar, qué no hacer…": "Your plan: what to do on turn 1, who to target, what not to do…",
+"Tu plan": "Your plan",
+"Quitar de la hoja": "Remove from the sheet",
+"Guardar en la hoja": "Save on the sheet",
+"Preparar este rival": "Prepare this opponent",
+"Optimizar puntos": "Optimise points",
+"Ser más rápido": "Outspeed",
+"Aguantar un golpe": "Survive a hit",
+"Asegurar un KO": "Secure a KO",
+"Rival al que quieres debilitar": "Opponent you want to KO",
+"Rival que te ataca": "Opponent attacking you",
+"Rival al que quieres superar": "Opponent you want to outspeed",
+"p. ej. Garchomp": "e.g. Garchomp",
+"Su velocidad": "Their Speed",
+"Máxima (32 puntos y naturaleza de Velocidad)": "Max (32 points and a Speed nature)",
+"32 puntos, naturaleza neutra": "32 points, neutral nature",
+"Sin puntos": "No points",
+"Mínima (Espacio Raro)": "Min (Trick Room)",
+"Lleva Pañuelo Elección": "Holds Choice Scarf",
+"Con tu Viento Afín": "Under your Tailwind",
+"Su ataque": "Their attack",
+"Tu ataque": "Your attack",
+"Su volumen": "Their bulk",
+"Sin puntos de volumen": "No bulk points",
+"32 en PS": "32 in HP",
+"32 en PS y 32 en la defensa que golpeas": "32 in HP and 32 in the defence you hit",
+"Los demás puntos no cambian.": "Your other points stay the same.",
+"Los demás puntos no cambian. El rival lleva su objeto, habilidad y naturaleza más usados.": "Your other points stay the same. The opponent has its most used item, ability and nature.",
+"Puntos aplicados": "Points applied",
+"Objetivo": "Goal"
 },
 "patterns": [
 [
@@ -1500,6 +1544,18 @@
 [
 "{0} · 1 partida",
 "{0} · 1 game"
+],
+[
+"Tu registro contra equipos parecidos: {0#}-{1#}",
+"Your record against similar teams: {0}-{1}"
+],
+[
+"Optimizar puntos · {0}",
+"Optimise points · {0}"
+],
+[
+"Aplicar a {0}",
+"Apply to {0}"
 ]
 ]
 }

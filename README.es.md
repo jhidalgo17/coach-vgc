@@ -36,6 +36,9 @@ En Repasar → Estadísticas: % de victorias con y sin hojas abiertas, racha, EL
 
 También: **importar de golpe todas tus partidas** de Showdown con tu usuario (Repeticiones → «Importar mis repeticiones»), cada una analizada; **sesiones** (partidas con menos de 2 horas entre sí) y **tus equipos** como filtros; **notas** y enlace a la repetición en cada partida del registro, y **exportar a CSV** para Excel o Google Sheets.
 
+### 📝 Hoja de juego y optimizador de puntos
+En Preparar → Hoja de juego: tu equipo completo y un plan para cada rival (los 8 mejores equipos del meta, los que más te encuentras o los que guardes), con el lead y los dos de atrás que propone el coach, por qué, tu registro contra equipos parecidos y tus notas. Se imprime o se guarda en PDF, o se copia en texto. En Mi equipo, «Optimizar puntos» calcula los mínimos puntos para ser más rápido que un rival, aguantar su ataque o asegurar un KO, y los aplica.
+
 ### 🎮 El ayudante de partida
 En la web pública, el ayudante apunta la partida (y en Showdown lo hace solo) y la analiza al acabar; los consejos turno a turno son de la versión privada.
 

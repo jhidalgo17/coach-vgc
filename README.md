@@ -36,6 +36,9 @@ In Review → Stats: win rate with open and closed team sheets, streak, ELO, you
 
 Also: **import all your Showdown games at once** with your username (Replays → “Import my replays”), each one analysed; **sessions** (games less than 2 hours apart) and **your teams** as filters; **notes** and the replay link on every game in the log, and **CSV export** for Excel or Google Sheets.
 
+### 📝 Game sheet and points optimiser
+In Prepare → Game sheet: your full team and a plan for each opponent (the meta's top 8 teams, the ones you face most or the ones you save), with the lead and back two the coach suggests, why, your record against similar teams and your notes. Print it, save it as PDF or copy it as text. In My team, “Optimise points” finds the fewest points to outspeed an opponent, survive its attack or secure a KO, and applies them.
+
 ### 🎮 The game helper
 On the public site the helper records the game (on Showdown it does it by itself) and analyses it when it ends; turn-by-turn advice is in the private version.
 
