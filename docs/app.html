@@ -2080,7 +2080,7 @@ function welcome() {
   const el = document.createElement('div'); el.className = 'wrap'; el.id = 'welcome';
   el.innerHTML = `<div class="card" style="margin:12px clamp(10px,3vw,0px);border-color:var(--red)"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">¿Primera vez? Así se usa</h3><button id="welcomeX" aria-label="Cerrar" style="flex-shrink:0">✕</button></div>
     <ol class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li><b>Mi equipo</b>: pega tu equipo (texto de Showdown o enlace de pokepaste).</li><li><b>Rival</b>: en la vista previa, toca los seis del rival (o prueba «Rival de ejemplo») y mira qué cuatro llevar.</li><li><b>Jugar</b> y, al acabar, <b>Repasar</b>: apunta el resultado o pega la repetición para ver tus fallos.</li></ol>
-    <p class="small mut" style="margin:8px 0 0">Elige arriba si juegas en Champions o en Showdown, y Bo1 o Bo3. Todo se guarda solo en este dispositivo.</p></div>`;
+    <p class="small mut" style="margin:8px 0 0">Elige arriba si juegas en Champions o en Showdown, y Bo1 o Bo3.</p></div>`;
   $('main').prepend(el);
   $('#welcomeX').onclick = () => { try { localStorage.setItem('coach-welcome', '1'); } catch (e) {} el.remove(); };
 }
