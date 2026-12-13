@@ -1950,7 +1950,11 @@ function bind() {
     else if (t.id === 'optTsp') OPT.tsp = t.value; else if (t.id === 'optMv') OPT.mv = t.value; else if (t.id === 'optBulk') OPT.bulk = t.value;
     else if (t.id === 'optScarf') OPT.scarf = t.checked; else if (t.id === 'optTw') OPT.tw = t.checked; else return;
     e.stopPropagation(); setTimeout(renderOpt); });
-  $('#planPrint').onclick = () => { try { window.print(); } catch (e) { copy(planText()); } };
+  $('#planPrint').onclick = () => {
+    if (typeof window.claude !== 'undefined' && window.claude.use) {   // the private version can't open the print dialog: save the sheet as a page to print
+      const html = `<!doctype html><meta charset="utf-8"><title>Coach VGC</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:800px;margin:24px auto;padding:0 16px}pre{white-space:pre-wrap;font:inherit}</style><pre>${esc(planText())}</pre><script>print()<\/script>`;
+      window.claude.use('downloads').then(dl => dl ? dl.save({ filename: 'hoja-de-juego.html', data: html }) : Promise.reject()).catch(() => copy(planText())); return; }
+    try { window.print(); } catch (e) { copy(planText()); } };
   $('#planCopy').onclick = () => copy(planText());
   $('#planSrc').onchange = e => { S.planSrc = e.target.value; renderPlanSheet(); };
   $('#planList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const mp = S.mplans = S.mplans || {};
