@@ -165,7 +165,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .ord{margin-top:10px;display:grid;gap:6px}.ord .chips{flex-wrap:nowrap}.ord .chips button{flex:1 1 0;padding:0 8px;font-size:14px}.ord .chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .planbox{border-radius:12px;padding:10px 12px;background:var(--pan)}.pill.tag{background:var(--pan)}.pill.t-segura{background:var(--okb);color:var(--ok)}.pill.t-ko{background:var(--okb);color:var(--ok)}.pill.t-lectura{background:light-dark(#fff3cd,#3a2f10);color:light-dark(#7a5a00,#f5d27a)}.pill.t-cambio{background:light-dark(#e1ecff,#13284a);color:light-dark(#1c4fa0,#a8c6ff)}
 .adv{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:10px}.pill.warn{background:var(--badb,#fde2e2);color:var(--bad)}
-.oc{display:none}.inclaude .oc{display:inline}
+.oc{display:none}.inclaude .ow{display:none}.sync.live{color:var(--red);font-weight:600}.livebar{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pan);font-weight:600}.inclaude .oc{display:inline}
 .cur{margin-top:14px;display:grid;gap:10px}.cur .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.cur .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}.cur .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.cur .mini button.l{border-color:var(--red);background:var(--pan)}.cur textarea{min-height:60px}
 .g .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.g .mini button.l{border-color:var(--red);background:var(--pan)}
 .off{background:var(--warnb);border:1px solid var(--warn);color:var(--ink);border-radius:14px;padding:12px 14px}
@@ -248,6 +248,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 <section class="view band" id="v-replays" hidden><div class="wrap two">
   <div><h2>Analizar repetición</h2>
     <div id="rpShow"><p class="small mut">Showdown: abre la repetición, pulsa «Download» y sube el archivo aquí, o añade <b>.log</b> al final del enlace, copia todo y pégalo. <span class="oc">También puedes pegarme el enlace en el chat del proyecto y la analizo yo.</span></p>
+      <p class="small ow" id="lvHow"><b>En directo:</b> instala <a href="live.user.js" target="_blank" rel="noopener">el script de Coach VGC para Showdown</a> (con Tampermonkey) y cada partida que juegues se apunta sola, con los consejos del ayudante, y aparece aquí al terminar.</p>
       <label>Tu nombre en Showdown<input id="sdName" autocomplete="off"></label>
       <label style="margin-top:8px">Archivo de la repetición (.html, .log o .json)<input type="file" id="rpFile" accept=".html,.htm,.log,.txt,.json"></label>
       <label style="margin-top:8px">…o pega el enlace de la repetición o el log<textarea id="rpText" placeholder="https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-…"></textarea></label>
@@ -759,7 +760,8 @@ function openPlay() {
   renderPlay(); const d = $('#play'); if (!d.open) d.showModal(); save();
 }
 const hpChips = (key) => { const v = S.play.ko[key] ? 'ko' : String(S.play.hp[key] == null ? 100 : S.play.hp[key]);
-  return `<div class="hpc">${['100','75','50','25','ko'].map(x => `<button data-php="${key}:${x}" aria-pressed="${v === x}">${x === 'ko' ? 'KO' : x + ' %'}</button>`).join('')}</div>`; };
+  const opts = ['100','75','50','25','ko']; if (!opts.includes(v)) opts.unshift(v);   // exact % read live from Showdown
+  return `<div class="hpc">${opts.map(x => `<button data-php="${key}:${x}" aria-pressed="${v === x}">${x === 'ko' ? 'KO' : x + ' %'}</button>`).join('')}</div>`; };
 function playSlot(side, k) {
   const P = S.play, idx = P[side][k], pool = side === 'me' ? S.team.map((t, i) => i).filter(i => S.cur.brought.includes(S.team[i].id)) : S.opp.map((o, j) => j);
   const busy = P[side].filter((x, n) => n !== k && x != null), key = (side === 'me' ? 'm' : 'o') + idx;
@@ -822,9 +824,9 @@ function renderPlay() {
       ${adv.notes.map(n => `<p class="small">${esc(n)}</p>`).join('')}
       <p class="small mut">Orden: ${adv.order.map(e => `${esc(e.nm)}${e.side === 'op' ? '*' : ''}`).join(' › ')}${P.tr > 0 ? ' (Espacio Raro)' : ''} · * suyo</p>
       ${S.opp.some(o => !o.sheet) ? '<p class="small mut">Sin su hoja, supongo los sets más usados. Pega su hoja para cálculos con sus movimientos reales.</p>' : ''}`; }
-    el.innerHTML = `<h2 class="pt">Su lado</h2><div class="two2">${playSlot('op', 0)}${playSlot('op', 1)}</div>
+    el.innerHTML = `${P.lv ? '<p class="small livebar">En directo desde Showdown: se rellena solo cada turno.</p>' : ''}<h2 class="pt">Su lado</h2><div class="two2">${playSlot('op', 0)}${playSlot('op', 1)}</div>
       <h2 class="pt">Tu lado</h2><div class="two2">${playSlot('me', 0)}${playSlot('me', 1)}</div>${ordBlock()}${fieldChips}${advice}
-      <div class="res" style="margin-top:12px"><button class="pri" data-pnext>Siguiente turno</button><button data-pend>Terminar partida</button></div>`;
+      <div class="res" style="margin-top:12px">${P.lv ? '' : '<button class="pri" data-pnext>Siguiente turno</button>'}<button data-pend>Terminar partida</button></div>`;
     return;
   }
   el.innerHTML = `<h2 class="pt">¿Cómo ha ido?</h2><label>Notas (opcional)<textarea id="playNote" placeholder="T2 Protección en el lado equivocado; su Incineroar llevaba Baya Zidra…">${esc(S.cur.note || '')}</textarea></label>
@@ -846,10 +848,10 @@ function playEvent(d) {
   else if (d.php) { const [key, v] = d.php.split(':'); if (v === 'ko') { P.ko[key] = true; const side = key[0] === 'm' ? 'me' : 'op', idx = +key.slice(1); const k = P[side].indexOf(idx); if (k >= 0) P[side][k] = null; } else { P.ko[key] = false; P.hp[key] = +v; } }
   else if (d.pmega !== undefined) { const o = S.opp[+d.pmega]; P.opMega = P.opMega === o.id ? null : o.id; S.megaUsed = P.opMega; }
   else if (d.pfx) { if (d.pfx === 'twme') P.tw.me = P.tw.me > 0 ? 0 : 4; if (d.pfx === 'twop') P.tw.op = P.tw.op > 0 ? 0 : 4; if (d.pfx === 'tr') P.tr = P.tr > 0 ? 0 : 5; }
-  else if (d.pnext !== undefined) { const adv = P.coach && P.me.some(x => x != null) && P.op.some(x => x != null) ? playAdvice() : null;
+  else if (d.pnext !== undefined) { const adv = !P.lvAdv && P.coach && P.me.some(x => x != null) && P.op.some(x => x != null) ? playAdvice() : null;
     const h = { t: P.turn, m:{}, o:{}, a:{} };
     Object.entries(P.tm).forEach(([k, mv]) => { if (mv) (k[0] === 'm' ? h.m : h.o)[k] = mv; });
-    if (adv) adv.me.forEach(a => { if (a && a.pick) h.a['m' + a.i] = a.pick.switchTo ? '>' + a.pick.switchTo.i : a.pick.mv; });
+    if (P.lvAdv) h.a = Object.assign({}, P.lvAdv); else if (adv) adv.me.forEach(a => { if (a && a.pick) h.a['m' + a.i] = a.pick.switchTo ? '>' + a.pick.switchTo.i : a.pick.mv; });
     deduceSpeeds(); if (Object.keys(P.ord).some(k => P.ord[k])) h.ord = Object.assign({}, P.ord);
     P.hist.push(h); P.lastProtect = {}; P.lastOpProtect = {};
     P.me.forEach(i => { if (i == null) return; const k = 'm' + i, u = P.tm[k], a = adv && adv.me.find(z => z && z.i === i);
@@ -888,6 +890,7 @@ function logResult(res, note) {
   if (bo3) { if (!gm.brought.length) gm.brought = c.oB.slice(0, 4); gm.res = res; gm.plan = plan; if (S.game < 2) S.game++; }
   S.lastCoach = undefined; S.chosen = null; S.megaUsed = null; S.cur = curNew(); saveGame(g); renderPreview(); renderLog(); toast(res === 'W' ? 'Victoria guardada en tu registro' : 'Derrota guardada en tu registro');
   if (g.replay && typeof window.claude === 'undefined') { S.view = 'replays'; renderHeader(); $('#rpText').value = g.replay; rpPending = { gid: g.gid }; $('#rpGo').click(); }
+  return g;
 }
 
 /* ---------- calculator ---------- */
@@ -1211,6 +1214,179 @@ function parsePaste(txt) {
   return { team, errs };
 }
 
+/* ---------- live from Showdown: docs/live.user.js posts each battle's protocol lines here (page opened with ?live=1) ---------- */
+// Reads the battle as it happens: your team (from Showdown's request), their six at team preview, who is on the field,
+// HP, KOs, moves used and their order, Tailwind, Trick Room, weather, terrain and Megas. Each turn it fills the helper
+// and keeps the advice it showed; at the end the game goes to your log and is analysed like a replay.
+const LV_OK = o => o === 'https://play.pokemonshowdown.com' || /^https:\/\/[\w-]+\.psim\.us$/.test(o);
+const LV = { on: /[?&]live\b/.test(location.search), st: null, peer: null, last: 0, prev: null, done: (() => { try { return JSON.parse(localStorage.getItem('vgc-coach-live-done') || '{}'); } catch (e) { return {}; } })() };
+const lvNew = room => ({ room, n:0, me:'', names:{}, poke:{ p1:[], p2:[] }, req:null, team0:null, turn:0, act:{}, hp:{}, ko:{}, nick:{}, ev:[], spdMod:{}, noOrd:false,
+  tw:{}, tr:null, weather:'', terrain:'', megas:{}, sheet:{}, seen:{ p1:[], p2:[] }, lead:{ p1:[], p2:[] }, split:0, tier:'', winner:null, log:[] });
+const lvMon = sp => { const s = String(sp || '').replace(/-\*$/, '').replace(/-Mega(-[XYZ])?$/, ''); if (!s) return null; return findMon(s) || monEn(s) || D.mons.find(m => m.id.startsWith(norm(s))) || null; };
+const lvOpp = id => { let j = S.opp.findIndex(o => o.id === id); if (j < 0) j = S.opp.findIndex(o => id.startsWith(o.id) || o.id.startsWith(id)); return j; };
+const lvHp = s => { const v = String(s || '').split(' ')[0]; if (/fnt/.test(s) || v === '0') return 0; const [a, b] = v.split('/').map(parseFloat); return b ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 100; };
+function lvWho(st, ident) {
+  const sd = String(ident || '').slice(0, 2); if (!/^p[12]$/.test(sd)) return null;
+  const id = st.nick[sd + ident.slice(3)] || (lvMon(ident.split(': ').slice(1).join(': ')) || {}).id;
+  return id ? { sd, id, k: sd + ':' + id } : null;
+}
+// your six from Showdown's request; spreads are worked back from the real stats (HP = base + points + 75; rest = (base + points + 20) × nature)
+function lvSpread(bs, hpMax, st) {
+  const hp = hpMax ? Math.max(0, Math.min(32, hpMax - bs[0] - 75)) : 0; let best = null;
+  for (const nat of NATS) { const o = { hp }; let ok = true, tot = 0;
+    for (const k of ['atk','def','spa','spd','spe']) { if (st[k] == null) { ok = false; break; } let f = -1;
+      for (let v = 0; v <= 32; v++) if (Engine.stats(bs, { [k]: v }, nat)[k] === st[k]) { f = v; break; }
+      if (f < 0) { ok = false; break; } o[k] = f; tot += f; }
+    if (ok && (!best || tot < best.tot)) best = { nat, o, tot }; }
+  const sp = best ? best.o : { hp }; return { nat: best ? best.nat : 'hardy', sp: Object.fromEntries(Object.entries(sp).filter(([, v]) => v)) };
+}
+function lvTeam(pk) {
+  return (pk || []).map(p => { const m = lvMon(String(p.details || '').split(',')[0]); if (!m) return null;
+    const hpMax = +(String(p.condition || '').split(' ')[0].split('/')[1] || 0);
+    return Object.assign({ id:m.id, it:p.item || '', ab:p.baseAbility || p.ability || m.ab[0], mv:(p.moves || []).map(x => findMove(x)).filter(x => x && D.moves[x]).slice(0, 4) }, lvSpread(m.bs, hpMax, p.stats || {}));
+  }).filter(Boolean).slice(0, 6);
+}
+const LV_WEATHER = { SunnyDay:'Sun', DesolateLand:'Sun', RainDance:'Rain', PrimordialSea:'Rain', Sandstorm:'Sand', Snowscape:'Snow', Snow:'Snow', Hail:'Snow' };
+// one protocol line; returns 'preview', 'turn' or 'end' when the helper has to catch up
+function lvLine(st, line) {
+  if (st.split === 1) { st.split = 0; return null; } if (st.split === 2) st.split = 1;   // |split|: keep the exact line, drop the public copy
+  const p = line.split('|').slice(1), t = p[0];
+  if (t === 'request') { try { const r = JSON.parse(p.slice(1).join('|')); if (r && r.side) { st.me = r.side.id; st.req = r; if (!st.team0) st.team0 = r.side.pokemon; } } catch (e) {} return null; }
+  if (t === 'split') { st.split = 2; return null; }
+  st.log.push(line);
+  if (t === 'player') { if (p[2]) st.names[p[1]] = p[2]; }
+  else if (t === 'tier') st.tier = p[1] || '';
+  else if (t === 'poke') { if (st.poke[p[1]]) st.poke[p[1]].push(p[2].split(',')[0]); }
+  else if (t === 'showteam') st.sheet[p[1]] = p.slice(2).join('|').split(']').map(x => x.split('|')).filter(x => x[0] || x[1]).map(x => ({ species: x[1] || x[0], it: norm(x[2] || ''), ab: norm(x[3] || ''), nat: norm(x[5] || '') || 'hardy', mv: (x[4] || '').split(',').map(m => findMove(m)).filter(Boolean) }));
+  else if (t === 'teampreview') return 'preview';
+  else if (t === 'switch' || t === 'drag' || t === 'replace') {
+    const pos = p[1].slice(0, 3), sd = pos.slice(0, 2), m = lvMon(p[2].split(',')[0]); if (!m) return null;
+    st.nick[sd + p[1].slice(3)] = m.id; st.act[pos] = m.id; const k = sd + ':' + m.id; if (p[3]) st.hp[k] = lvHp(p[3]); st.ko[k] = false; delete st.spdMod[k];
+    if (st.seen[sd] && !st.seen[sd].includes(m.id)) st.seen[sd].push(m.id); if (st.turn === 0 && st.lead[sd] && st.lead[sd].length < 2) st.lead[sd].push(m.id);
+    st.ev.push({ t:'switch', sd, id:m.id });
+  }
+  else if (t === 'move') { if (!/\[from\]/.test(line)) { const w = lvWho(st, p[1]); if (w) st.ev.push({ t:'move', sd:w.sd, id:w.id, mv:p[2] }); } }
+  else if (t === '-damage' || t === '-heal' || t === '-sethp') { const w = lvWho(st, p[1]); if (w && p[2]) st.hp[w.k] = lvHp(p[2]); }
+  else if (t === 'faint') { const w = lvWho(st, p[1]); if (w) { st.ko[w.k] = true; st.hp[w.k] = 0; } }
+  else if (t === 'detailschange' || t === '-mega') { const w = lvWho(st, p[1]); if (w && (t === '-mega' || /-Mega/.test(p[2]))) st.megas[w.sd] = w.id; }
+  else if ((t === '-boost' || t === '-unboost' || t === '-setboost') && p[2] === 'spe') { const w = lvWho(st, p[1]); if (w) st.spdMod[w.k] = true; }
+  else if (t === '-status' && p[2] === 'par') { const w = lvWho(st, p[1]); if (w) st.spdMod[w.k] = true; }
+  else if (t === '-activate' && /Quick Claw|Quick Draw|After You|Quash|Instruct|Custap/.test(line)) st.noOrd = true;
+  else if (t === '-sidestart' && /Tailwind/.test(p[2])) { st.tw[p[1].slice(0, 2)] = st.turn; st.noOrd = true; }
+  else if (t === '-sideend' && /Tailwind/.test(p[2])) st.tw[p[1].slice(0, 2)] = null;
+  else if (t === '-fieldstart') { if (/Trick Room/.test(p[1])) { st.tr = st.turn; st.noOrd = true; } const m = (p[1] || '').match(/(Grassy|Psychic|Electric|Misty) Terrain/); if (m) st.terrain = m[1]; }
+  else if (t === '-fieldend') { if (/Trick Room/.test(p[1])) st.tr = null; if (/Terrain/.test(p[1])) st.terrain = ''; }
+  else if (t === '-weather') st.weather = LV_WEATHER[p[1]] || '';
+  else if (t === 'turn') { st.next = +p[1]; return 'turn'; }
+  else if (t === 'win' || t === 'tie') { st.winner = t === 'win' ? p[1] : ''; return 'end'; }
+  return null;
+}
+// a new battle (team preview): your team, their six, then the helper's step 1 with the plans
+function lvSetup(st, me, op) {
+  S.mode = 'showdown'; S.fmt = /bo3/i.test(st.tier + ' ' + st.room) ? 'bo3' : 'bo1';
+  const mine = lvTeam(st.team0);
+  if (mine.length >= 4 && mine.map(t => t.id).sort().join() !== S.team.map(t => t.id).sort().join()) { S.team = mine; S.code = ''; S.calc = null; }
+  const ids = st.poke[op].map(s => (lvMon(s) || {}).id).filter(Boolean);
+  if (ids.length && ids.slice().sort().join() !== S.opp.map(o => o.id).sort().join()) {
+    S.opp = []; S.chosen = null; S.cell = null; if (S.fmt === 'bo3') { S.games = newGames(); S.game = 0; }
+    ids.forEach(id => { if (S.opp.some(o => o.id === id)) return; const s = D.sets[id], mega = s && s.mega ? s.mega : null; S.opp.push({ id, mega, flags: Engine.oppDefaults(D, id, mega).flags }); });
+  }
+  (st.sheet[op] || []).forEach(h => { const m = lvMon(h.species), o = m && S.opp.find(x => x.id === m.id); if (!o) return; const mg = megaForItem(o.id, h.it);
+    o.mega = mg ? mg.id : null; o.sheet = { it:h.it, ab:h.ab, nat:h.nat, sp:{}, mv:h.mv.filter(x => D.moves[x]) }; o.flags = new Set(o.sheet.mv); o.flags.add(mg ? mg.ab[0] : h.ab); });
+  if (st.names[me]) S.sdName = st.names[me];
+  S.megaUsed = null; S.cur = curNew(); S.cur.start = Date.now(); S.view = 'preview';
+  renderAll(); S.play = playNew(); S.play.lv = { room: st.room }; openPlay();
+}
+// what was played this turn: moves used and, for same-priority pairs, who moved first (skipped if anyone's Speed was changed)
+function lvMarks(st, me) {
+  const P = S.play, first = {}; P.tm = {}; P.ord = {};
+  st.ev.forEach((e, n) => { if (e.t !== 'move') return; const i = e.sd === me ? S.team.findIndex(t => t.id === e.id) : lvOpp(e.id); if (i < 0) return;
+    const key = (e.sd === me ? 'm' : 'o') + i, mv = findMove(e.mv); if (!mv || !D.moves[mv] || P.tm[key]) return; P.tm[key] = mv; first[key] = n; });
+  if (st.noOrd) return;
+  const op = me === 'p1' ? 'p2' : 'p1';
+  ordPairs().forEach(({ j, i, k }) => { const a = first['o' + j], b = first['m' + i]; if (a == null || b == null) return;
+    if (st.spdMod[op + ':' + S.opp[j].id] || st.spdMod[me + ':' + S.team[i].id]) return; P.ord[k] = a < b ? 'o' : 'm'; });
+}
+// the field as Showdown has it now
+function lvApply(st, me, op) {
+  const P = S.play, prev = { me: P.me.slice(), op: P.op.slice() }, N = st.turn;
+  const ti = id => S.team.findIndex(t => t.id === id);
+  P.me = ['a','b'].map(x => { const id = st.act[me + x], i = id ? ti(id) : -1; return i >= 0 && !st.ko[me + ':' + id] ? i : null; });
+  P.op = ['a','b'].map(x => { const id = st.act[op + x], j = id ? lvOpp(id) : -1; return j >= 0 && !st.ko[op + ':' + id] ? j : null; });
+  Object.keys(st.hp).forEach(k => { const [sd, id] = k.split(':'), i = sd === me ? ti(id) : lvOpp(id); if (i < 0) return; const key = (sd === me ? 'm' : 'o') + i; P.hp[key] = st.hp[k]; P.ko[key] = !!st.ko[k]; });
+  ['me','op'].forEach(side => P[side].forEach(x => { if (x != null && !prev[side].includes(x)) P.onField[(side === 'me' ? 'm' : 'o') + x] = 0; }));
+  prev.op.forEach(j => { if (j != null && !P.op.includes(j)) delete P.lock['o' + j]; });
+  P.op.forEach(j => { if (j != null && !P.seen.includes(S.opp[j].id)) P.seen.push(S.opp[j].id); });
+  P.tw.me = st.tw[me] != null ? Math.max(0, st.tw[me] + 4 - N) : 0; P.tw.op = st.tw[op] != null ? Math.max(0, st.tw[op] + 4 - N) : 0;
+  P.tr = st.tr != null ? Math.max(0, st.tr + 5 - N) : 0;
+  P.fieldAuto = false; P.weather = st.weather; P.terrain = st.terrain;
+  if (st.megas[op]) { const j = lvOpp(st.megas[op]); if (j >= 0) { P.opMega = S.opp[j].id; S.megaUsed = P.opMega; } }
+  if (st.megas[me]) P.myMega = true;
+  const req = st.req && !st.req.teamPreview ? st.req.side.pokemon.slice(0, 4).map(x => (lvMon(String(x.details).split(',')[0]) || {}).id) : [];
+  const br = st.seen[me].concat(req, S.cur.brought).filter((id, n, a) => id && ti(id) >= 0 && a.indexOf(id) === n).slice(0, 4);
+  if (br.length) S.cur.brought = br; if (st.lead[me].length) S.cur.lead = st.lead[me].slice();
+  P.turn = N; P.lv.turn = N;
+}
+// the advice on screen at the start of the turn, kept for the turn record
+function lvSnap() {
+  const P = S.play; P.lvAdv = null; if (!P.coach || !P.me.some(x => x != null) || !P.op.some(x => x != null)) return;
+  try { const a = {}; playAdvice().me.forEach(z => { if (z && z.pick) a['m' + z.i] = z.pick.switchTo ? '>' + z.pick.switchTo.i : z.pick.mv; }); P.lvAdv = a; } catch (e) { console.error(e); }
+}
+function lvCommit(st, kind) {
+  const me = st.me || Object.keys(st.names).find(k => S.sdName && norm(st.names[k]) === norm(S.sdName)) || '';
+  if (!me) { lvInfo('Partida de otros jugadores: solo apunto las tuyas.'); return; }
+  st.me = me; const op = me === 'p1' ? 'p2' : 'p1';
+  if (kind === 'preview' || !S.play || !S.play.lv || S.play.lv.room !== st.room) { lvSetup(st, me, op); if (kind === 'preview') return lvInfo(); }
+  const P = playFix(S.play), n = st.next || st.turn + 1;
+  if (P.step === 1 || (kind === 'turn' && n === 1)) { if (P.step === 1) playEvent({ pstart:'' }); }
+  else if (P.step === 2) { lvMarks(st, me); playEvent({ pnext:'' }); }
+  st.ev = []; st.noOrd = false; if (kind === 'turn') st.turn = n;
+  if (kind === 'end') return lvEnd(st, me, op);
+  lvApply(st, me, op); lvSnap(); renderPlay(); save(); lvInfo();
+}
+function lvEnd(st, me, op) {
+  const P = S.play; LV.done[st.room] = Date.now(); LV.prev = { room: st.room, n: st.n }; LV.st = null;   // never log the same battle twice, even after a reload
+  try { localStorage.setItem('vgc-coach-live-done', JSON.stringify(Object.fromEntries(Object.entries(LV.done).sort((a, b) => b[1] - a[1]).slice(0, 50)))); } catch (e) {}
+  if (!P) return;
+  S.cur.oB = Array.from(new Set(P.seen.concat(st.seen[op].map(id => { const j = lvOpp(id); return j >= 0 ? S.opp[j].id : null; }).filter(Boolean))));
+  S.cur.oL = st.lead[op].map(id => { const j = lvOpp(id); return j >= 0 ? S.opp[j].id : null; }).filter(Boolean);
+  S.cur.hist = P.hist; S.cur.rp = ''; S.lastCoach = P.coach; S.play = null; if ($('#play').open) $('#play').close();
+  const g = logResult(st.winner && st.winner === st.names[me] ? 'W' : 'L', st.winner === '' ? 'Empate' : ''); g.live = 1; updateGame(g);
+  S.view = 'replays'; renderHeader(); rpPending = { gid: g.gid }; runReplay(st.log.join('\n'));
+  lvInfo('Partida apuntada en tu registro y analizada en Repasar.');
+}
+function lvInfo(msg) {
+  const el = $('#lvInfo'); if (!el) return;
+  const st = LV.st, P = S.play;
+  el.textContent = msg || (!LV.peer ? 'En directo: abre Showdown con el script de Coach VGC instalado y empieza una partida.'
+    : P && P.lv && P.step === 2 ? `En directo: apuntando tu partida de Showdown (turno ${P.lv.turn || 1}).`
+    : st ? 'En directo: vista previa de Showdown, elige tus cuatro.' : 'En directo: conectado con Showdown, esperando una partida.');
+}
+function lvReceive(e) {
+  if (!LV_OK(e.origin) || !e.data || e.data.cvgc !== 'lines' || !D || !S) return;
+  const { room, from, lines } = e.data; if (typeof room !== 'string' || !Array.isArray(lines) || !/^battle-/.test(room)) return;
+  if (LV.done[room]) { LV.prev = { room, n: from + lines.length }; return; }
+  LV.peer = e.source; LV.last = Date.now();
+  let st = LV.st;
+  if (!st || st.room !== room) { if (from > 0) { e.source.postMessage({ cvgc:'ready', room, n:0 }, e.origin); return; } st = LV.st = lvNew(room); }
+  if (from > st.n) { e.source.postMessage({ cvgc:'ready', room, n:st.n }, e.origin); return; }
+  for (let k = Math.max(0, st.n - from); k < lines.length; k++) {
+    st.n = from + k + 1; const kind = lvLine(st, String(lines[k]));
+    if (kind) { try { lvCommit(st, kind); } catch (err) { console.error(err); } if (kind === 'end') return; }
+  }
+  if (S.play && S.play.lv && S.play.lv.room === st.room) { S.play.lv.st = st; save(); }
+  lvInfo();
+}
+function lvInit() {
+  if (!LV.on) return;
+  const el = document.createElement('div'); el.className = 'sync live'; el.id = 'lvInfo'; $('#sync').after(el);
+  if (S.play && S.play.lv && S.play.lv.st) LV.st = S.play.lv.st;                  // the window was reloaded mid-battle
+  window.addEventListener('message', lvReceive);
+  const hi = () => { const p = window.opener && !window.opener.closed ? window.opener : window.parent !== window ? window.parent : null; if (!p) return;
+    const c = LV.st || LV.prev; try { p.postMessage({ cvgc:'ready', room: c ? c.room : '', n: c ? c.n : 0 }, '*'); } catch (e) {} };
+  hi(); setInterval(hi, 4000); lvInfo();
+}
+
 /* ---------- events ---------- */
 function bind() {
   $$('[data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; renderHeader(); save(); });
@@ -1337,7 +1513,7 @@ function renderAll() { renderHeader(); renderPreview(); renderTeams(); renderLog
   document.documentElement.style.setProperty('--sprites', `url(sprites.webp?v=${D.spv || D.rows})`);
   $('#sub').innerHTML = `<span class="desc">Vista previa, calculadora, equipos reales y análisis de repeticiones. </span>${esc(D.v)}`;
   $('#srcLine').textContent = `Uso y sets: ${D.src}. Equipos: ${D.teamsSrc.replace(/^Limitless: (.*)$/, '$1 (Limitless)')}. Regulación ${D.v}.`;
-  await I18N.load(); bind(); renderAll(); connect();
+  await I18N.load(); bind(); renderAll(); connect(); lvInit();
   if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 })();
 }

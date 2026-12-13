@@ -88,6 +88,8 @@ The top 3 of recent tournaments for the current regulation, split by **Bo1 and B
 ### 🎬 Replay analysis
 Paste a Showdown replay link (or upload the file) and it marks concrete mistakes per turn. If you played it with the helper, it is linked to that game in your log and compares the advice with what you played. It spots: attacking into Protect, double targeting, failed Sucker Punch or Fake Out, priority blocked by Psychic Terrain, switching into a super-effective hit… plus KOs, Mega timing and luck.
 
+**Live from Showdown:** with the [`live.user.js`](https://jhidalgo17.github.io/coach-vgc/live.user.js) userscript (Tampermonkey) every game logs itself: the helper fills in turn by turn from what happens in Showdown, and when the game ends it goes to your log, analysed.
+
 </td>
 <td width="50%"><img src="assets/en/replay.webp" alt="Replay analysis" width="100%"></td>
 </tr>
@@ -138,6 +140,13 @@ Load attacker and defender from your team or theirs, change nature, item, abilit
 #### Games (replays)
 - **Showdown**: paste the replay link, upload the downloaded file, or paste the text of the link ending in `.log`. The first time it asks which player you are and remembers your name.
 - **Champions** can't export battle logs, so play it with **Play** (with advice or *Just log*), or add a game by hand here.
+
+#### Live (Showdown)
+1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser (on Android, use Firefox) and open [`live.user.js`](https://jhidalgo17.github.io/coach-vgc/live.user.js): Tampermonkey offers to install it.
+2. Go to Showdown. A **Coach VGC** button appears at the bottom right: it opens the app in a window next to it (or **Side panel** to see it inside Showdown).
+3. Play. At team preview you get their six and your plans; every turn, who is on the field, HP, moves, move order, Tailwind, Trick Room, weather, terrain and Megas fill themselves in, and each turn's advice is kept. When the game ends it goes to your log and is analysed in Review (advice vs what you played), no replay needed.
+- If you open the window mid-game, it catches up. Your team is read from Showdown, with points and nature worked out from its stats.
+- Use the **window**: in the side panel the browser keeps the log apart from the app's. The script only reads the battle: it sends nothing to Showdown and never plays for you. Don't use it in tournaments whose rules ban outside help.
 
 #### Play (the helper)
 - **Step 1**: the recommended four and lead (tap to change), the key reasons and the other plans.
