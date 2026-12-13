@@ -69,7 +69,7 @@ table{border-collapse:collapse;width:100%}
 .tabs svg{width:18px;height:18px}
 .tabs .playbtn{background:var(--red);color:#fff;padding:8px 22px}.tabs .playbtn:hover{filter:brightness(1.06)}
 .subtabs .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,10px) 0}
-.subtabs button{border-radius:999px;padding:6px 14px;min-height:36px;font-weight:600;white-space:nowrap;background:transparent;border:1px solid var(--line);color:var(--mut)}
+.subtabs button{flex-shrink:0;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:600;white-space:nowrap;background:transparent;border:1px solid var(--line);color:var(--mut)}
 .subtabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--mut)}
 .sync{font-size:12px;opacity:.9}.tabs .sh{display:none}
@@ -407,6 +407,7 @@ applySet();
 const ANI = window.SPRITES_ANI || {};
 const aniImg = (id, px) => { if (SET.sprites === 'static' || px < 40) return ''; const n = (ANI[SET.sprites] || {})[id]; if (!n) return '';
   return `<img src="${ANI.base}${SET.sprites}/${n}.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ani-on')" onerror="this.hidden=true">`; };
+const RP_URL = /^https?:\/\/replay\.pokemonshowdown\.com\/[\w-]+$/;   // the only links a game in the log may carry
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'');
 const TYC = {Normal:'#9fa19f',Fire:'#e62829',Water:'#2980ef',Grass:'#3fa129',Electric:'#d9a400',Ice:'#2fb8dc',Fighting:'#ff8000',Poison:'#9141cb',Ground:'#915121',Flying:'#6fa3d8',Psychic:'#ef4179',Bug:'#91a119',Rock:'#a89f6f',Ghost:'#704170',Dragon:'#5060e1',Dark:'#624d4e',Steel:'#5794aa',Fairy:'#e06be0'};
@@ -638,7 +639,7 @@ const PROTECTS = ['protect','detect','spikyshield','kingsshield','banefulbunker'
 const REDIRECT = ['followme','ragepowder'];
 const WEATHER_AB = { drought:'Sun', drizzle:'Rain', sandstream:'Sand', snowwarning:'Snow', megasol:'Sun' }, TERRAIN_AB = { grassysurge:'Grassy', psychicsurge:'Psychic', electricsurge:'Electric', mistysurge:'Misty' };
 const SPEED_AB = { chlorophyll:'Sun', swiftswim:'Rain', sandrush:'Sand', slushrush:'Snow' };
-// The turn-by-turn helper lives only in the private version (claude.ai); the public site logs the game and analyses it afterwards.
+// This site logs the game and analyses it afterwards (TURN_HELP is for the tests).
 const TURN_HELP = typeof window.claude !== 'undefined' || (() => { try { return localStorage.getItem('coach-turnhelp') === '1'; } catch (e) { return false; } })();
 const playNew = () => ({ step:1, turn:1, coach:TURN_HELP, me:[null, null], op:[null, null], hp:{}, ko:{}, onField:{}, lastProtect:{}, seen:[], myMega:false, opMega:null, tw:{ me:0, op:0 }, tr:0, weather:'', terrain:'', fieldAuto:true, used:{}, tm:{}, lastOpProtect:{}, lock:{}, hist:[], ord:{}, spd:{} });
 const playFix = P => { if (!TURN_HELP) P.coach = false; ['tm','lastOpProtect','lock','ord','spd'].forEach(k => { P[k] = P[k] || {}; }); P.hist = P.hist || []; return P; };
@@ -1237,7 +1238,7 @@ function rpLinked(A) {
 // compare what the helper advised each turn with what you actually did in the replay
 function coachVsYou(g, R, A) {
   const out = []; let n = 0; const idOf = e => (monEn(e.sp) || {}).id;
-  g.hist.forEach(h => Object.entries(h.a || {}).forEach(([id, adv]) => {
+  (Array.isArray(g.hist) ? g.hist : []).forEach(h => Object.entries((h && h.a) || {}).forEach(([id, adv]) => { if (typeof adv !== 'string' || !adv || !mon(id)) return;
     const T = R.turns.find(t => t.n === h.t); if (!T) return;
     const mine = T.ev.filter(e => e.who && e.who.slice(0, 2) === A.me), fi = mine.findIndex(e => e.t === 'faint');
     const mv = mine.find(e => e.t === 'move' && idOf(e) === id), sw = mine.find((e, k) => e.t === 'switch' && (fi < 0 || k < fi));
@@ -1289,7 +1290,7 @@ function renderLog() {
   $('#sendInfo').innerHTML = DB && UID ? (S.sendReq && S.sendReq.gids.length ? `<b>${S.sendReq.gids.length === 1 ? '1 partida lista' : S.sendReq.gids.length + ' partidas listas'} para Claude.</b> En un chat del proyecto Pokémon escribe «revisa mis partidas»: las paso a tu hoja de matchups y te digo qué patrones veo.` : pend ? `${pend === 1 ? '1 partida' : pend + ' partidas'} sin pasar a tu hoja. Pulsa «Enviar a Claude».` : S.log.length ? 'Todas tus partidas están ya en tu hoja.' : '') : '';
   $('#cal').innerHTML = ['Alta','Media','Baja'].map(t => `<div><span class="pill tier t-${t}">Fuerza ${t.toLowerCase()}</span><b>${c[t].n ? Math.round(100*c[t].w/c[t].n) + ' %' : '—'}</b><span class="small mut">${c[t].w}-${c[t].n - c[t].w} en ${c[t].n} partidas</span></div>`).join('');
   const LOGN = LOGALL ? Infinity : 60; $('#logMore').hidden = S.log.length <= 60; $('#logMore').textContent = LOGALL ? 'Ver solo las últimas 60' : `Ver las ${S.log.length} partidas`;
-  $('#log tbody').innerHTML = S.log.slice().reverse().slice(0, LOGN).map(g => `<tr><td data-l="Fecha">${esc(g.date)}</td><td data-l="Juego">${g.mode === 'showdown' ? 'Showdown' : 'Champions'} ${g.fmt === 'bo3' ? 'Bo3 P' + g.game : 'Bo1'}${g.src === 'replay' ? ' · repetición' : g.src === 'import' ? ' · importada' : g.src === 'torneo' || g.src === 'apuntar' ? ' · solo apuntar' : ''}${g.rival ? ' · vs ' + esc(g.rival) : ''}${g.elo ? ` · ${g.elo}` : ''}${g.replay ? ` <a href="${esc(g.replay)}" target="_blank" rel="noopener" title="Ver la repetición">▶</a>` : ''}</td>
+  $('#log tbody').innerHTML = S.log.slice().reverse().slice(0, LOGN).map(g => `<tr><td data-l="Fecha">${esc(g.date)}</td><td data-l="Juego">${g.mode === 'showdown' ? 'Showdown' : 'Champions'} ${g.fmt === 'bo3' ? 'Bo3 P' + esc(g.game) : 'Bo1'}${g.src === 'replay' ? ' · repetición' : g.src === 'import' ? ' · importada' : g.src === 'torneo' || g.src === 'apuntar' ? ' · solo apuntar' : ''}${g.rival ? ' · vs ' + esc(g.rival) : ''}${g.elo ? ` · ${esc(g.elo)}` : ''}${g.replay && RP_URL.test(g.replay) ? ` <a href="${esc(g.replay)}" target="_blank" rel="noopener" title="Ver la repetición">▶</a>` : ''}</td>
     <td data-l="Rival"><span style="display:flex;flex-wrap:wrap">${(g.opp || []).map(id => `<span style="${g.oppBrought && g.oppBrought.length && !g.oppBrought.includes(id) ? 'opacity:.35' : ''}">${spr(id, 28)}</span>`).join('')}</span></td><td data-l="Llevé"><span style="display:flex;flex-wrap:wrap">${(g.plan || []).map(id => `<span style="${g.lead && g.lead.includes(id) ? 'outline:2px solid var(--red);border-radius:6px' : ''}">${spr(id, 28)}</span>`).join('') || '<span class="mut small">sin marcar</span>'}</span></td><td data-l="Fuerza">${esc(g.tier || '—')}</td>
     <td data-l="Resultado">${g.res === 'W' ? '<b style="color:var(--ok)">Victoria</b>' : '<b style="color:var(--bad)">Derrota</b>'}${g.synced ? ' <span class="small mut" title="Ya está en tu hoja">✓ hoja</span>' : ''}<details class="gnote"${g.note ? ' open' : ''}><summary class="small mut">${g.note ? 'Nota' : 'Añadir nota'}</summary><textarea data-gnote="${esc(g.gid)}" rows="2" aria-label="Nota">${esc(g.note || '')}</textarea></details></td>
     <td data-l="Causa">${g.res === 'L' ? `<select data-cause="${esc(g.gid)}" aria-label="Causa"><option value="">—</option>${['equipo','vista previa','juego','suerte'].map(x => `<option value="${x}"${g.cause === x ? ' selected' : ''}>${x}</option>`).join('')}</select>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Elige un plan, juega y marca el resultado, o guarda una repetición.</td></tr>';
@@ -1303,10 +1304,11 @@ function csvLog() {
     : ['Fecha', 'Juego', 'Formato', 'Partida', 'Rival', 'ELO', 'Resultado', 'Causa', 'Tu lead', 'Tus cuatro', 'Tus seis', 'Su lead', 'Sus cuatro', 'Sus seis', 'Hojas abiertas', 'Repetición', 'Nota', 'Avisos'];
   const rows = S.log.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0)).map(g => [g.ts ? (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${d.toTimeString().slice(0, 5)}`)(new Date(g.ts)) : g.date, g.mode === 'showdown' ? 'Showdown' : 'Champions', g.fmt === 'bo3' ? 'Bo3' : 'Bo1', g.fmt === 'bo3' ? g.game : '', g.rival || '', g.elo || '',
     g.res === 'W' ? (en ? 'Win' : 'Victoria') : g.res === 'L' ? (en ? 'Loss' : 'Derrota') : '', g.cause || '', N(g.lead), N(g.plan), N(g.mine), N(g.oppLead), N(g.oppBrought), N(g.opp), gOts(g) ? (en ? 'Yes' : 'Sí') : 'No', g.replay || '', g.note || '', (g.flags || []).join(' | ')]);
-  const q = v => { v = String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const q = v => { v = String(v == null ? '' : v); if (/^[=+@\t\r]|^-[^\s\d]/.test(v)) v = "'" + v;   // a name or note can't become a spreadsheet formula
+    return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const txt = '﻿' + [head, ...rows].map(r => r.map(q).join(';')).join('\r\n');
   const fname = `coach-vgc-registro-${new Date().toISOString().slice(0, 10)}.csv`;
-  if (typeof window.claude !== 'undefined' && window.claude.use) {   // the private version: the viewer only saves files through its downloads capability
+  if (typeof window.claude !== 'undefined' && window.claude.use) {   // embedded viewer: files are saved through its downloads capability
     window.claude.use('downloads').then(dl => dl ? dl.save({ filename: fname, data: txt }) : Promise.reject()).catch(() => copy(txt)); return; }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   catch (e) { copy(txt); }
@@ -1336,7 +1338,7 @@ async function rpImportUser() {
       const page = await r.json(); if (!Array.isArray(page) || !page.length) break;
       list.push(...page); if (page.length < 51) break; before = page[page.length - 1].uploadtime;
     }
-    const todo = list.filter(x => !x.private && /vgc/i.test(x.format || x.id) && !have.has(x.id)).reverse();
+    const todo = list.filter(x => x && typeof x.id === 'string' && /^[\w-]{1,120}$/.test(x.id) && !x.private && /vgc/i.test(x.format || x.id) && !have.has(x.id)).reverse();
     for (let i = 0; i < todo.length && !RPI.stop; i++) {
       msg.textContent = `Analizando ${i + 1} de ${todo.length}…`;
       try { const r = await fetch(base + todo[i].id + '.json'); if (!r.ok) throw new Error(r.status); const g = rpGameFrom(await r.json(), name); if (g) { added.push(g); have.add(g.rid); } else bad++; } catch (e) { bad++; }
@@ -1748,7 +1750,7 @@ function lvSetup(st, me, op) {
   S.megaUsed = null; S.cur = curNew(); S.cur.start = Date.now(); S.view = 'preview';
   renderAll(); S.play = playNew(); S.play.lv = { room: st.room }; lvOpen();
 }
-// the private version opens the helper; the public one just records (the game is in Review when it ends)
+// the site just records (the game is in Review when it ends)
 function lvOpen() { if (TURN_HELP) return openPlay(); if (!S.cur) S.cur = curNew(); renderPlay(); save(); }
 // what was played this turn: moves used and, for same-priority pairs, who moved first (skipped if anyone's Speed was changed)
 function lvMarks(st, me) {
@@ -1838,13 +1840,32 @@ function lvEnd(st, me, op) {
   lvInfo('Partida apuntada en tu registro y analizada en Repasar.');
   const el = $('#lvInfo'); if (el) el.insertAdjacentHTML('beforeend', ' <button id="lvCopy" class="pri">Copiar partida</button><span class="small mut"> Para llevarla a otro dispositivo: Repasar → Repeticiones, pégala y pulsa «Analizar».</span>');
 }
-// a finished live game travels to the private version (claude.ai) by copy and paste: tag + base64 JSON
+// a finished live game travels to another device by copy and paste: tag + base64 JSON
 const LV_TAG = 'COACHVGC1:';
 const lvPack = o => LV_TAG + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const lvUnpack = v => { if (!v.startsWith(LV_TAG)) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(v.slice(LV_TAG.length).replace(/\s/g, ''))))); return o && o.g && o.g.gid ? o : false; } catch (e) { return false; } };
+// a «Copiar partida» code can come from anyone: keep only plain data of the expected shape
+function cleanGame(o) {
+  const ID = v => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v), str = (v, n) => typeof v === 'string' ? v.slice(0, n || 200) : undefined;
+  const num = v => typeof v === 'number' && isFinite(v) ? v : undefined, ids = v => Array.isArray(v) ? v.filter(ID).slice(0, 6) : undefined;
+  const plain = v => { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return undefined; } };
+  const g = {
+    gid: str(o.gid, 60), ts: num(o.ts), date: str(o.date, 40), mode: o.mode === 'showdown' ? 'showdown' : 'champions', fmt: o.fmt === 'bo3' ? 'bo3' : 'bo1',
+    game: num(o.game), res: o.res === 'W' || o.res === 'L' ? o.res : undefined, src: str(o.src, 20), rival: str(o.rival, 40), elo: num(o.elo), tier: ['Alta', 'Media', 'Baja'].includes(o.tier) ? o.tier : undefined,
+    cause: str(o.cause, 40), note: str(o.note, 2000), rid: typeof o.rid === 'string' && /^[\w-]{1,120}$/.test(o.rid) ? o.rid : undefined,
+    replay: typeof o.replay === 'string' && RP_URL.test(o.replay) ? o.replay : undefined, ots: typeof o.ots === 'boolean' ? o.ots : undefined, rpDone: o.rpDone === true || undefined,
+    opp: ids(o.opp) || [], plan: ids(o.plan), mine: ids(o.mine), lead: ids(o.lead), oppLead: ids(o.oppLead), oppBrought: ids(o.oppBrought),
+    flags: Array.isArray(o.flags) ? o.flags.filter(f => typeof f === 'string').map(f => f.slice(0, 300)).slice(0, 60) : undefined,
+    coachDiff: str(o.coachDiff, 3000), turns: num(o.turns),
+    hist: Array.isArray(o.hist) ? plain(o.hist.filter(h => h && typeof h === 'object' && typeof h.t === 'number').slice(0, 60)) : undefined };
+  Object.keys(o).forEach(k => { if (!(k in g) && !/^(__proto__|constructor|prototype|synced)$/.test(k)) { const v = o[k]; if (typeof v === 'number' && isFinite(v) || typeof v === 'boolean') g[k] = v; else if (typeof v === 'string') g[k] = v.slice(0, 500); } });
+  Object.keys(g).forEach(k => g[k] === undefined && delete g[k]);
+  return g;
+}
 function lvImport(o) {
+  o = Object.assign({}, o, { g: cleanGame(o.g), me: typeof o.me === 'string' ? o.me.slice(0, 40) : '', log: typeof o.log === 'string' ? o.log : '' });
   const had = S.log.some(x => x.gid === o.g.gid);
-  if (!had) { const g = Object.assign({}, o.g); delete g.synced; saveGame(g); renderLog(); }
+  if (!had) { saveGame(o.g); renderLog(); }
   if (!S.sdName && o.me) { S.sdName = o.me; $('#sdName').value = o.me; save(); }
   $('#rpText').value = '';
   if (o.log) { rpPending = { gid: o.g.gid }; runReplay(o.log); }
@@ -1991,7 +2012,7 @@ function bind() {
   $('#rpGo').onclick = async () => { const v = $('#rpText').value.trim(); const m = v.match(/^https?:\/\/replay\.pokemonshowdown\.com\/([\w-]+)/);
     const pk = lvUnpack(v); if (pk === false) { $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'No he podido leer esa partida en directo: vuelve a copiarla con «Copiar partida».'; return; } if (pk) return lvImport(pk);
     if (!m) return runReplay(v);
-    if (typeof window.claude !== 'undefined') { $('#rpOut').className = 'empty'; $('#rpOut').innerHTML = 'En esta versión privada no puedo descargar enlaces. Tres opciones: 1) pégame el enlace en el chat del proyecto y la analizo y guardo yo; 2) abre el enlace, pulsa «Download» y sube el archivo arriba; 3) añade <b>.log</b> al final del enlace, copia todo el texto y pégalo aquí.'; return; }
+    if (typeof window.claude !== 'undefined') { $('#rpOut').className = 'empty'; $('#rpOut').innerHTML = 'En esta versión no puedo descargar enlaces. Tres opciones: 1) pégame el enlace en el chat del proyecto y la analizo y guardo yo; 2) abre el enlace, pulsa «Download» y sube el archivo arriba; 3) añade <b>.log</b> al final del enlace, copia todo el texto y pégalo aquí.'; return; }
     $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'Descargando la repetición…'; rpPending.link = m[0];
     try { const r = await fetch(`https://replay.pokemonshowdown.com/${m[1]}.json`); if (!r.ok) throw new Error(r.status); runReplay(JSON.stringify(await r.json())); }
     catch (e) { $('#rpOut').innerHTML = '<div class="empty">No he podido descargar la repetición: revisa que el enlace sea correcto y que tengas conexión. Si sigue fallando, ábrela, pulsa «Download» y sube el archivo, o añade .log al enlace y pega el texto.</div>'; } };
@@ -2005,7 +2026,7 @@ function bind() {
     else if (t.id === 'optScarf') OPT.scarf = t.checked; else if (t.id === 'optTw') OPT.tw = t.checked; else return;
     e.stopPropagation(); setTimeout(renderOpt); });
   $('#planPrint').onclick = () => {
-    if (typeof window.claude !== 'undefined' && window.claude.use) {   // the private version can't open the print dialog: save the sheet as a page to print
+    if (typeof window.claude !== 'undefined' && window.claude.use) {   // the embedded viewer can't open the print dialog: save the sheet as a page to print
       const html = `<!doctype html><meta charset="utf-8"><title>Coach VGC</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:800px;margin:24px auto;padding:0 16px}pre{white-space:pre-wrap;font:inherit}</style><pre>${esc(planText())}</pre><script>print()<\/script>`;
       window.claude.use('downloads').then(dl => dl ? dl.save({ filename: 'hoja-de-juego.html', data: html }) : Promise.reject()).catch(() => copy(planText())); return; }
     try { window.print(); } catch (e) { copy(planText()); } };
@@ -2037,7 +2058,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v31';
+const APP_V = 'coach-vgc-v32';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
@@ -2052,6 +2073,17 @@ function updShow() {
 const newGames = () => [0,1,2].map(() => ({ brought:[], lead:[], plan:null, res:null }));
 function renderAll() { if (S.view === 'stats') setTimeout(renderStats); if (S.view === 'plan') setTimeout(renderPlanSheet); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
 
+// first visit: three steps so someone new knows where to start (hidden once closed or once there is a game in the log)
+function welcome() {
+  let seen = false; try { seen = localStorage.getItem('coach-welcome') === '1'; } catch (e) {}
+  if (seen || LV.on || EMBED || S.log.length) return;
+  const el = document.createElement('div'); el.className = 'wrap'; el.id = 'welcome';
+  el.innerHTML = `<div class="card" style="margin:12px clamp(10px,3vw,0px);border-color:var(--red)"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">¿Primera vez? Así se usa</h3><button id="welcomeX" aria-label="Cerrar" style="flex-shrink:0">✕</button></div>
+    <ol class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li><b>Mi equipo</b>: pega tu equipo (texto de Showdown o enlace de pokepaste).</li><li><b>Rival</b>: en la vista previa, toca los seis del rival (o prueba «Rival de ejemplo») y mira qué cuatro llevar.</li><li><b>Jugar</b> y, al acabar, <b>Repasar</b>: apunta el resultado o pega la repetición para ver tus fallos.</li></ol>
+    <p class="small mut" style="margin:8px 0 0">Elige arriba si juegas en Champions o en Showdown, y Bo1 o Bo3. Todo se guarda solo en este dispositivo.</p></div>`;
+  $('main').prepend(el);
+  $('#welcomeX').onclick = () => { try { localStorage.setItem('coach-welcome', '1'); } catch (e) {} el.remove(); };
+}
 (async () => {
   try { D = await (await fetch('data.json')).json(); } catch (e) { $('#plans').innerHTML = '<div class="empty">No se han podido cargar los datos. Recarga la página.</div>'; return; }
   I18N.patchData(D); if (I18N.lang === 'en') { for (const k in TYES) TYES[k] = k; for (const k in FLAGES) FLAGES[k] = (D.moves[k] && D.moves[k].n) || (D.abEn && D.abEn[k]) || FLAGES[k]; }
@@ -2072,11 +2104,11 @@ function renderAll() { if (S.view === 'stats') setTimeout(renderStats); if (S.vi
   S.game = Math.max(0, S.games.findIndex(g => !g.res)); if (S.games.every(g => g.res)) S.game = 2;
   if (typeof window.claude !== 'undefined') document.body.classList.add('inclaude');
   if (!TURN_HELP) { document.body.classList.add('nohelp'); $('#pcoachSeg').hidden = true; }
-  if (typeof window.claude !== 'undefined') $('#rpBulkBox').hidden = true;   // the private version can't reach Showdown
+  if (typeof window.claude !== 'undefined') $('#rpBulkBox').hidden = true;   // the embedded viewer can't reach Showdown
   document.documentElement.style.setProperty('--sprites', `url(sprites.webp?v=${D.spv || D.rows})`);
   $('#sub').innerHTML = `<span class="desc">Vista previa, calculadora, equipos reales y análisis de repeticiones. </span>${esc(D.v)}`;
   $('#srcLine').textContent = `Uso y sets: ${D.src}. Equipos: ${D.teamsSrc.replace(/^Limitless: (.*)$/, '$1 (Limitless)')}. Regulación ${D.v}.`;
-  await I18N.load(); bind(); renderAll(); connect(); lvInit();
+  await I18N.load(); bind(); renderAll(); connect(); lvInit(); welcome();
   if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   updWatch();
 })();

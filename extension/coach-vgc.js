@@ -1,8 +1,8 @@
-window.__cvgcExt = '1.5.1';   // tells the script it runs as the extension, which doesn't update itself
+window.__cvgcExt = '1.6.0';   // tells the script it runs as the extension, which doesn't update itself
 // ==UserScript==
 // @name         Coach VGC · en directo en Showdown
 // @namespace    https://jhidalgo17.github.io/coach-vgc/
-// @version      1.5.1
+// @version      1.6.0
 // @description  Records your Showdown battles and feeds them to Coach VGC: every game lands in your log, analysed.
 // @author       Coach VGC
 // @match        https://play.pokemonshowdown.com/*
@@ -17,20 +17,23 @@ window.__cvgcExt = '1.5.1';   // tells the script it runs as the extension, whic
  * (PS.receive in the current client, app.receive in the old one), keeps the lines of every battle room
  * you are in (chat lines are dropped) and posts them with postMessage to Coach VGC, docked inside Showdown
  * (a panel on the right; the page gets narrower so nothing is covered) or in its own window. The app does all the reading.
- * The only thing it sends to Showdown is /savereplay when one of your games ends (the same as the
- * «Upload and share replay» button; switch it off with ⤴ in the panel). It never plays for you.
+ * The only thing it may send to Showdown is /savereplay when one of your games ends (the same as the
+ * «Upload and share replay» button). That makes the replay public, so it is off until you turn it on with ⤴. It never plays for you.
  */
 (function () {
   'use strict';
   if (window.__cvgcLive) return; window.__cvgcLive = true;   // one copy only (script, extension or bookmark)
-  const APP = (window.CVGC_APP_URL || 'https://jhidalgo17.github.io/coach-vgc/') + 'app.html?live=1';
+  // only a real string can point the script elsewhere (tests); an element named CVGC_APP_URL in the page can't
+  const APP = (typeof window.CVGC_APP_URL === 'string' && /^https?:\/\//.test(window.CVGC_APP_URL) ? window.CVGC_APP_URL : 'https://jhidalgo17.github.io/coach-vgc/') + 'app.html?live=1';
   const APP_ORIGIN = new URL(APP).origin;
   const EN = !/^es\b/i.test(navigator.language || '');
   const T = EN
-    ? { btn: 'Coach VGC', win: 'Open the coach in its own window', panel: 'Open the coach next to the battle', hide: 'Hide the coach', resize: 'Drag to resize', rec: 'Recording', rp: 'Upload the replay when your game ends (for the daily review). Tap to turn on or off.' }
-    : { btn: 'Coach VGC', win: 'Abrir el coach en una ventana aparte', panel: 'Abrir el coach junto al combate', hide: 'Ocultar el coach', resize: 'Arrastra para cambiar el ancho', rec: 'Grabando', rp: 'Subir la repetición al acabar tu partida (para la revisión diaria). Toca para activarlo o desactivarlo.' };
+    ? { btn: 'Coach VGC', win: 'Open the coach in its own window', panel: 'Open the coach next to the battle', hide: 'Hide the coach', resize: 'Drag to resize', rec: 'Recording', rp: 'Upload the replay to Showdown when your game ends, so you can import your games by user name. Replays are public. Tap to turn on or off.' }
+    : { btn: 'Coach VGC', win: 'Abrir el coach en una ventana aparte', panel: 'Abrir el coach junto al combate', hide: 'Ocultar el coach', resize: 'Arrastra para cambiar el ancho', rec: 'Grabando', rp: 'Subir la repetición a Showdown al acabar tu partida, para poder importar tus partidas por nombre de usuario. Las repeticiones son públicas. Toca para activarlo o desactivarlo.' };
   const SKIP = /^\|(c|c:|chat|j|J|l|L|n|N|raw|html|uhtml|uhtmlchange|inactive|inactiveoff|t:|join|leave|name|notify|tempnotify|tempnotifyoff|title|gametype|gen|rated|rule|clearpoke|bigerror|debug|seed)?(\||$)/;
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  // uploading replays makes them public: new users opt in with ⤴; those who already used the script keep what they had
+  if (LS.get('cvgc-replay') === null) LS.set('cvgc-replay', LS.get('cvgc-open') !== null || LS.get('cvgc-w') !== null ? '1' : '0');
   const rooms = {}; // roomid -> lines
   let cur = '', peers = new Set(), win = null, frame = null;
 
@@ -61,7 +64,7 @@ window.__cvgcExt = '1.5.1';   // tells the script it runs as the extension, whic
   // when your game ends, upload its replay (like Showdown's own button) so the daily review finds it
   const saved = new Set();
   function autoReplay(room) {
-    if (saved.has(room) || LS.get('cvgc-replay') === '0') return;
+    if (saved.has(room) || LS.get('cvgc-replay') !== '1') return;
     const me = myName().toLowerCase().replace(/[^a-z0-9]/g, ''), players = (rooms[room] || []).filter(l => l.startsWith('|player|')).map(l => (l.split('|')[3] || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
     if (!me || !players.includes(me)) return;   // only your own battles
     saved.add(room);
@@ -136,10 +139,10 @@ html.cvgc-dock #cvgc-bar{display:none}
     if (!on) { if (frame) frame.style.display = 'none'; root.classList.remove('cvgc-dock'); relayout(); return; }
     if (!frame) {
       frame = document.createElement('div'); frame.id = 'cvgc-panel';
-      frame.innerHTML = `<div id="cvgc-grip" title="${T.resize}"></div><header><span>${T.btn}</span><button data-r title="${T.rp}" aria-label="${T.rp}" aria-pressed="${LS.get('cvgc-replay') !== '0'}">⤴</button><button data-w title="${T.win}" aria-label="${T.win}">⧉</button><button data-x title="${T.hide}" aria-label="${T.hide}">›</button></header><iframe src="${APP}" allow="storage-access; clipboard-write"></iframe>`;
+      frame.innerHTML = `<div id="cvgc-grip" title="${T.resize}"></div><header><span>${T.btn}</span><button data-r title="${T.rp}" aria-label="${T.rp}" aria-pressed="${LS.get('cvgc-replay') === '1'}">⤴</button><button data-w title="${T.win}" aria-label="${T.win}">⧉</button><button data-x title="${T.hide}" aria-label="${T.hide}">›</button></header><iframe src="${APP}" allow="storage-access; clipboard-write"></iframe>`;
       document.body.appendChild(frame);
       frame.querySelector('[data-x]').onclick = () => dock(false);
-      frame.querySelector('[data-r]').onclick = e => { const on = LS.get('cvgc-replay') === '0'; LS.set('cvgc-replay', on ? '1' : '0'); e.currentTarget.setAttribute('aria-pressed', on); };
+      frame.querySelector('[data-r]').onclick = e => { const on = LS.get('cvgc-replay') !== '1'; LS.set('cvgc-replay', on ? '1' : '0'); e.currentTarget.setAttribute('aria-pressed', on); };
       frame.querySelector('[data-w]').onclick = () => { dock(false); openWin(); };
       peers.add(frame.querySelector('iframe').contentWindow);
       const grip = frame.querySelector('#cvgc-grip');
