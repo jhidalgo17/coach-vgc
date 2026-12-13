@@ -456,7 +456,18 @@
 "¡Tiempo!": "Time!",
 "Quedan 30 s": "30 s left",
 "Quedan 10 s": "10 s left",
-"El móvil vibra a los 30 s, a los 10 s y al acabar": "Your phone vibrates at 30 s, at 10 s and when time is up"
+"El móvil vibra a los 30 s, a los 10 s y al acabar": "Your phone vibrates at 30 s, at 10 s and when time is up",
+"En directo desde Showdown: se rellena solo cada turno.": "Live from Showdown: it fills itself in every turn.",
+"En directo: abre Showdown con el script de Coach VGC instalado y empieza una partida.": "Live: open Showdown with the Coach VGC script installed and start a game.",
+"En directo: vista previa de Showdown, elige tus cuatro.": "Live: Showdown team preview, pick your four.",
+"En directo: conectado con Showdown, esperando una partida.": "Live: connected to Showdown, waiting for a game.",
+"Partida de otros jugadores: solo apunto las tuyas.": "Someone else's game: I only log yours.",
+"Partida apuntada en tu registro y analizada en Repasar.": "Game saved to your log and analysed in Review.",
+"En directo:": "Live:",
+"instala": "install",
+"el script de Coach VGC para Showdown": "the Coach VGC script for Showdown",
+"(con Tampermonkey) y cada partida que juegues se apunta sola, con los consejos del ayudante, y aparece aquí al terminar.": "(with Tampermonkey) and every game you play logs itself, with the helper's advice, and shows up here when it ends.",
+"Empate": "Tie"
 },
 "patterns": [
 [
@@ -1306,6 +1317,10 @@
 [
 "Velocidad deducida: {0#}",
 "Deduced Speed: {0}"
+],
+[
+"En directo: apuntando tu partida de Showdown (turno {0#}).",
+"Live: logging your Showdown game (turn {0})."
 ]
 ]
 }

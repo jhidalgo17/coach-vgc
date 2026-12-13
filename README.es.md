@@ -88,6 +88,8 @@ El top 3 de los torneos recientes de la regulación vigente, separados en **Bo1 
 ### 🎬 Análisis de repeticiones
 Pega el enlace de una repetición de Showdown (o sube el archivo) y marca errores concretos por turno. Si la jugaste con el ayudante, se une a esa partida del registro y compara sus consejos con lo que jugaste. Detecta: atacar a una Protección, doble ataque al mismo objetivo, Golpe Bajo o Sorpresa fallidos, prioridad bloqueada por Campo Psíquico, entrar a un golpe supereficaz… además de KOs, momento de la Mega y suerte.
 
+**En directo desde Showdown:** con el script [`live.user.js`](https://jhidalgo17.github.io/coach-vgc/live.user.js) (Tampermonkey) cada partida se apunta sola: el ayudante se rellena turno a turno con lo que pasa en Showdown y al acabar la partida va a tu registro, analizada.
+
 </td>
 <td width="50%"><img src="assets/es/replay.webp" alt="Análisis de repeticiones" width="100%"></td>
 </tr>
@@ -138,6 +140,13 @@ Carga atacante y defensor de tu equipo o del suyo, cambia naturaleza, objeto, ha
 #### Partidas (repeticiones)
 - **Showdown**: pega el enlace de la repetición, sube el archivo descargado o pega el texto del enlace terminado en `.log`. La primera vez te pregunta qué jugador eres y recuerda tu nombre.
 - **Champions** no permite exportar el registro del combate: juégala con **Jugar** (con consejos o *Solo apuntar*), o añade una partida a mano aquí.
+
+#### En directo (Showdown)
+1. Instala [Tampermonkey](https://www.tampermonkey.net/) en tu navegador (en Android, con Firefox) y abre [`live.user.js`](https://jhidalgo17.github.io/coach-vgc/live.user.js): Tampermonkey te ofrece instalarlo.
+2. Entra en Showdown. Abajo a la derecha aparece **Coach VGC**: pulsa para abrir la app en una ventana al lado (o **Panel lateral** para verla dentro de Showdown).
+3. Juega. En la vista previa salen sus seis y tus planes; cada turno, quién hay en el campo, la vida, los movimientos, el orden, Viento Afín, Espacio Raro, clima, campo y Megas se rellenan solos, y el consejo de cada turno queda guardado. Al terminar, la partida va a tu registro y se analiza en Repasar (consejos frente a lo que jugaste), sin necesidad de guardar la repetición.
+- Si abres la ventana con la partida empezada, se pone al día sola. Tu equipo se lee de Showdown, con sus puntos y naturaleza deducidos de las estadísticas.
+- Usa la **ventana**: en el panel lateral el navegador guarda el registro aparte del de la app. El script solo lee la partida: no envía nada a Showdown ni juega por ti. No lo uses en torneos cuyas normas prohíban ayudas externas.
 
 #### Jugar (el ayudante)
 - **Paso 1**: los cuatro recomendados y el lead (toca para cambiar), las razones clave y los otros planes.
