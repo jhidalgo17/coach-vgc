@@ -308,10 +308,14 @@ async def public():
                     await app.wait_for_timeout(500)
                     chk(not await app.evaluate("document.querySelector('#play').open"), 'public: the helper does not open during a live game')
                     chk('turno 2' in await app.inner_text('#lvInfo'), 'public: still recording the game ' + await app.inner_text('#lvInfo'))
+                    rec = await app.inner_text('#lvRec') if await app.locator('#lvRec').count() else ''
+                    chk('Grabando tu partida' in rec and 'Vel ' in rec and not re.search(r'Lleva|Plan \d|abre con|Qué hacer', rec), 'public: during the game only a recording screen with dex data ' + rec[:200])
+                    chk(await app.evaluate("(() => { const r = document.querySelector('#lvRec').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"), 'public: the recording screen covers the app')
             await app.wait_for_timeout(700)
         s = await app.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2'))")
         chk(len(s['log']) == 2 and all(g.get('hist') for g in s['log']) and s['log'][0].get('ots') is True and s['log'][0].get('elo') == 1048, f"public: both games logged with turns, open sheets and ELO {[(g.get('res'), g.get('ots'), g.get('elo')) for g in s['log']]}")
         chk(await app.evaluate("document.querySelector('#pcoachSeg').hidden"), 'public: no advice switch')
+        chk(not await app.locator('#lvRec').count(), 'public: the recording screen goes away when the game ends')
         await app.click('[data-group="review"]') if await app.locator('[data-group="review"]').count() else None
         await app.click('.subtabs [data-view="stats"]'); await app.wait_for_timeout(300)
         out = await app.inner_text('#stOut')

@@ -614,7 +614,27 @@
 "Mañana": "Morning",
 "Tarde": "Afternoon",
 "Noche": "Night",
-"Filtros": "Filters"
+"Filtros": "Filters",
+"dormido": "asleep",
+"paralizado": "paralysed",
+"quemado": "burned",
+"congelado": "frozen",
+"envenenado": "poisoned",
+"gravemente envenenado": "badly poisoned",
+"Piel Tosca": "Rough Skin",
+"Punta Acero": "Iron Barbs",
+"Casco Dentado": "Rocky Helmet",
+"Dracoenergía pega más con los PS llenos: Protección el primer turno o abre con un tipo Hada, que es inmune.": "Dragon Energy hits harder at full HP: Protect on turn 1 or lead a Fairy type, which is immune.",
+"Salpicar pega más con los PS llenos: Protección o golpéalo antes.": "Water Spout hits harder at full HP: Protect or hit it first.",
+"Estallido pega más con los PS llenos: Protección o golpéalo antes.": "Eruption hits harder at full HP: Protect or hit it first.",
+"Abre con un volador o con Levitación, o protégete.": "Lead a Flying type or a Levitate user, or Protect.",
+"Con Campo Psíquico pega a los dos: un tipo Siniestro es inmune; si no, Protección con uno.": "In Psychic Terrain it hits both: a Dark type is immune; otherwise Protect with one.",
+"Contra eso: Protección con uno de los dos o abrir con quien lo resista.": "Answer: Protect with one of them or lead something that resists it.",
+"Grabando tu partida": "Recording your game",
+"Su equipo": "Their team",
+"Dejar de grabar esta partida": "Stop recording this game",
+"Mientras juegas, Coach VGC solo apunta. Al acabar, la partida queda analizada en Repasar.": "While you play, Coach VGC only records. When the game ends, it is analysed in Review.",
+"Datos de la Pokédex: tipos y estadísticas base.": "Pokédex data: types and base stats."
 },
 "patterns": [
 [
@@ -1596,6 +1616,30 @@
 [
 "{0} de victorias en {1#} partidas",
 "{0} wins in {1} games"
+],
+[
+"{0} quedó {1} por el efecto secundario de {2} de {3}.",
+"{0} was left {1} by the side effect of {3}'s {2}."
+],
+[
+"{0} cayó por {1} de {2} al golpear con contacto (la había copiado con Calco al megaevolucionar): usa un ataque sin contacto o golpea a otro.",
+"{0} fainted to {2}'s {1} after a contact move (it copied it with Trace when it Mega Evolved): use a non-contact move or hit the other one."
+],
+[
+"{0} cayó por {1} de {2} al golpear con contacto: usa un ataque sin contacto o golpea a otro.",
+"{0} fainted to {2}'s {1} after a contact move: use a non-contact move or hit the other one."
+],
+[
+"{0} cayó por {1} al golpear con contacto: usa un ataque sin contacto o golpea a otro.",
+"{0} fainted to {1} after a contact move: use a non-contact move or hit the other one."
+],
+[
+"{0} de {1} tumbó a tus dos Pokémon a la vez en el primer turno. {2}",
+"{1}'s {0} knocked out both your Pokémon at once on turn 1. {2}"
+],
+[
+"{0} de {1} tumbó a tus dos Pokémon a la vez. {2}",
+"{1}'s {0} knocked out both your Pokémon at once. {2}"
 ]
 ]
 }

@@ -172,7 +172,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .planbox{border-radius:12px;padding:10px 12px;background:var(--pan)}.pill.tag{background:var(--pan)}.pill.t-segura{background:var(--okb);color:var(--ok)}.pill.t-ko{background:var(--okb);color:var(--ok)}.pill.t-lectura{background:light-dark(#fff3cd,#3a2f10);color:light-dark(#7a5a00,#f5d27a)}.pill.t-cambio{background:light-dark(#e1ecff,#13284a);color:light-dark(#1c4fa0,#a8c6ff)}
 .adv{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:10px}.pill.warn{background:var(--badb,#fde2e2);color:var(--bad)}
 .pill.up{background:#e3f6e8;color:#1a7f37}.pill.dn{background:var(--badb,#fde2e2);color:var(--bad)}
-#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;background:var(--bg);border:2px solid var(--red);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 4px 18px #0003;max-width:calc(100vw - 20px)}#upd button{min-height:38px}.oc{display:none}.nohelp #pcoachSeg{display:none!important}.inclaude .ow{display:none}.sync.live{color:var(--red);font-weight:600}.livebar{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pan);font-weight:600}.inclaude .oc{display:inline}
+#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;background:var(--bg);border:2px solid var(--red);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 4px 18px #0003;max-width:calc(100vw - 20px)}#upd button{min-height:38px}.oc{display:none}#lvRec{position:fixed;inset:0;z-index:55;overflow:auto;background:var(--bg);padding:16px}.lvr{display:grid;gap:8px}.lvm{display:flex;gap:10px;align-items:center}body.lvrec{overflow:hidden}.nohelp #pcoachSeg{display:none!important}.inclaude .ow{display:none}.sync.live{color:var(--red);font-weight:600}.livebar{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pan);font-weight:600}.inclaude .oc{display:inline}
 .cur{margin-top:14px;display:grid;gap:10px}.cur .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.cur .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}.cur .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.cur .mini button.l{border-color:var(--red);background:var(--pan)}.cur textarea{min-height:60px}
 .g .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.g .mini button.l{border-color:var(--red);background:var(--pan)}
 .off{background:var(--warnb);border:1px solid var(--warn);color:var(--ink);border-radius:14px;padding:12px 14px}
@@ -1755,7 +1755,18 @@ function lvSetup(st, me, op) {
   renderAll(); S.play = playNew(); S.play.lv = { room: st.room }; lvOpen();
 }
 // the site just records (the game is in Review when it ends)
-function lvOpen() { if (TURN_HELP) return openPlay(); if (!S.cur) S.cur = curNew(); renderPlay(); save(); }
+function lvOpen() { if (TURN_HELP) return openPlay(); if (!S.cur) S.cur = curNew(); renderPlay(); save(); lvGuard(); }
+// while a Showdown game is on, this site only records: the rest of the app waits until it ends, and the screen shows what any Pokédex shows
+function lvGuard() {
+  const on = !TURN_HELP && !!(S.play && S.play.lv); let el = $('#lvRec');
+  document.body.classList.toggle('lvrec', on);
+  if (!on) { if (el) el.remove(); return; }
+  if (!el) { document.body.insertAdjacentHTML('beforeend', '<div id="lvRec" role="status"></div>'); el = $('#lvRec'); }
+  const en = I18N.lang === 'en', K = en ? SKSD : SKES;
+  el.innerHTML = `<h2 class="pt">Grabando tu partida</h2><p class="small mut">Mientras juegas, Coach VGC solo apunta. Al acabar, la partida queda analizada en Repasar.</p>
+    ${S.opp.length ? `<h3>Su equipo</h3><p class="small mut">Datos de la Pokédex: tipos y estadísticas base.</p><div class="lvr">${S.opp.map(o => { const m = mon(o.id); return `<div class="lvm">${spr(o.id, 40)}<div><b data-noi18n>${esc(en ? m.en : m.es)}</b><div class="chips">${m.ty.map(tyChip).join('')}</div><div class="small mut" data-noi18n>${m.bs.map((v, i) => K[i] + ' ' + v).join(' · ')}</div></div></div>`; }).join('')}</div>` : ''}
+    <button id="lvStop" style="margin-top:12px">Dejar de grabar esta partida</button>`;
+}
 // what was played this turn: moves used and, for same-priority pairs, who moved first (skipped if anyone's Speed was changed)
 function lvMarks(st, me) {
   const P = S.play, first = {}; P.tm = {}; P.ord = {};
@@ -1837,7 +1848,7 @@ function lvEnd(st, me, op) {
   if (!P) return;
   S.cur.oB = Array.from(new Set(P.seen.concat(st.seen[op].map(id => { const j = lvOpp(id); return j >= 0 ? S.opp[j].id : null; }).filter(Boolean))));
   S.cur.oL = st.lead[op].map(id => { const j = lvOpp(id); return j >= 0 ? S.opp[j].id : null; }).filter(Boolean);
-  S.cur.hist = P.hist; S.cur.rp = ''; S.lastCoach = P.coach; S.play = null; if ($('#play').open) $('#play').close();
+  S.cur.hist = P.hist; S.cur.rp = ''; S.lastCoach = P.coach; S.play = null; if ($('#play').open) $('#play').close(); lvGuard();
   const g = logResult(st.winner && st.winner === st.names[me] ? 'W' : 'L', st.winner === '' ? 'Empate' : ''); g.live = 1; updateGame(g);
   S.view = 'replays'; renderHeader(); rpPending = { gid: g.gid }; runReplay(st.log.join('\n'));
   LV.pack = lvPack({ g, log: st.log.join('\n'), me: st.names[me] || '' });
@@ -1901,6 +1912,7 @@ function lvReceive(e) {
 function lvInit() {
   if (!LV.on) return;
   document.addEventListener('click', e => { if (e.target.id === 'lvCopy' && LV.pack) copy(LV.pack); });
+  document.addEventListener('click', e => { if (e.target.id !== 'lvStop') return; if (S.play && S.play.lv) LV.done[S.play.lv.room] = Date.now(); LV.st = null; S.play = null; save(); renderAll(); });
   const el = document.createElement('div'); el.className = 'sync live'; el.id = 'lvInfo'; $('#sync').after(el);
   if (S.play && S.play.lv && S.play.lv.st) LV.st = S.play.lv.st;                  // the window was reloaded mid-battle
   window.addEventListener('message', lvReceive);
@@ -2062,7 +2074,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v33';
+const APP_V = 'coach-vgc-v34';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
@@ -2075,7 +2087,7 @@ function updShow() {
   $('#updX').onclick = () => $('#upd').remove();
 }
 const newGames = () => [0,1,2].map(() => ({ brought:[], lead:[], plan:null, res:null }));
-function renderAll() { if (S.view === 'stats') setTimeout(renderStats); if (S.view === 'plan') setTimeout(renderPlanSheet); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
+function renderAll() { lvGuard(); if (S.view === 'stats') setTimeout(renderStats); if (S.view === 'plan') setTimeout(renderPlanSheet); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
 
 // first visit: three steps so someone new knows where to start (hidden once closed or once there is a game in the log)
 function welcome() {
