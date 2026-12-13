@@ -480,7 +480,8 @@
 "Dentro de Showdown el navegador guarda tus datos aparte.": "Inside Showdown the browser keeps your data separately.",
 "Usar mi registro de la app": "Use my log from the app",
 "Tu navegador no lo ha permitido. Abre la app una vez en una pestaña normal y vuelve a probar, o usa la ventana aparte (⧉).": "Your browser didn’t allow it. Open the app once in a normal tab and try again, or use the separate window (⧉).",
-"Listo: usas el mismo registro que en la app.": "Done: you’re using the same log as in the app."
+"Listo: usas el mismo registro que en la app.": "Done: you’re using the same log as in the app.",
+"Subir la repetición al acabar tu partida (para la revisión diaria). Toca para activarlo o desactivarlo.": "Upload the replay when your game ends (for the daily review). Tap to turn on or off."
 },
 "patterns": [
 [
@@ -1394,6 +1395,18 @@
 [
 "Vel {0}",
 "Spe {0}"
+],
+[
+"· se protegió en el T1 {0#} de {1#} veces",
+"· protected on turn 1 {0} of {1} times"
+],
+[
+"· se protege {0#} de {1#} turnos",
+"· protects {0} of {1} turns"
+],
+[
+"· ha cambiado {0#} veces",
+"· has switched out {0} times"
 ]
 ]
 }

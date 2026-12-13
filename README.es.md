@@ -146,6 +146,7 @@ Carga atacante y defensor de tu equipo o del suyo, cambia naturaleza, objeto, ha
 2. Entra en Showdown. Abajo a la derecha aparece **Coach VGC**: pulsa y el coach se acopla a la derecha de Showdown, que se estrecha para no tapar nada. Arrastra su borde para cambiar el ancho, **›** lo oculta y **⧉** lo abre en una ventana aparte. Sigue abierto aunque recargues Showdown.
 3. Juega. En la vista previa salen sus seis y tus planes; cada turno, quién hay en el campo, la vida, los movimientos, el orden, Viento Afín, Espacio Raro, clima, campo y Megas se rellenan solos, y el consejo de cada turno queda guardado. Al terminar, la partida va a tu registro y se analiza en Repasar (consejos frente a lo que jugaste), sin necesidad de guardar la repetición.
 - Si abres la ventana con la partida empezada, se pone al día sola. Tu equipo se lee de Showdown, con sus puntos y naturaleza deducidos de las estadísticas.
+- Al acabar cada partida tuya, el script sube la repetición (como el botón «Upload and share replay» de Showdown) para la revisión diaria; lo desactivas con **⤴** en el panel.
 - La primera vez, pulsa **Usar mi registro de la app** dentro del panel: el navegador te pide permiso una vez y así el panel comparte el registro con la app. Si no lo permite, abre la app una vez en una pestaña normal y vuelve a probar. El script solo lee la partida: no envía nada a Showdown ni juega por ti. No lo uses en torneos cuyas normas prohíban ayudas externas.
 
 #### Jugar (el ayudante)

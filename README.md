@@ -146,6 +146,7 @@ Load attacker and defender from your team or theirs, change nature, item, abilit
 2. Go to Showdown. A **Coach VGC** button appears at the bottom right: the coach docks on the right of Showdown, which gets narrower so nothing is covered. Drag its edge to resize, **›** hides it and **⧉** opens it in its own window. It stays open when you reload Showdown.
 3. Play. At team preview you get their six and your plans; every turn, who is on the field, HP, moves, move order, Tailwind, Trick Room, weather, terrain and Megas fill themselves in, and each turn's advice is kept. When the game ends it goes to your log and is analysed in Review (advice vs what you played), no replay needed.
 - If you open the window mid-game, it catches up. Your team is read from Showdown, with points and nature worked out from its stats.
+- When one of your games ends, the script uploads its replay (like Showdown's «Upload and share replay» button) for the daily review; turn it off with **⤴** in the panel.
 - The first time, press **Use my log from the app** inside the panel: the browser asks once, and the panel then shares the app's log. If it doesn't allow it, open the app once in a normal tab and try again. The script only reads the battle: it sends nothing to Showdown and never plays for you. Don't use it in tournaments whose rules ban outside help.
 
 #### Play (the helper)
