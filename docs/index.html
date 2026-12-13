@@ -168,7 +168,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .planbox{border-radius:12px;padding:10px 12px;background:var(--pan)}.pill.tag{background:var(--pan)}.pill.t-segura{background:var(--okb);color:var(--ok)}.pill.t-ko{background:var(--okb);color:var(--ok)}.pill.t-lectura{background:light-dark(#fff3cd,#3a2f10);color:light-dark(#7a5a00,#f5d27a)}.pill.t-cambio{background:light-dark(#e1ecff,#13284a);color:light-dark(#1c4fa0,#a8c6ff)}
 .adv{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:10px}.pill.warn{background:var(--badb,#fde2e2);color:var(--bad)}
 .pill.up{background:#e3f6e8;color:#1a7f37}.pill.dn{background:var(--badb,#fde2e2);color:var(--bad)}
-.oc{display:none}.nohelp #pcoachSeg{display:none!important}.inclaude .ow{display:none}.sync.live{color:var(--red);font-weight:600}.livebar{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pan);font-weight:600}.inclaude .oc{display:inline}
+#upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;background:var(--bg);border:2px solid var(--red);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 4px 18px #0003;max-width:calc(100vw - 20px)}#upd button{min-height:38px}.oc{display:none}.nohelp #pcoachSeg{display:none!important}.inclaude .ow{display:none}.sync.live{color:var(--red);font-weight:600}.livebar{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--pan);font-weight:600}.inclaude .oc{display:inline}
 .cur{margin-top:14px;display:grid;gap:10px}.cur .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.cur .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}.cur .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.cur .mini button.l{border-color:var(--red);background:var(--pan)}.cur textarea{min-height:60px}
 .g .mini button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.g .mini button.l{border-color:var(--red);background:var(--pan)}
 .off{background:var(--warnb);border:1px solid var(--warn);color:var(--ink);border-radius:14px;padding:12px 14px}
@@ -1982,6 +1982,19 @@ function bind() {
     PT.left = 90; ptPaint(); $('#tlbl').textContent = 'Vista previa'; buzz(30);
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
+// «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
+const APP_V = 'coach-vgc-v28';
+function updWatch() {
+  if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
+  const check = async () => { if (!navigator.onLine || $('#upd')) return;
+    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/const CACHE = '([^']+)'/) || [])[1]; if (v && v !== APP_V) updShow(); } catch (e) {} };
+  setTimeout(check, 3000); setInterval(check, 30 * 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); window.addEventListener('online', check);
+}
+function updShow() {
+  document.body.insertAdjacentHTML('beforeend', '<div id="upd" role="status"><span>Hay una versión nueva de Coach VGC.</span><button class="pri" id="updGo">Actualizar</button><button id="updX" aria-label="Más tarde">✕</button></div>');
+  $('#updGo').onclick = async () => { $('#updGo').disabled = true; try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} location.reload(); };
+  $('#updX').onclick = () => $('#upd').remove();
+}
 const newGames = () => [0,1,2].map(() => ({ brought:[], lead:[], plan:null, res:null }));
 function renderAll() { if (S.view === 'stats') setTimeout(renderStats); if (S.view === 'plan') setTimeout(renderPlanSheet); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
 
@@ -2002,6 +2015,7 @@ function renderAll() { if (S.view === 'stats') setTimeout(renderStats); if (S.vi
   $('#srcLine').textContent = `Uso y sets: ${D.src}. Equipos: ${D.teamsSrc.replace(/^Limitless: (.*)$/, '$1 (Limitless)')}. Regulación ${D.v}.`;
   await I18N.load(); bind(); renderAll(); connect(); lvInit();
   if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+  updWatch();
 })();
 }
 </script>
