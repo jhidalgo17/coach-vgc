@@ -102,6 +102,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
   <button role="tab" data-g="review" data-view="stats" aria-selected="false">Estadísticas</button>
   <button role="tab" data-g="review" data-view="log" aria-selected="false">Registro</button>
   <button role="tab" data-g="prep" data-view="team" aria-selected="false">Mi equipo</button>
+  <button role="tab" data-g="prep" data-view="plan" aria-selected="false">Hoja de juego</button>
 </div></div>
 
 <style>
@@ -310,6 +311,24 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
 .spdctl .chk{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--ink)}.spdctl .chk input{width:20px;min-height:20px}
 @media(max-width:600px){.spdctl{grid-template-columns:1fr 1fr}.spdctl .chk{grid-column:1/-1}}
 </style>
+<style>
+.mp{display:grid;gap:8px}.mp .six{display:flex;flex-wrap:wrap;align-items:center}.mp textarea{min-height:58px}
+.mp-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}.ts>div{border:1px solid var(--line);border-radius:12px;padding:8px;font-size:14px}
+.pnote{display:none;white-space:pre-wrap}
+@media print{
+  body *{visibility:hidden}#v-plan,#v-plan *{visibility:visible}#v-plan{position:absolute;inset:0 0 auto 0;padding:0}
+  #v-plan .noprint,#v-plan button,#v-plan textarea{display:none!important}#v-plan .pnote{display:block}
+  #v-plan .card{break-inside:avoid;box-shadow:none}.mp-g{grid-template-columns:1fr 1fr}
+}
+</style>
+<section class="view band" id="v-plan" hidden><div class="wrap">
+  <div class="lbl"><h2>Hoja de juego</h2><div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="planPrint">Imprimir o guardar en PDF</button><button id="planCopy">Copiar en texto</button></div></div>
+  <p class="small mut noprint">Tu equipo y un plan para cada rival: el lead y los dos de atrás que propone el coach, por qué, tu registro contra equipos parecidos y tus notas. Para el PDF, elige «Guardar como PDF» al imprimir.</p>
+  <div id="planTeam"></div>
+  <div class="noprint card" style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label style="flex:1 1 260px">Rivales de la hoja<select id="planSrc"><option value="meta">Los 8 mejores equipos del meta</option><option value="log">Los equipos que más te encuentras</option><option value="mine">Solo los que he guardado</option></select></label></div>
+  <div id="planList"></div>
+</div></section>
 <section class="view band" id="v-team" hidden><div class="wrap">
   <div class="lbl"><h2>Mi equipo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="expSD">Copiar Showdown</button><button id="expFicha">Copiar ficha</button><button id="resetTeam">Vaciar equipo</button></div></div>
   <div class="card" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0"><label style="flex:1 1 200px">Código réplica de tu equipo (opcional)<input id="myCodeIn" autocomplete="off" placeholder="p. ej. 1V4XV BR3Y6" style="text-transform:uppercase"></label><button id="myCode" class="pri" hidden>Copiar código</button><p class="small mut" id="myCodeHelp" style="flex-basis:100%;margin:0"></p></div>
@@ -343,7 +362,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
 <textarea id="oppTxt" rows="10" placeholder="Incineroar @ Baya Zidra&#10;Ability: Intimidate&#10;- Fake Out&#10;- Parting Shot&#10;…"></textarea>
 <p class="small" id="oppErr" style="margin:0"></p>
 <div class="res"><button value="cancel" formnovalidate>Cancelar</button><button class="pri" id="oppLoad" value="ok">Cargar rival</button></div></form></dialog>
-<dialog id="dlg"></dialog><div class="toast" id="toast"></div>
+<dialog id="dlg"></dialog><dialog id="optDlg" aria-label="Optimizar puntos"></dialog><div class="toast" id="toast"></div>
 
 <script src="i18n.js"></script><script src="engine.js"></script><script src="replay.js"></script><script src="calc.js"></script>
 <script>
@@ -391,7 +410,7 @@ async function storeAccess(ask) {
     storeShared = true; return true;
   } catch (e) { return false; }
 }
-const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, sendReq:S.sendReq || null, cur:S.cur || null, megaUsed:S.megaUsed || null, play:S.play || null, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags], sheet:o.sheet || null})) });
+const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, sendReq:S.sendReq || null, cur:S.cur || null, megaUsed:S.megaUsed || null, play:S.play || null, mplans:S.mplans || {}, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags], sheet:o.sheet || null})) });
 let saveT = null, saving = false;
 function save() { try { store.setItem(LS, JSON.stringify(Object.assign(pack(), { log:S.log }))); } catch (e) {}
   if (!DB || !UID) return; clearTimeout(saveT); saveT = setTimeout(async () => { if (saving) return save(); saving = true; try { await DB.doc(`data/users/${UID}/state`).set(Object.assign(pack(), { updated: new Date().toISOString(), version: 2 })); } catch (e) { setSync('No se pudo guardar en tu cuenta; queda en este navegador.'); } saving = false; }, 900); }
@@ -419,7 +438,7 @@ async function connect() {
 }
 function applyState(st) {
   if (!st) return;
-  ['mode','fmt','helper','sdName','code'].forEach(k => { if (st[k] != null) S[k] = st[k]; });
+  ['mode','fmt','helper','sdName','code','mplans'].forEach(k => { if (st[k] != null) S[k] = st[k]; });
   if (st.team && st.team.length === 6) S.team = st.team.map(t => t.sp ? t : Object.assign({}, t, { sp: { spe: 0 }, nat: t.nat || '' }));
   if (st.games) S.games = st.games;
   if (st.opp) { S.opp = []; st.opp.forEach(o => { if (mon(o.id)) S.opp.push({ id:o.id, mega:o.mega, flags:new Set(o.flags), sheet:o.sheet || undefined }); }); }
@@ -1358,6 +1377,107 @@ function renderStats() {
       + sets.slice(-8).reverse().map(x => `<div class="st-set"><b style="color:${won(x) ? 'var(--ok)' : x.l === 2 ? 'var(--bad)' : 'var(--mut)'}">${x.w}-${x.l}</b>${x.rival ? `<span class="small">${esc(x.rival)}</span>` : ''}<span style="display:flex">${x.six.split(',').map(id => spr(id, 24)).join('')}</span><span class="small mut">${x.games.map(g => (g.res === 'W' ? WL[0] : WL[1])).join(' · ')} · ${esc(x.games[0].date || '')}</span></div>`).join('') + `</div>`; }
   $('#stOut').innerHTML = h;
 }
+/* ---------- game sheet: my team + a plan for each opponent (print / PDF) ---------- */
+const sixK = ids => ids.slice().sort().join(',');
+const oppOf = mons => mons.map(m => { const id = m.id || m, it = m.it || '', mg = it ? megaForItem(id, it) : null, s = D.sets[id], mega = 'mega' in Object(m) ? m.mega : mg ? mg.id : !it && s && s.mega ? s.mega : null; return { id, mega, flags: Engine.oppDefaults(D, id, mega).flags, w: 1 }; });
+function planRivals() {
+  const src = S.planSrc || 'meta', mp = S.mplans || {}, out = [], seen = new Set();
+  const add = (ids, label, mons) => { mons = (mons || ids).map(m => typeof m === 'string' ? { id: m } : 'mega' in m ? { id: m.id, mega: m.mega } : { id: m.id, it: m.it || '' }); const k = sixK(ids); if (ids.length < 4 || seen.has(k) || !ids.every(id => mon(id))) return; seen.add(k); out.push({ k, ids, label, mons }); };
+  if (S.opp.length >= 4) add(S.opp.map(o => o.id), 'Tu rival de ahora', S.opp.map(o => ({ id: o.id, mega: o.mega || null })));
+  Object.entries(mp).forEach(([k, v]) => { if (v.keep) add(k.split(','), v.label || '', v.mons); });
+  if (src === 'meta') D.teams.slice().sort((a, b) => (+a.place || 99) - (+b.place || 99) || (+b.players || 0) - (+a.players || 0)).slice(0, 8).forEach(t => add(t.mons.map(m => m.id), `${t.player} · ${ordN(+t.place || 0)} ${I18N.lang === 'en' ? 'at' : 'en'} ${t.ev}`, t.mons));
+  if (src === 'log') { const m = new Map(); S.log.forEach(g => { if ((g.opp || []).length < 6) return; const k = sixK(g.opp), e = m.get(k) || { ids: g.opp, n: 0, rival: g.rival || '' }; e.n++; m.set(k, e); });
+    [...m.values()].sort((a, b) => b.n - a.n).slice(0, 8).forEach(e => add(e.ids, `${e.rival ? e.rival + ' · ' : ''}${e.n === 1 ? '1 partida' : e.n + ' partidas'}`)); }
+  return out;
+}
+function planRecord(ids) { const set = new Set(ids); const G = S.log.filter(g => (g.res === 'W' || g.res === 'L') && (g.opp || []).filter(x => set.has(x)).length >= 4); return { n: G.length, w: G.filter(g => g.res === 'W').length }; }
+function renderPlanSheet() {
+  const T = S.team, nm = id => mon(id) ? mon(id).es : id;
+  $('#planSrc').value = S.planSrc || 'meta';
+  $('#planTeam').innerHTML = T.length < 4 ? '<div class="empty">Primero elige tu equipo en «Mi equipo» o en «Equipos».</div>' : `<div class="card"><h3 style="margin:0 0 8px">Tu equipo</h3><div class="ts">${T.map(t => `<div><div style="display:flex;align-items:center;gap:6px">${tspr(t, 40)}<b>${esc(nm(t.id))}</b></div><div class="small">${esc([itEs(t.it), abEs(t.ab), t.nat ? natEs(t.nat) : ''].filter(Boolean).join(' · '))}</div><div class="small mut">${esc((t.mv || []).map(mvEs).join(' / '))}</div>${spSum(t.sp || {}) ? `<div class="small mut">${esc(SK.filter(k => t.sp[k]).map(k => `${t.sp[k]} ${(I18N.lang === 'en' ? SKSD : SKES)[SK.indexOf(k)]}`).join(' · '))}</div>` : ''}</div>`).join('')}</div></div>`;
+  if (T.length < 4) { $('#planList').innerHTML = ''; return; }
+  const R = planRivals(), mp = S.mplans || {};
+  if (!R.length) { $('#planList').innerHTML = '<div class="empty">No hay rivales para esta hoja: añade uno en «Rival», guarda alguno o cambia la lista de arriba.</div>'; return; }
+  $('#planList').innerHTML = `<div class="mp-g">${R.map(r => { let p = null; try { p = Engine.analyse(D, T, oppOf(r.mons)).top[0]; } catch (e) {}
+    const rec = planRecord(r.ids), note = (mp[r.k] || {}).note || '', keep = !!(mp[r.k] || {}).keep;
+    const pos = p ? p.why.filter(w => w[0] === '+').slice(0, 2) : [], neg = p ? p.why.filter(w => w[0] === '-').slice(0, 2) : [];
+    return `<div class="card mp"><div class="lbl"><span class="small"><b>${esc(r.label || 'Rival guardado')}</b></span>${p ? `<span class="pill tier t-${p.tier}">Fuerza ${p.tier.toLowerCase()}</span>` : ''}</div>
+      <div class="six">${r.ids.map(id => spr(id, 34)).join('')}</div>
+      ${p ? `<div><small class="mut">Lead</small> <span class="st-sp">${p.L.map(i => tspr(T[i], 34)).join('')}</span> <small class="mut">Atrás</small> <span class="st-sp">${p.back.map(i => tspr(T[i], 34)).join('')}</span></div><div class="small" data-noi18n>${esc(p.L.map(i => nm(T[i].id)).join(' + '))} · ${I18N.lang === 'en' ? 'back' : 'atrás'} ${esc(p.back.map(i => nm(T[i].id)).join(I18N.lang === 'en' ? ' and ' : ' y '))}</div>` : ''}
+      ${pos.length || neg.length ? `<div class="small">${pos.map(w => `<div><span aria-hidden="true">✓ </span><span>${esc(w[1])}</span></div>`).join('')}${neg.map(w => `<div class="mut"><span aria-hidden="true">✗ </span><span>${esc(w[1])}</span></div>`).join('')}</div>` : ''}
+      <div class="small mut">${rec.n ? `Tu registro contra equipos parecidos: ${rec.w}-${rec.n - rec.w}` : 'Sin partidas contra equipos parecidos'}</div>
+      <textarea data-mpnote="${esc(r.k)}" placeholder="Tu plan: qué hacer el turno 1, a quién apuntar, qué no hacer…" aria-label="Tu plan">${esc(note)}</textarea><div class="pnote small">${esc(note)}</div>
+      <div class="res noprint"><button data-mpkeep="${esc(r.k)}">${keep ? 'Quitar de la hoja' : 'Guardar en la hoja'}</button><button data-mpuse="${esc(r.k)}">Preparar este rival</button></div></div>`; }).join('')}</div>`;
+  PLANR = R;
+}
+let PLANR = [];
+function planText() {
+  const T = S.team, nm = id => mon(id) ? mon(id).es : id, mp = S.mplans || {};
+  const L = [`${I18N.lang === 'en' ? 'GAME SHEET' : 'HOJA DE JUEGO'} · ${D.v}`, '', ...T.map(t => `${nm(t.id)} @ ${itEs(t.it)} · ${abEs(t.ab)}${t.nat ? ' · ' + natEs(t.nat) : ''} · ${(t.mv || []).map(mvEs).join(' / ')}`), ''];
+  PLANR.forEach(r => { let p = null; try { p = Engine.analyse(D, T, oppOf(r.mons)).top[0]; } catch (e) {}
+    L.push(`${r.label ? r.label + ': ' : ''}${r.ids.map(nm).join(', ')}`); if (p) L.push(`  Lead ${p.L.map(i => nm(T[i].id)).join(' + ')} · ${I18N.lang === 'en' ? 'back' : 'atrás'} ${p.back.map(i => nm(T[i].id)).join(' / ')}`);
+    const n = (mp[r.k] || {}).note; if (n) L.push('  ' + n.replace(/\n/g, '\n  ')); L.push(''); });
+  return L.join('\n');
+}
+/* ---------- points optimizer: the fewest points that reach a speed, survive a hit or secure a KO ---------- */
+const OPT = { i: 0, goal: 'spe', tgt: '', tsp: 'max', scarf: false, tw: false, mv: '', bulk: 'none' };
+const findMonEs = v => D.mons.find(m => norm(m.es) === norm(v) || norm(m.en) === norm(v));
+const natUp = (nat, k) => { const b = [100, 100, 100, 100, 100, 100]; return Engine.stats(b, {}, nat)[k] > Engine.stats(b, {}, 'hardy')[k]; };
+const dmgMoves = ids => ids.filter(m => D.moves[m] && D.moves[m].p && D.moves[m].c !== 'S');
+function setSide(id) { const st = D.sets[id] || {}, it = (st.it || [])[0] || '', m = mon(id), mvs = dmgMoves((st.mv || []).map(x => x[0]));
+  return { id, it, ab: (st.ab || [])[0] || m.ab[0], nat: (st.nat || [])[0] || 'hardy', sp: {}, mega: !!megaForItem(id, it), boost: 0, status: '', hp: 100, mvs }; }
+function dmg(A, B, mv) { const M = D.moves[mv]; try { return ChampCalc.damage(calcSide(A, true), calcSide(B, false), { name: M.n, bp: M.p || undefined, type: M.t, cat: M.c === 'P' ? 'Physical' : 'Special' }, { spread: false }); } catch (e) { return { error: String(e) }; } }
+function optRun() {
+  const t = S.team[OPT.i], f = formOf(t), en = I18N.lang === 'en', tx = (a, b) => en ? b : a, stN = k => tx({ atk:'Ataque', def:'Defensa', spa:'Ataque Especial', spd:'Defensa Especial', spe:'Velocidad', hp:'PS' }[k], { atk:'Attack', def:'Defense', spa:'Sp. Atk', spd:'Sp. Def', spe:'Speed', hp:'HP' }[k]), T = mon(OPT.tgt) ? OPT.tgt : '', others = k => SK.filter(x => !k.includes(x)).reduce((a, x) => a + (+t.sp[x] || 0), 0);
+  if (!T) return { msg: tx('Elige un Pokémon rival.', 'Pick an opponent Pokémon.') };
+  const tm = mon(T), tSet = setSide(T), tf = sideForm(tSet);
+  if (OPT.goal === 'spe') {
+    const b = tf.bs[5], their = Math.floor({ max: Engine.stat(b, 32, 1), neu: Engine.stat(b, 32, 0), zero: Engine.stat(b, 0, 0), min: Engine.stat(b, 0, -1) }[OPT.tsp] * (OPT.scarf ? 1.5 : 1));
+    const mine = (v, nat) => Engine.stats(f.bs, Object.assign({}, t.sp, { spe: v }), nat).spe * (OPT.tw ? 2 : 1), room = 66 - others(['spe']);
+    for (let v = 0; v <= Math.min(32, room); v++) if (mine(v, t.nat) > their) return { sp: { spe: v }, txt: tx(`${v} puntos en Velocidad: ${mine(v, t.nat)} contra ${their} de ${tm.es}.`, `${v} points in Speed: ${mine(v, t.nat)} against ${tm.es}'s ${their}.`) };
+    const alt = NATS.filter(n => natUp(n, 'spe'));
+    for (let v = 0; v <= Math.min(32, room); v++) { const n = alt.find(n => mine(v, n) > their); if (n) return { sp: { spe: v }, nat: n, txt: tx(`Con tu naturaleza no llegas (máximo ${mine(Math.min(32, room), t.nat)} contra ${their}). Con naturaleza ${natEs(n)} y ${v} puntos en Velocidad sí: ${mine(v, n)}.`, `With your nature you can't (at most ${mine(Math.min(32, room), t.nat)} against ${their}). With a ${natEs(n)} nature and ${v} points in Speed you can: ${mine(v, n)}.`) }; }
+    return { msg: tx(`No llegas ni con 32 puntos y naturaleza de Velocidad: ${tm.es} va a ${their}.`, `You can't outspeed it even with 32 points and a Speed nature: ${tm.es} runs ${their}.`) };
+  }
+  if (OPT.goal === 'def') {
+    const mv = OPT.mv; if (!mv || !D.moves[mv]) return { msg: tx('Elige el ataque del rival.', 'Pick the opponent\'s attack.') };
+    const phys = D.moves[mv].c === 'P', k = phys ? 'def' : 'spd', A = Object.assign({}, tSet, { sp: { [phys ? 'atk' : 'spa']: 32 } });
+    const room = 66 - others(['hp', k]); let best = null;
+    for (let tot = 0; tot <= Math.min(64, room) && !best; tot++) for (let hp = Math.min(32, tot); hp >= Math.max(0, tot - 32); hp--) {
+      const B = Object.assign({}, t, { sp: Object.assign({}, t.sp, { hp, [k]: tot - hp }), boost: 0, status: '', hp: 100 }); const r = dmg(A, B, mv); if (r.error) return { msg: r.error };
+      if (r.max < r.hp) { best = { hp, d: tot - hp, r }; break; } }
+    const atkTxt = tx(`${tm.es} con ${itEs(A.it)}, ${natEs(A.nat)} y 32 en ${stN(phys ? 'atk' : 'spa')}`, `${tm.es} with ${itEs(A.it)}, ${natEs(A.nat)} and 32 in ${stN(phys ? 'atk' : 'spa')}`);
+    if (!best) return { msg: tx(`No aguantas ${mvEs(mv)} de ${atkTxt} ni con todos tus puntos libres en PS y ${stN(k)} (${room} sin tocar el resto).`, `You don't survive ${mvEs(mv)} from ${atkTxt} even with all your free points in HP and ${stN(k)} (${room} without touching the rest).`) };
+    return { sp: { hp: best.hp, [k]: best.d }, txt: tx(`${best.hp} en PS y ${best.d} en ${stN(k)}: aguantas siempre ${mvEs(mv)} de ${atkTxt} (como mucho ${best.r.max} de ${best.r.hp} PS).`, `${best.hp} in HP and ${best.d} in ${stN(k)}: you always survive ${mvEs(mv)} from ${atkTxt} (at most ${best.r.max} of ${best.r.hp} HP).`) };
+  }
+  const mv = OPT.mv; if (!mv || !D.moves[mv]) return { msg: tx('Elige tu ataque.', 'Pick your attack.') };
+  const phys = D.moves[mv].c === 'P', k = phys ? 'atk' : 'spa', room = 66 - others([k]);
+  const B = Object.assign({}, tSet, { sp: OPT.bulk === 'hp' ? { hp: 32 } : OPT.bulk === 'both' ? { hp: 32, [phys ? 'def' : 'spd']: 32 } : {} });
+  const bulkTxt = tx({ none: 'sin puntos de volumen', hp: 'con 32 en PS', both: `con 32 en PS y 32 en ${stN(phys ? 'def' : 'spd')}` }[OPT.bulk], { none: 'with no bulk points', hp: 'with 32 in HP', both: `with 32 in HP and 32 in ${stN(phys ? 'def' : 'spd')}` }[OPT.bulk]);
+  for (let v = 0; v <= Math.min(32, room); v++) { const A = Object.assign({}, t, { sp: Object.assign({}, t.sp, { [k]: v }), boost: 0, status: '', hp: 100 }); const r = dmg(A, B, mv); if (r.error) return { msg: r.error };
+    if (r.min >= r.hp) return { sp: { [k]: v }, txt: tx(`${v} en ${stN(k)}: ${mvEs(mv)} debilita siempre de un golpe a ${tm.es} ${bulkTxt} (${r.min}-${r.max} de ${r.hp} PS).`, `${v} in ${stN(k)}: ${mvEs(mv)} always OHKOs ${tm.es} ${bulkTxt} (${r.min}-${r.max} of ${r.hp} HP).`) }; }
+  const A = Object.assign({}, t, { sp: Object.assign({}, t.sp, { [k]: Math.min(32, room) }), boost: 0, status: '', hp: 100 }), r = dmg(A, B, mv);
+  return { msg: tx(`${mvEs(mv)} no debilita seguro de un golpe a ${tm.es} ${bulkTxt}, ni con ${Math.min(32, room)} puntos: ${r.min}-${r.max} de ${r.hp} PS${r.ohko > 0 ? `, ${Math.round(r.ohko * 16)} de 16 tiradas lo debilitan` : ''}.`, `${mvEs(mv)} doesn't always OHKO ${tm.es} ${bulkTxt}, even with ${Math.min(32, room)} points: ${r.min}-${r.max} of ${r.hp} HP${r.ohko > 0 ? `, ${Math.round(r.ohko * 16)} of 16 rolls KO` : ''}.`) };
+}
+function renderOpt() {
+  const t = S.team[OPT.i], dlg = $('#optDlg'), T = mon(OPT.tgt) ? OPT.tgt : '', goal = OPT.goal;
+  const mvOpts = goal === 'def' ? (T ? setSide(T).mvs : []) : goal === 'ko' ? dmgMoves(t.mv || []) : [];
+  if (mvOpts.length && !mvOpts.includes(OPT.mv)) {   // default: the move that hurts most
+    const me = Object.assign({}, t, { boost: 0, status: '', hp: 100 }), foe = T ? setSide(T) : null; let bv = -1; OPT.mv = mvOpts[0];
+    if (foe) mvOpts.forEach(m => { const ph = D.moves[m].c === 'P', r = goal === 'def' ? dmg(Object.assign({}, foe, { sp: { [ph ? 'atk' : 'spa']: 32 } }), me, m) : dmg(me, foe, m); if (!r.error && r.max / r.hp > bv) { bv = r.max / r.hp; OPT.mv = m; } }); }
+  const R = optRun();
+  dlg.innerHTML = `<form method="dialog" style="display:grid;gap:10px;min-width:min(520px,86vw)"><div class="lbl" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0;font-size:18px">Optimizar puntos · ${esc(mon(t.id).es)}</h3><button value="x" aria-label="Cerrar" style="flex:none">✕</button></div>
+    <div class="seg" role="group" aria-label="Objetivo">${[['spe', 'Ser más rápido'], ['def', 'Aguantar un golpe'], ['ko', 'Asegurar un KO']].map(([v, l]) => `<button type="button" data-og="${v}" aria-pressed="${goal === v}">${l}</button>`).join('')}</div>
+    <label>${goal === 'ko' ? 'Rival al que quieres debilitar' : goal === 'def' ? 'Rival que te ataca' : 'Rival al que quieres superar'}<input list="dlm" id="optT" value="${esc(T ? mon(T).es : '')}" placeholder="p. ej. Garchomp"></label>
+    ${goal === 'spe' ? `<label>Su velocidad<select id="optTsp">${[['max', 'Máxima (32 puntos y naturaleza de Velocidad)'], ['neu', '32 puntos, naturaleza neutra'], ['zero', 'Sin puntos'], ['min', 'Mínima (Espacio Raro)']].map(([v, l]) => `<option value="${v}"${OPT.tsp === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="small"><input type="checkbox" id="optScarf"${OPT.scarf ? ' checked' : ''}> Lleva Pañuelo Elección</label><label class="small"><input type="checkbox" id="optTw"${OPT.tw ? ' checked' : ''}> Con tu Viento Afín</label>` : ''}
+    ${goal !== 'spe' ? `<label>${goal === 'def' ? 'Su ataque' : 'Tu ataque'}<select id="optMv">${mvOpts.map(m => `<option value="${m}"${m === OPT.mv ? ' selected' : ''}>${esc(mvEs(m))}</option>`).join('') || '<option value="">—</option>'}</select></label>` : ''}
+    ${goal === 'ko' ? `<label>Su volumen<select id="optBulk">${[['none', 'Sin puntos de volumen'], ['hp', '32 en PS'], ['both', '32 en PS y 32 en la defensa que golpeas']].map(([v, l]) => `<option value="${v}"${OPT.bulk === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
+    <div class="card" id="optOut"><p style="margin:0" data-noi18n>${esc(R.txt || R.msg)}</p>${R.sp ? `<p class="small mut" style="margin:6px 0 0">Los demás puntos no cambian. ${goal === 'spe' ? '' : 'El rival lleva su objeto, habilidad y naturaleza más usados.'}</p>` : ''}</div>
+    ${R.sp ? `<button type="button" class="pri" id="optApply">Aplicar a ${esc(mon(t.id).es)}</button>` : ''}</form>`;
+  OPT.res = R;
+}
+function openOpt(i) { OPT.i = i; const dlg = $('#optDlg'); renderOpt(); if (!dlg.open) dlg.showModal(); }
 /* ---------- my team ---------- */
 const sixKey = mons => mons.map(x => x.id).sort().join(',');
 function renderMyCode() {
@@ -1433,7 +1553,7 @@ function renderTeam() {
       <label>Habilidad<select data-t="${i}" data-f="ab">${m.ab.map(a => `<option value="${a}"${a === t.ab ? ' selected' : ''}>${esc(abEs(a))}</option>`).join('')}</select></label>
       <label>Naturaleza<select data-t="${i}" data-f="nat">${NATS.map(n => `<option value="${n}"${n === t.nat ? ' selected' : ''}>${esc(natEs(n))}</option>`).join('')}</select></label><span></span></div>
       <div class="sp6">${SK.map((k, j) => `<label>${SKES[j]}<input type="number" inputmode="numeric" min="0" max="32" data-t="${i}" data-f="sp" data-k="${k}" value="${t.sp[k] || 0}"></label>`).join('')}</div>
-      <div class="left${left < 0 || SK.some(k => (t.sp[k] || 0) > 32) ? ' badl' : ''}">Puntos libres: ${left} de 66</div>
+      <div class="left${left < 0 || SK.some(k => (t.sp[k] || 0) > 32) ? ' badl' : ''}">Puntos libres: ${left} de 66 <button data-opt="${i}" style="min-height:32px;margin-inline-start:8px">Optimizar puntos</button></div>
       <div class="stl">${SK.map((k, j) => `<span>${SKES[j]}<b>${st[k]}</b></span>`).join('')}</div>
       <div class="mv4">${[0,1,2,3].map(k => `<label>Movimiento ${k+1}<input list="dlv" data-t="${i}" data-f="mv" data-k="${k}" value="${esc(t.mv[k] ? mvEs(t.mv[k]) : '')}"></label>`).join('')}</div></div>`; }).join('');
 }
@@ -1734,7 +1854,7 @@ function bind() {
   $$('[data-fmt]').forEach(b => b.onclick = () => { S.fmt = b.dataset.fmt; renderHeader(); renderPreview(); renderTeams(); save(); });
   $$('[data-group]').forEach(b => b.onclick = () => { const v = b.dataset.group === 'prep' ? (S.lastPrep || 'preview') : (S.lastRev || 'log'); $(`.subtabs [data-view="${v}"]`).click(); });
   $('#playClose').onclick = () => $('#play').close();
-  $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'stats') renderStats(); if (S.view === 'team') renderTeam(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
+  $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'stats') renderStats(); if (S.view === 'team') renderTeam(); if (S.view === 'plan') renderPlanSheet(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
   $('#oppPaste').onclick = () => { $('#oppErr').textContent = ''; $('#pasteDlg').showModal(); $('#oppTxt').focus(); };
   $('#oppLoad').onclick = async e => { e.preventDefault(); let txt = $('#oppTxt').value; if (!txt.trim()) return;
     try { txt = await pasteText(txt); } catch (err) { $('#oppErr').textContent = err.message; return; }
@@ -1773,6 +1893,7 @@ function bind() {
     else if (d.rpme) { RP.me = d.rpme; if (!RP.demo) S.sdName = RP.R.players[d.rpme]; $('#sdName').value = S.sdName; save(); renderReplayOut(); }
     else if (d.chres) { const note = $('#chNote').value.trim(); logResult(d.chres, note); $('#chNote').value = ''; $('#chMsg').textContent = 'Guardado en tu registro' + (S.log[S.log.length - 1].opp.length ? ', con el rival de la Previa.' : '.'); } });
   document.addEventListener('input', e => { if (e.target.id === 'curNote' && S.cur) { S.cur.note = e.target.value; save(); }
+    if (e.target.dataset.mpnote) { const k = e.target.dataset.mpnote, mp = S.mplans = S.mplans || {}; const r = PLANR.find(x => x.k === k); mp[k] = Object.assign(mp[k] || {}, { note: e.target.value }, r && !(mp[k] || {}).mons ? { label: r.label, mons: r.mons } : {}); const pn = e.target.nextElementSibling; if (pn) pn.textContent = e.target.value; clearTimeout(window.mpT); window.mpT = setTimeout(save, 600); }
     if (e.target.dataset.gnote) { const g = S.log.find(x => x.gid === e.target.dataset.gnote); if (g) { g.note = e.target.value; clearTimeout(window.gnT); window.gnT = setTimeout(() => updateGame(g), 600); } } if (e.target.id === 'myCodeIn') { S.code = (e.target.value.toUpperCase().match(/[0-9A-Z]{5}/g) || []).slice(0, 2).join(' '); renderMyCode(); save(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.cell) e.target.click(); });
   document.addEventListener('change', e => { const t = e.target, d = t.dataset;
@@ -1820,6 +1941,21 @@ function bind() {
     $('#rpOut').className = 'empty'; $('#rpOut').textContent = 'Descargando la repetición…'; rpPending.link = m[0];
     try { const r = await fetch(`https://replay.pokemonshowdown.com/${m[1]}.json`); if (!r.ok) throw new Error(r.status); runReplay(JSON.stringify(await r.json())); }
     catch (e) { $('#rpOut').innerHTML = '<div class="empty">No he podido descargar la repetición: revisa que el enlace sea correcto y que tengas conexión. Si sigue fallando, ábrela, pulsa «Download» y sube el archivo, o añade .log al enlace y pega el texto.</div>'; } };
+  $('#team').addEventListener('click', e => { const b = e.target.closest('[data-opt]'); if (b) openOpt(+b.dataset.opt); });
+  $('#optDlg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.og) { OPT.goal = b.dataset.og; renderOpt(); }
+    if (b.id === 'optApply' && OPT.res && OPT.res.sp) { const t = S.team[OPT.i]; t.sp = Object.assign({}, t.sp, OPT.res.sp); if (OPT.res.nat) t.nat = OPT.res.nat; S.calc = null; $('#optDlg').close(); renderTeam(); renderPreview(); save(); toast('Puntos aplicados'); } });
+  $('#optDlg').addEventListener('change', e => { const t = e.target;
+    if (t.id === 'optT') { const m = findMonEs(t.value); OPT.tgt = m ? m.id : ''; OPT.mv = ''; }
+    else if (t.id === 'optTsp') OPT.tsp = t.value; else if (t.id === 'optMv') OPT.mv = t.value; else if (t.id === 'optBulk') OPT.bulk = t.value;
+    else if (t.id === 'optScarf') OPT.scarf = t.checked; else if (t.id === 'optTw') OPT.tw = t.checked; else return;
+    e.stopPropagation(); setTimeout(renderOpt); });
+  $('#planPrint').onclick = () => { try { window.print(); } catch (e) { copy(planText()); } };
+  $('#planCopy').onclick = () => copy(planText());
+  $('#planSrc').onchange = e => { S.planSrc = e.target.value; renderPlanSheet(); };
+  $('#planList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const mp = S.mplans = S.mplans || {};
+    if (b.dataset.mpkeep) { const k = b.dataset.mpkeep, r = PLANR.find(x => x.k === k) || {}; const cur = mp[k] || {}; mp[k] = Object.assign(cur, { keep: !cur.keep, label: cur.label || r.label || '', mons: cur.mons || r.mons }); save(); renderPlanSheet(); }
+    if (b.dataset.mpuse) { const r = PLANR.find(x => x.k === b.dataset.mpuse); if (!r) return; S.opp = oppOf(r.mons).map(o => ({ id: o.id, mega: o.mega, flags: o.flags })); S.chosen = null; S.cell = null; S.view = 'preview'; renderHeader(); renderPreview(); save(); scrollTo(0, 0); } });
   $('#csvLog').onclick = csvLog; $('#logMore').onclick = () => { LOGALL = !LOGALL; renderLog(); }; $('#rpBulk').onclick = rpImportUser;
   $('#rpDemo').onclick = async () => { try { runReplay(await (await fetch('sample.txt')).text(), true); } catch (e) { toast('No se pudo cargar el ejemplo'); } };
   $('#rpOut').addEventListener('click', e => {
@@ -1843,7 +1979,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 const newGames = () => [0,1,2].map(() => ({ brought:[], lead:[], plan:null, res:null }));
-function renderAll() { if (S.view === 'stats') setTimeout(renderStats); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
+function renderAll() { if (S.view === 'stats') setTimeout(renderStats); if (S.view === 'plan') setTimeout(renderPlanSheet); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
 
 (async () => {
   try { D = await (await fetch('data.json')).json(); } catch (e) { $('#plans').innerHTML = '<div class="empty">No se han podido cargar los datos. Recarga la página.</div>'; return; }
