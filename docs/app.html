@@ -161,7 +161,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .mine6 button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.mine6 button.l{border-color:var(--red);background:var(--pan)}.mine6 button.l small{color:var(--red);font-weight:700}
 .why{margin:0;padding-left:0;display:grid;gap:4px}.cta{min-height:52px;font-size:17px;width:100%}
 .why li{border:0;padding:0;background:none;list-style:none;position:relative;padding-left:20px}.why li::before{position:absolute;left:0;font-weight:800}.why li.g::before{content:'＋';color:var(--ok)}.why li.b::before{content:'－';color:var(--red)}
-@media(max-width:600px){.band.top h1{font-size:26px}#sub .desc{display:none}}
+@media(max-width:600px){.band.top h1{font-size:26px}#sub .desc{display:none}.lang{min-height:34px;padding:6px 10px}.lang.cog{right:66px;padding:6px 9px}.lang svg{width:16px;height:16px}.band.top h1,#sub{padding-right:120px}.subtabs .wrap{gap:5px;scroll-snap-type:x proximity;scrollbar-width:none;padding-inline:10px}.subtabs .wrap::-webkit-scrollbar{display:none}.subtabs .wrap.more{mask-image:linear-gradient(90deg,#000 85%,transparent)}.subtabs button{padding:6px 11px;font-size:14px;scroll-snap-align:start}}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ps{border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px}.ps.empty{border-style:dashed}
 .ps .lbl b{display:flex;align-items:center;gap:4px;font-size:14px}.hpc{display:flex;flex-wrap:wrap;gap:4px}.hpc button{padding:4px 6px;font-size:12px;border-radius:8px;min-height:30px}
 .hpc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -480,6 +480,9 @@ function renderHeader() {
   const grp = ['replays','stats','log'].includes(S.view) ? 'review' : 'prep'; if (grp === 'prep') S.lastPrep = S.view; else S.lastRev = S.view;
   $$('[data-group]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.group === grp)));
   $$('.subtabs [data-view]').forEach(b => { b.hidden = b.dataset.g !== grp; b.setAttribute('aria-selected', String(b.dataset.view === S.view)); });
+  // on a narrow phone the row scrolls: keep the open tab in view and fade the edge while there is more
+  { const w = $('.subtabs .wrap'), on = $('.subtabs [aria-selected=true]:not([hidden])'); if (on && w.scrollWidth > w.clientWidth) { const l = on.offsetLeft - w.offsetLeft, r = l + on.offsetWidth; if (l < w.scrollLeft || r > w.scrollLeft + w.clientWidth) w.scrollLeft = Math.max(0, l - 10); }
+    const more = () => w.classList.toggle('more', w.scrollLeft + w.clientWidth < w.scrollWidth - 4); more(); if (!w.dataset.more) { w.dataset.more = 1; w.addEventListener('scroll', more, { passive: true }); addEventListener('resize', more); } }
   $$('.view').forEach(v => v.hidden = v.id !== 'v-' + S.view);
   $('#helpOn').hidden = !S.helper; $('#calcOn').hidden = !S.helper; $('#calcOff').hidden = S.helper;
   $('#bo3').hidden = S.fmt !== 'bo3'; $('#rpShow').hidden = S.mode !== 'showdown'; $('#rpRight').hidden = S.mode !== 'showdown'; $('#rpChamp').hidden = S.mode !== 'champions';
@@ -2008,7 +2011,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v29';
+const APP_V = 'coach-vgc-v30';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;

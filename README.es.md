@@ -169,7 +169,7 @@ Carga atacante y defensor de tu equipo o del suyo, cambia naturaleza, objeto, ha
 |---|---|---|
 | Abre el enlace → menú **⋮** → **Instalar aplicación** (o *Añadir a pantalla de inicio*) | Abre el enlace → **Compartir** → **Añadir a pantalla de inicio** | Abre el enlace → icono de instalar en la barra de direcciones |
 
-Una vez instalada se abre como una app y funciona sin conexión. Tu equipo y tu registro se guardan **solo en tu dispositivo**. La web [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) detecta tu dispositivo y te enseña estos pasos, con un botón **Instalar** de un toque donde el navegador lo permite. Si ya usas la app en ese dispositivo, la dirección te lleva directo a ella (añade `?inicio` para ver la web).
+Una vez instalada se abre como una app y funciona sin conexión. En el móvil las pestañas de cada sección caben en una fila y el menú queda abajo, a mano del pulgar. Tu equipo y tu registro se guardan **solo en tu dispositivo**. La web [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) detecta tu dispositivo y te enseña estos pasos, con un botón **Instalar** de un toque donde el navegador lo permite. Si ya usas la app en ese dispositivo, la dirección te lleva directo a ella (añade `?inicio` para ver la web).
 
 ### ⚙️ Ajustes
 
