@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Coach VGC · en directo en Showdown
 // @namespace    https://jhidalgo17.github.io/coach-vgc/
-// @version      1.4.0
+// @version      1.5.0
 // @description  Records your Showdown battles and feeds them to Coach VGC: every game lands in your log, analysed.
 // @author       Coach VGC
 // @match        https://play.pokemonshowdown.com/*
@@ -110,6 +110,16 @@ html.cvgc-dock #cvgc-bar{display:none}
   const bar = document.createElement('div'); bar.id = 'cvgc-bar';
   bar.innerHTML = `<button id="cvgc-pan" title="${T.panel}">${T.btn}</button><button id="cvgc-win" title="${T.win}" aria-label="${T.win}">⧉</button>`;
   document.body.appendChild(bar);
+  // the extension (unlike the bookmark and Tampermonkey) doesn't update itself: tell its user when a newer one is out
+  if (window.__cvgcExt) fetch(new URL('live.user.js', APP).href, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const v = (t.match(/@version\s+([\d.]+)/) || [])[1], n = x => String(x).split('.').map(Number), newer = (a, b) => { const A = n(a), B = n(b); for (let i = 0; i < 3; i++) { if ((A[i] || 0) !== (B[i] || 0)) return (A[i] || 0) > (B[i] || 0); } return false; };
+    if (!v || !newer(v, window.__cvgcExt) || LS.get('cvgc-upd-seen') === v) return;
+    const u = document.createElement('div'); u.id = 'cvgc-upd';
+    u.style.cssText = 'position:fixed;top:8px;right:8px;z-index:2147483647;display:flex;gap:6px;align-items:center;background:#d7330f;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 2px 8px #0004';
+    u.innerHTML = `<a href="${new URL('instalar.html', APP).href}" target="_blank" rel="noopener" style="color:#fff">${EN ? 'Coach VGC: a new version is out. Update' : 'Coach VGC: hay una versión nueva. Actualizar'}</a><button aria-label="${EN ? 'Close' : 'Cerrar'}" style="border:0;background:transparent;color:#fff;cursor:pointer;font:inherit">✕</button>`;
+    u.querySelector('button').onclick = () => { LS.set('cvgc-upd-seen', v); u.remove(); };
+    document.body.appendChild(u);
+  }).catch(() => {});
   function badge(on) {
     rec = on;
     document.querySelectorAll('#cvgc-pan, #cvgc-panel header span').forEach(b => { b.classList.toggle('cvgc-rec', on); b.textContent = on ? `${T.btn} · ${T.rec}` : T.btn; });

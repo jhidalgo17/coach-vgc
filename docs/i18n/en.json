@@ -581,7 +581,10 @@
 "Partidas en directo de Showdown: pega aquí lo que copiaste con «Copiar partida» en la web pública.": "Live Showdown games: paste here what you copied with “Copy game” on the public site.",
 "La vista previa razona por tipos, estadísticas y mecánicas; las cifras de daño, en la calculadora. Las habilidades nuevas de Champions que el motor no conoce se marcan como «aproximado». Es para preparar y entrenar: en los torneos no se permite ayuda externa durante la partida.": "Team preview reasons from types, stats and mechanics; for damage numbers, use the calculator. New Champions abilities the engine doesn't know are marked “approximate”. It's for preparing and practising: tournaments don't allow outside assistance during a game.",
 "Te dice qué cuatro llevar y con quién abrir; durante la partida apuntas quién sale y qué hace, y al acabar se analiza en Repasar.": "It tells you which four to bring and who leads; during the game you log who comes in and what they do, and when it ends it's analysed in Review.",
-"Es para preparar y entrenar: en los torneos no se permite ayuda externa durante la partida.": "It's for preparing and practising: tournaments don't allow outside assistance during a game."
+"Es para preparar y entrenar: en los torneos no se permite ayuda externa durante la partida.": "It's for preparing and practising: tournaments don't allow outside assistance during a game.",
+"Hay una versión nueva de Coach VGC.": "A new version of Coach VGC is out.",
+"Actualizar": "Update",
+"Más tarde": "Later"
 },
 "patterns": [
 [

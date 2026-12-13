@@ -17,7 +17,7 @@ manifest = {
     'content_scripts': [{'matches': ['https://play.pokemonshowdown.com/*', 'https://*.psim.us/*'], 'js': ['coach-vgc.js'], 'run_at': 'document_end', 'world': 'MAIN'}],
     'browser_specific_settings': {'gecko': {'id': 'coach-vgc@jhidalgo17.github.io', 'strict_min_version': '128.0', 'data_collection_permissions': {'required': ['none']}}},
 }
-files = {'manifest.json': json.dumps(manifest, ensure_ascii=False, indent=2).encode('utf-8'), 'coach-vgc.js': src.encode('utf-8')}
+files = {'manifest.json': json.dumps(manifest, ensure_ascii=False, indent=2).encode('utf-8'), 'coach-vgc.js': (f"window.__cvgcExt = '{version}';   // tells the script it runs as the extension, which doesn't update itself\n" + src).encode('utf-8')}
 icon = Image.open(os.path.join(DOCS, 'icons', 'icon-512.png')).convert('RGBA')
 for n in (16, 48, 128):
     b = io.BytesIO(); icon.resize((n, n), Image.LANCZOS).save(b, 'PNG', optimize=True); files[f'icon-{n}.png'] = b.getvalue()
