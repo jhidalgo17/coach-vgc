@@ -166,5 +166,48 @@ async def bo3():
         await b.close()
     chk(not errs, f'bo3 errors {errs}')
 
-asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3())
+async def rain():
+    """Jordi's rain game (Bo3): stat stages from Showdown (Stamina, Commander) go into the calcs, the benched Pelipper
+    is taken into account against your sun, and Tatsugiri inside Dondozo is never a target."""
+    lines = ['|init|battle'] + open(os.path.join(ROOT, 'tests', 'fixtures', 'bo3_rain_g1.log'), encoding='utf8').read().strip().split('\n')
+    room = 'battle-gen9championsvgc2026regmdbo3-2728164302'
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, locale='es-ES', service_workers='block')
+        await ctx.add_init_script("localStorage.setItem('coach-lang','es')")
+        await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
+        await ctx.route(APP + '**', serve_app); await ctx.route(SD + '**', serve_sd)
+        errs = []
+        sd = await ctx.new_page(); sd.on('pageerror', lambda e: errs.append('SD ' + str(e))); await sd.goto(SD + '?u=KiriiRed'); await sd.wait_for_timeout(300)
+        async with ctx.expect_page() as pi: await sd.click('#cvgc-win')
+        app = await pi.value; app.on('pageerror', lambda e: errs.append('APP ' + str(e)))
+        await app.wait_for_load_state(); await app.wait_for_timeout(1800)
+        st = lambda: app.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2'))")
+        async def upto(pred):
+            while lines:
+                l = lines.pop(0); await sd.evaluate("d => PS.receive(d)", '>' + room + '\n' + l)
+                if pred(l): break
+            await app.wait_for_timeout(500)
+        await upto(lambda l: l == '|turn|1')
+        body = await app.inner_text('#playBody'); qh = body[body.find('Qué hacer'):]
+        m = re.search(r'Meteorobola → Pelipper ([\d,]+)', qh)
+        chk(m and float(m.group(1).replace(',', '.')) > 55, 'your Mega Charizard Y puts up sun before the moves: Weather Ball is Fire this turn ' + (m.group(0) if m else qh[:300]))
+        await upto(lambda l: l == '|turn|2')
+        s = await st(); P = s['play']; aj = next(j for j, o in enumerate(s['opp']) if o['id'] == 'archaludon')
+        chk(P.get('bst', {}).get(f'o{aj}', {}).get('def') == 2, f"Stamina: Archaludon +2 Def {P.get('bst')}")
+        body = await app.inner_text('#playBody')
+        chk('Def +2' in body, 'stat stages shown on the slot')
+        chk('Pelipper (Llovizna) puede entrar' in body and 'con lluvia:' in body, 'benched Pelipper vs your sun: ' + body[body.find('Qué hacer'):][:500])
+        chk('Firmeza' in body, 'Stamina note')
+        await upto(lambda l: l == '|turn|5')
+        s = await st(); P = s['play']; dj = next(j for j, o in enumerate(s['opp']) if o['id'] == 'dondozo')
+        chk(P['bst'].get(f'o{dj}') == {'atk': 2, 'def': 2, 'spa': 2, 'spd': 2, 'spe': 2}, f"Commander +2 all {P['bst']}")
+        body = await app.inner_text('#playBody'); qh = body[body.find('Qué hacer'):body.find('Tatsugiri está dentro')]
+        chk('Tatsugiri está dentro de Dondozo' in body and '→ Tatsugiri' not in qh, 'Tatsugiri inside Dondozo is not a target: ' + qh[:400])
+        await upto(lambda l: l.startswith('|win'))
+        s = await st(); g = s['log'][-1] if s['log'] else {}
+        chk(g.get('res') == 'L' and g.get('live') == 1, f"rain game saved {g.get('res')}")
+        await b.close()
+    chk(not errs, f'rain errors {errs}')
+
+asyncio.run(main('es')); asyncio.run(main('en')); asyncio.run(bo3()); asyncio.run(rain())
 print('ISSUES', len(issues)); sys.exit(1 if issues else 0)
