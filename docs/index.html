@@ -1244,7 +1244,10 @@ function csvLog() {
     g.res === 'W' ? (en ? 'Win' : 'Victoria') : g.res === 'L' ? (en ? 'Loss' : 'Derrota') : '', g.cause || '', N(g.lead), N(g.plan), N(g.mine), N(g.oppLead), N(g.oppBrought), N(g.opp), gOts(g) ? (en ? 'Yes' : 'Sí') : 'No', g.replay || '', g.note || '', (g.flags || []).join(' | ')]);
   const q = v => { v = String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const txt = '﻿' + [head, ...rows].map(r => r.map(q).join(';')).join('\r\n');
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = `coach-vgc-registro-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  const fname = `coach-vgc-registro-${new Date().toISOString().slice(0, 10)}.csv`;
+  if (typeof window.claude !== 'undefined' && window.claude.use) {   // the private version: the viewer only saves files through its downloads capability
+    window.claude.use('downloads').then(dl => dl ? dl.save({ filename: fname, data: txt }) : Promise.reject()).catch(() => copy(txt)); return; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   catch (e) { copy(txt); }
 }
 // bulk import: every public VGC replay of a Showdown user that is not in the log yet
