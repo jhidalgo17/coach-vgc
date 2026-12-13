@@ -2,7 +2,7 @@
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
-URL = os.environ.get('URL', 'http://localhost:8769/')
+URL = os.environ.get('URL', 'http://localhost:8769/app.html')
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
 SAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'sample.txt')
 

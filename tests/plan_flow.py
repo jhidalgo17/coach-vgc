@@ -25,7 +25,7 @@ async def main(lang):
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
         await ctx.route(APP + '**', serve_app)
         errs = []; pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto(APP); await pg.wait_for_timeout(1500)
+        await pg.goto(APP + 'app.html'); await pg.wait_for_timeout(1500)
         chk(await pg.locator('#upd').count() == 0, 'no update notice when the site has the same version')
         sw = open(os.path.join(DOCS, 'sw.js'), encoding='utf-8').read()
         await pg.route(APP + 'sw.js', lambda r: r.fulfill(status=200, body=re.sub(r"const CACHE = '[^']+'", "const CACHE = 'coach-vgc-v999'", sw), headers={'content-type': 'text/javascript'}))

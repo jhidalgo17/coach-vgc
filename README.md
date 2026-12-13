@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://jhidalgo17.github.io/coach-vgc/"><b>Open the app</b></a> ·
+  <a href="https://jhidalgo17.github.io/coach-vgc/"><b>Website</b></a> ·
+  <a href="https://jhidalgo17.github.io/coach-vgc/app.html"><b>Open the app</b></a> ·
   <a href="https://jhidalgo17.github.io/coach-vgc/instalar.html"><b>Put it on Showdown (one click, free)</b></a> ·
   <a href="#-install-it-on-your-phone">Install on your phone</a> ·
   <a href="https://github.com/jhidalgo17/coach-vgc/issues/new?template=fallo.yml">Report a bug</a> ·
@@ -113,7 +114,7 @@ Every game you finish is saved (what you brought, what they brought, your lead, 
 
 ## 🚀 Quick start
 
-1. **Open** [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) and choose **Champions** or **Showdown**, **Bo1** or **Bo3**, and your language (**ES / EN**).
+1. **Open** [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) (the website explains everything and has the **Open Coach VGC** button) and choose **Champions** or **Showdown**, **Bo1** or **Bo3**, and your language (**ES / EN**).
 2. **Load your team**: in **Teams**, press *Use as my team* on any meta team, or paste yours (Showdown format) in **Team**.
 3. **Add the opponent** in **Prepare → Opponent**: search their six, or press *Paste opponent sheet* and paste their open team sheet (or its pokepast.es link).
 4. Press **Play**: check the four to bring, press *Start the game* and, each turn, tap who's on the field and their HP.
@@ -168,7 +169,11 @@ Load attacker and defender from your team or theirs, change nature, item, abilit
 |---|---|---|
 | Open the link → menu **⋮** → **Install app** (or *Add to Home screen*) | Open the link → **Share** → **Add to Home Screen** | Open the link → install icon in the address bar |
 
-Once installed it opens like an app and works offline. Your team and log are saved **only on your device**.
+Once installed it opens like an app and works offline. Your team and log are saved **only on your device**. The website at [jhidalgo17.github.io/coach-vgc](https://jhidalgo17.github.io/coach-vgc/) spots your device and shows these steps, with a one-tap **Install** button where the browser allows it. If you already use the app on that device, the address takes you straight into it (add `?inicio` to see the website).
+
+### ⚙️ Settings
+
+The ⚙ button at the top opens **Settings** (saved on your device): **animated sprites** in pixel style (Black and White look, the default) or 3D, or static ones to save data; turn the interface **animations** on or off; and the **theme** (automatic, light or dark). Animated sprites come from the [Smogon Sprite Project](https://www.smogon.com/forums/threads/smogon-sprite-project.3647722/) via Pokémon Showdown; a Pokémon without one, or no connection, shows the normal sprite. If your device asks for less motion, it starts with static sprites and no animations.
 
 ---
 
@@ -180,6 +185,7 @@ flowchart LR
   B["Limitless public API<br/>tournament teams · Bo1/Bo3"] --> R
   C["Victory Road<br/>rental team codes"] --> R
   D["PokeAPI<br/>names · 2D sprites"] --> R
+  E["Pokémon Showdown<br/>animated sprites"] --> R
   R(("Daily robot<br/>GitHub Actions")) --> J["data.json"]
   J --> W["Coach VGC<br/>GitHub Pages"]
 ```
@@ -219,7 +225,9 @@ A static site with no build step:
 
 | File | What it does |
 |---|---|
-| `docs/index.html` | Interface and state |
+| `docs/index.html` | Website (landing page); sends people who already use the app straight to it |
+| `docs/app.html` | The app: interface and state |
+| `docs/sprites-ani.js` | Which Pokémon have an animated sprite (`scripts/anim_sprites.py`, run by the daily robot) |
 | `docs/engine.js` | Team preview engine (plans, matchups, mechanics) |
 | `docs/replay.js` | Showdown replay parser and checks |
 | `docs/calc.js` | Bundled @smogon/calc (`scripts/calc-entry.js`) |
@@ -237,4 +245,4 @@ npx esbuild scripts/calc-entry.js --bundle --minify --format=iife --outfile=docs
 
 ---
 
-<sub>Fan-made, non-profit project, not affiliated with Nintendo, The Pokémon Company, Game Freak or Creatures. Pokémon and its names are trademarks of their respective owners. Sprites: PokeAPI. Code under the MIT licence.</sub>
+<sub>Fan-made, non-profit project, not affiliated with Nintendo, The Pokémon Company, Game Freak or Creatures. Pokémon and its names are trademarks of their respective owners. Sprites: PokeAPI. Animated sprites: Smogon Sprite Project, via Pokémon Showdown (free for non-profit use with credit). Code under the MIT licence.</sub>

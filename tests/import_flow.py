@@ -42,7 +42,7 @@ async def main(lang):
         await ctx.route(re.compile(r'https://fonts\.(googleapis|gstatic)\.com/.*'), lambda r: r.fulfill(status=200, body='', headers={'content-type': 'text/css'}))
         await ctx.route(APP + '**', serve_app); await ctx.route(RP + '**', serve_rp)
         errs = []; app = await ctx.new_page(); app.on('pageerror', lambda e: errs.append(str(e)))
-        await app.goto(APP); await app.wait_for_timeout(1500)
+        await app.goto(APP + 'app.html'); await app.wait_for_timeout(1500)
         await app.click('[data-mode="showdown"]'); await app.click('[data-group="review"]'); await app.click('.subtabs [data-view="replays"]'); await app.wait_for_timeout(200)
         await app.click('#rpBulk'); await app.wait_for_timeout(300)
         chk(('nombre' if es else 'name') in await app.inner_text('#rpBulkMsg'), 'asks for the Showdown name first')
