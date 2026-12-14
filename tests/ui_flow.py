@@ -1,4 +1,4 @@
-import json, asyncio, sys, re
+import urllib.parse, json, asyncio, sys, re
 from playwright.async_api import async_playwright
 import os
 URL=os.environ.get('URL','http://localhost:8769/app.html'); out=os.environ.get('OUT','/tmp/')
@@ -174,6 +174,15 @@ async def main(scheme):
         await pg.route('https://pokepast.es/**', lambda r: r.fulfill(status=200, body=six, headers={'Access-Control-Allow-Origin': '*'}))
         await pg.fill('#paste', 'https://pokepast.es/8d1a003aa2d04cf6'); await pg.click('#doPaste'); await pg.wait_for_timeout(500)
         chk('importado' in await pg.inner_text('#pasteMsg'), 'pokepast link import: ' + await pg.inner_text('#pasteMsg'))
+        # one-tap pokepaste: a hidden form POSTs the Showdown text to pokepast.es/create in a new tab
+        posted = []
+        async def on_create(r):
+            posted.append(r.request.post_data or ''); await r.fulfill(status=200, body='ok')
+        await pg.context.route('https://pokepast.es/create', on_create)
+        async with pg.context.expect_page() as np: await pg.click('#expPaste')
+        await (await np.value).close(); await pg.wait_for_timeout(200)
+        chk(len(posted)==1 and 'paste=' in posted[0] and 'Charizard' in urllib.parse.unquote_plus(posted[0]), f'pokepaste upload {posted[:1]}')
+        chk(await pg.locator('form[action*="pokepast"]').count()==0, 'pokepaste form removed')
         await pg.fill('#paste', 'Mega Charizard X\nAbility: Blaze\n- Protect'); await pg.click('#doPaste'); await pg.wait_for_timeout(200)
         chk('1' in await pg.inner_text('#pasteMsg'), 'Spanish-style Mega name read: ' + await pg.inner_text('#pasteMsg'))
         await pg.screenshot(path=out+f'team_{scheme}.png')
