@@ -347,7 +347,7 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
   <div id="planList"></div>
 </div></section>
 <section class="view band" id="v-team" hidden><div class="wrap">
-  <div class="lbl"><h2>Mi equipo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="expSD">Copiar Showdown</button><button id="expFicha">Copiar ficha</button><button id="resetTeam">Vaciar equipo</button></div></div>
+  <div class="lbl"><h2>Mi equipo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="expSD">Copiar Showdown</button><button id="expFicha">Copiar ficha</button><button id="expPaste" title="Crea un pokepaste con tu equipo y lo abre en una pestaña nueva">Subir a pokepast.es</button><button id="resetTeam">Vaciar equipo</button></div></div>
   <div class="card" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0"><label style="flex:1 1 200px">Código réplica de tu equipo (opcional)<input id="myCodeIn" autocomplete="off" placeholder="p. ej. 1V4XV BR3Y6" style="text-transform:uppercase"></label><button id="myCode" class="pri" hidden>Copiar código</button><p class="small mut" id="myCodeHelp" style="flex-basis:100%;margin:0"></p></div>
   <p class="small mut">«Copiar ficha» copia el equipo en texto (español, puntos y estadísticas) para montarlo a mano en Champions, que no importa texto. Puntos de estadística de Champions: 66 en total, máximo 32 por estadística. Las estadísticas a nivel 50 se calculan con la fórmula exacta del juego.</p>
   <details style="margin:10px 0"><summary>Pegar equipo (formato Showdown o Champions)</summary>
@@ -1170,6 +1170,16 @@ function calcRun() {
 /* ---------- teams ---------- */
 function exportSD(team) { return team.map(t => { const m = mon(t.id); const ev = SK.map((k, i) => t.sp[k] ? `${t.sp[k]} ${SKSD[i]}` : '').filter(Boolean).join(' / ');
   return `${m.en}${t.it ? ' @ ' + (D.itEn[t.it] || t.it) : ''}\nAbility: ${D.abEn[t.ab] || t.ab}\nLevel: 50\n${ev ? 'EVs: ' + ev + '\n' : ''}${t.nat ? t.nat[0].toUpperCase() + t.nat.slice(1) + ' Nature\n' : ''}${t.mv.map(x => '- ' + (D.moves[x] || {}).n).join('\n')}`; }).join('\n\n'); }
+// pokepast.es has no CORS API: a form POST to /create in a new tab returns a 303 to the new paste.
+// The claude.ai version cannot open other sites, so there the text is copied instead.
+function toPokepaste(team) {
+  if (!team.length) { toast('Primero pega tu equipo'); return; }
+  const txt = exportSD(team);
+  if (typeof window.claude !== 'undefined') { navigator.clipboard.writeText(txt).then(() => toast('Copiado: pégalo en pokepast.es'), () => toast('No se pudo copiar')); return; }
+  const f = document.createElement('form'); f.method = 'post'; f.action = 'https://pokepast.es/create'; f.target = '_blank'; f.rel = 'noopener'; f.hidden = true;
+  [['paste', txt], ['title', 'Coach VGC'], ['author', ''], ['notes', '']].forEach(([n, v]) => { const i = document.createElement('textarea'); i.name = n; i.value = v; f.appendChild(i); });
+  document.body.appendChild(f); f.submit(); f.remove();
+}
 function exportCH(team) { return team.map(t => { const m = mon(t.id), st = statsOf(t);
   return `${m.es}${t.it ? ' @ ' + itEs(t.it) : ''}\nHabilidad: ${abEs(t.ab)}\nNaturaleza: ${natEs(t.nat)}\nPuntos: ${SK.map((k, i) => SKES[i] + ' ' + (t.sp[k] || 0)).join(' · ')}\nEstadísticas (Nv. 50): ${SK.map(k => st[k]).join(' / ')}\n${t.mv.map(x => '- ' + mvEs(x)).join('\n')}`; }).join('\n\n'); }
 const codeBtn = code => code ? `<button data-code="${esc(code)}">Réplica: ${esc(code)}</button>` : '<button disabled title="Nadie ha publicado el código réplica de este equipo">Réplica: no disponible</button>';
@@ -2012,7 +2022,7 @@ function bind() {
   $('#cswap').onclick = () => { const a = S.calc.A; S.calc.A = S.calc.B; S.calc.B = a; renderCalc(); };
   $('#resetTeam').onclick = () => { if (!S.team.length) return; if (!S.clearArm) { S.clearArm = true; $('#resetTeam').textContent = 'Pulsa otra vez para vaciar'; setTimeout(() => { S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; }, 3000); return; }
     S.clearArm = false; $('#resetTeam').textContent = 'Vaciar equipo'; S.team = []; S.code = ''; S.calc = null; S.chosen = null; renderTeam(); renderPreview(); save(); };
-  $('#expSD').onclick = () => copy(exportSD(S.team)); $('#expFicha').onclick = () => copy(exportCH(S.team)); $('#myCode').onclick = () => S.code ? copy(S.code) : null;
+  $('#expSD').onclick = () => copy(exportSD(S.team)); $('#expFicha').onclick = () => copy(exportCH(S.team)); $('#expPaste').onclick = () => toPokepaste(S.team); $('#myCode').onclick = () => S.code ? copy(S.code) : null;
   $('#doPaste').onclick = async () => { let txt = $('#paste').value; try { txt = await pasteText(txt); } catch (err) { $('#pasteMsg').textContent = err.message; return; } const r = parsePaste(txt); if (r.team.length === 6) { S.team = r.team; S.calc = null; renderTeam(); renderPreview(); save(); $('#pasteMsg').textContent = 'Equipo importado.'; } else $('#pasteMsg').textContent = `Necesito 6 Pokémon legales; he leído ${r.team.length}${r.errs.length ? '. No reconozco: ' + r.errs.join(', ') : ''}.`; };
   $('#newSet').onclick = () => { S.games = newGames(); S.game = 0; S.chosen = null; renderPreview(); save(); };
   $('#wipe').onclick = () => { if (S.log.length && !S.wipeArm) { S.wipeArm = true; $('#wipe').textContent = 'Pulsa otra vez: borra el registro'; setTimeout(() => { S.wipeArm = false; $('#wipe').textContent = 'Borrar'; }, 3000); return; }
@@ -2074,7 +2084,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v34';
+const APP_V = 'coach-vgc-v35';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
