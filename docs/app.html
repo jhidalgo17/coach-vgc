@@ -31,7 +31,7 @@ textarea{padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:14px;mi
 label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
 .mut{color:var(--mut)}.small{font-size:13px}
 .spr{background-image:var(--sprites);background-repeat:no-repeat;image-rendering:pixelated;display:block;flex:none;position:relative}
-.spr>img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;object-position:center 70%;opacity:0;pointer-events:none}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}.spr.px>img{image-rendering:pixelated}
+.spr>img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;object-position:center 70%;opacity:0;pointer-events:none}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}.spr.px>img{image-rendering:pixelated}.spr>img.idle{transform-origin:50% 88%;animation:idle 1.3s steps(1,end) infinite}@keyframes idle{0%{transform:none}50%{transform:scale(1.035,.965)}}
 html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!important;transition:none!important}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;white-space:nowrap}
 .ty{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
@@ -410,8 +410,11 @@ const applySet = () => { document.documentElement.classList.toggle('nomotion', !
 applySet();
 // animated sprite from Showdown over the static one; it only shows once loaded, so offline or missing files keep the static sprite
 const ANI = window.SPRITES_ANI || {};
-const aniImg = (id, px) => { if (SET.sprites === 'static' || px < 40) return ''; const n = (ANI[SET.sprites] || {})[id]; if (!n) return '';
-  return `<img src="${ANI.base}${SET.sprites}/${n}.gif" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ani-on')" onerror="this.hidden=true">`; };
+// pixel style: Smogon only animated gens 1-5, so the rest use their still Black/White-style sprite with a pixel idle in CSS (class idle)
+const aniSrc = id => { const n = (ANI[SET.sprites] || {})[id]; if (n) return [`${ANI.base}${SET.sprites}/${n}.gif`, false];
+  const g = SET.sprites === 'gen5ani' && (ANI.gen5 || {})[id]; return g ? [`${ANI.base}gen5/${g}.png`, true] : null; };
+const aniImg = (id, px) => { if (SET.sprites === 'static' || px < 40) return ''; const a = aniSrc(id); if (!a) return '';
+  return `<img src="${a[0]}"${a[1] ? ' class="idle"' : ''} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ani-on')" onerror="this.hidden=true">`; };
 const RP_URL = /^https?:\/\/replay\.pokemonshowdown\.com\/[\w-]+$/;   // the only links a game in the log may carry
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'');
@@ -2116,7 +2119,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v36';
+const APP_V = 'coach-vgc-v37';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
