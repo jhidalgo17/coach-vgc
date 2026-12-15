@@ -104,6 +104,16 @@
 "Causa": "Cause",
 "Copiar Showdown": "Copy Showdown",
 "Copiar ficha": "Copy sheet",
+"Daños de un vistazo": "Damage at a glance",
+"El mejor ataque de cada uno contra cada uno, con la calculadora de la app: daño máximo en % y si hace KO de un golpe (KO1) o de dos (KO2). Sin clima, campo ni cambios; los ataques en área llevan ×0,75. Toca una casilla para abrirla en la calculadora.": "Each Pokémon's best attack against each of the other side, from the app's calculator: max damage in % and whether it's a one-hit KO (KO1) or a two-hit KO (KO2). No weather, terrain or stat changes; spread moves take ×0.75. Tap a cell to open it in the calculator.",
+"Quién ataca": "Who attacks",
+"Tus ataques": "Your attacks",
+"Sus ataques": "Their attacks",
+"Rival →": "Opponent →",
+"Tú →": "You →",
+"Tus golpes": "Your hits",
+"Sus golpes": "Their hits",
+"Sin su hoja, uso sus sets y repartos más habituales.": "Without their sheet, I use their most common sets and spreads.",
 "Subir a pokepast.es": "Upload to pokepast.es",
 "Crea un pokepaste con tu equipo y lo abre en una pestaña nueva": "Creates a pokepaste of your team and opens it in a new tab",
 "Primero pega tu equipo": "Paste your team first",
@@ -1452,6 +1462,10 @@
 [
 "se mueve antes que {0#} de 30",
 "moves before {0} of 30"
+],
+[
+"{0#} KO de un golpe y {1#} de dos, de {2#} cruces.",
+"{0} one-hit KOs and {1} two-hit KOs, out of {2} matchups."
 ],
 [
 "adelanta a {0#} de {1#}",

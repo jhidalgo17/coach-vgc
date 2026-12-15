@@ -140,6 +140,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
 .mx td,.mx th{border:1px solid var(--line);padding:3px;text-align:center}
 .c{font:700 18px "Barlow Condensed";min-width:38px;cursor:pointer}
+.dm td{min-width:44px;font-size:12px;line-height:1.15;cursor:pointer}.dm td b{display:block;font-size:13px}.dm .k1{background:var(--okb);color:var(--ok);font-weight:700}.dm .k2{background:var(--warnb,rgba(230,160,0,.14))}.dm.op .k1{background:var(--badb);color:var(--bad)}
 .c-o{background:var(--okb);color:var(--ok)}.c-x{background:var(--badb);color:var(--bad)}.c--{color:var(--mut)}
 .c.on{outline:3px solid var(--red);outline-offset:-3px}
 .rules{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
@@ -197,6 +198,10 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
       <div class="spdctl"><label>Tu lado<select id="ovMe"></select></label><label>Su lado<select id="ovOp"></select></label><label class="chk"><input type="checkbox" id="ovTR"> Espacio Raro</label></div>
       <p class="small" id="ovSum" style="margin:10px 0 0"></p>
       <ol class="ladder" id="ovLadder"></ol></div></details>
+    <details class="more" id="dmgD" style="margin-top:12px"><summary>Daños de un vistazo</summary><div style="margin-top:12px">
+      <p class="small mut" style="margin:0 0 10px">El mejor ataque de cada uno contra cada uno, con la calculadora de la app: daño máximo en % y si hace KO de un golpe (KO1) o de dos (KO2). Sin clima, campo ni cambios; los ataques en área llevan ×0,75. Toca una casilla para abrirla en la calculadora.</p>
+      <div class="spdctl"><label>Quién ataca<select id="dmgDir"><option value="me">Tus ataques</option><option value="op">Sus ataques</option></select></label></div>
+      <div class="scroll" id="dmgSheet" style="margin-top:10px"></div><p class="small" id="dmgSum" style="margin:8px 0 0"></p></div></details>
     <details class="more" style="margin-top:12px"><summary>Duelos uno a uno y reglas de mesa</summary><div class="two" style="margin-top:12px">
       <div><h2>Duelos uno a uno</h2><p class="small mut">○ le ganas · – depende · ✕ te gana. Toca una casilla para ver el detalle y abrirla en la calculadora.</p><div class="scroll" id="matrix"></div><div id="cellInfo" class="small" style="margin-top:8px"></div></div>
       <div><h2>Reglas de mesa</h2><p class="small mut">Lo que el rival puede hacer según su hoja y lo que hay que vigilar.</p><div id="alerts" class="chips"></div><ul class="rules" id="rules"></ul></div>
@@ -618,7 +623,7 @@ function renderCur() {
     <p class="small mut" style="margin:0">${going ? 'Sigue donde lo dejaste.' : TURN_HELP ? 'El ayudante te dice qué llevar y, cada turno, qué hacer con tus dos Pokémon. Con «Solo apuntar» registras la partida sin consejos.' : 'Te dice qué cuatro llevar y con quién abrir; durante la partida apuntas quién sale y qué hace, y al acabar se analiza en Repasar.'}</p>
     <button class="pri cta" data-play>${going ? 'Volver a la partida' : 'Jugar esta partida'}</button>`;
 }
-function renderPreview() { analyse(); renderBoard(); renderCur(); if (S.helper) { renderPlans(); renderOppSpeed(); renderMatrix(); renderRules(); } renderBo3(); }
+function renderPreview() { analyse(); renderBoard(); renderCur(); if (S.helper) { renderPlans(); renderOppSpeed(); renderDmgSheet(); renderMatrix(); renderRules(); } renderBo3(); }
 function openOpp(i) {
   const o = S.opp[i], m = mon(o.id), st = D.sets[o.id], megas = megaOptions(o.id);
   const all = [...new Set([...m.lm.filter(x => FLAGES[x]), ...m.ab])];
@@ -1609,6 +1614,31 @@ function renderOppSpeed() {
   $('#ovSum').innerHTML = mine.map(r => `<span><b>${esc(r.nm)}</b> <span>${P.tr ? 'se mueve antes que' : 'adelanta a'} ${theirs.filter(m => P.tr ? r.v < m.v : r.v > m.v).length} de ${n}</span></span>`).join(' · ')
     + `<span class="mut" style="display:block">${P.tr ? 'En Espacio Raro, sin hoja con puntos, contra su velocidad mínima (0 puntos y naturaleza que la baja).' : 'Sin hoja con puntos, contra su velocidad máxima.'}</span>`;
 }
+// Damage sheet: best attack of each attacker vs each defender (neutral field, spread moves ×0.75), from the app's own calc.
+function dmgBest(A, B) {
+  let best = null;
+  for (const mv of A.mv) { const M = D.moves[mv]; if (!M || M.c === 'S') continue;
+    let r; try { r = ChampCalc.damage(calcSide(A, true), calcSide(B, false), { name: M.n, bp: M.p || undefined, type: M.t, cat: M.c === 'P' ? 'Physical' : 'Special' }, { spread: ['allAdjacentFoes','allAdjacent'].includes(M.tg) || undefined }); } catch (e) { continue; }
+    if (r && !r.error && (!best || r.pmax > best.r.pmax)) best = { mv, r }; }
+  return best;
+}
+const koHits = t => !t ? 0 : /OHKO/.test(t) ? 1 : /2HKO/.test(t) ? 2 : 0;
+function renderDmgSheet() {
+  const box = $('#dmgD'); if (!box) return; box.hidden = !S.opp.length || !S.team.length || !window.ChampCalc; if (box.hidden || !box.open) return;
+  const rev = S.dmgDir === 'op'; $('#dmgDir').value = rev ? 'op' : 'me';
+  const me = S.team.map((t, i) => ({ i, s: sideFromTeam(i) })), op = S.opp.map((o, j) => ({ j, s: sideFromOpp(j) }));
+  const pic = s => spr(s.mega && megaForItem(s.id, s.it) ? megaForItem(s.id, s.it).id : s.id, 34);
+  const rowsL = rev ? op : me, colsL = rev ? me : op; let k1 = 0, k2 = 0;
+  const fl = x => Math.floor(x).toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'es-ES');
+  const head = `<tr><th class="small mut">${rev ? 'Rival →' : 'Tú →'}</th>${colsL.map(c => `<th>${pic(c.s)}</th>`).join('')}</tr>`;
+  const rows = rowsL.map(a => `<tr><th>${pic(a.s)}</th>${colsL.map(d => { const b = dmgBest(a.s, d.s), i = rev ? d.i : a.i, j = rev ? a.j : d.j;
+    if (!b) return `<td class="mut">–</td>`; const h = koHits(b.r.ko); if (h === 1) k1++; else if (h === 2) k2++;
+    const tip = `${mon(a.s.id).es} · ${mvEs(b.mv)} → ${mon(d.s.id).es}: ${fl(b.r.pmin)}-${fl(b.r.pmax)} % · ${koEs(b.r.ko)}`;
+    return `<td class="${h === 1 ? 'k1' : h === 2 ? 'k2' : ''}" data-tocalc="${i},${j}${rev ? ',r' : ''}" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}"><b>${fl(b.r.pmax)}%</b>${h ? 'KO' + h : ''}<span class="small mut" style="display:block">${esc(mvEs(b.mv))}</span></td>`; }).join('')}</tr>`).join('');
+  $('#dmgSheet').innerHTML = `<table class="mx dm${rev ? ' op' : ''}">${head}${rows}</table>`;
+  const n = rowsL.length * colsL.length;
+  $('#dmgSum').innerHTML = `<b>${rev ? 'Sus golpes' : 'Tus golpes'}</b>: <span>${k1} KO de un golpe y ${k2} de dos, de ${n} cruces.</span>` + (S.opp.some(o => !o.sheet) ? ' <span class="mut">Sin su hoja, uso sus sets y repartos más habituales.</span>' : '');
+}
 function renderTeam() {
   renderMyCode(); renderSpeed();
   const ilist = Object.values(D.items).map(n => `<option value="${esc(n)}">`).join(''), vlist = Object.values(D.moves).filter(m => !m.n.startsWith('STAB')).map(m => `<option value="${esc(m.es)}">`).join('');
@@ -1949,6 +1979,7 @@ function lvShareBar() {
 /* ---------- events ---------- */
 function bind() {
   document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.stk; if (k == null) return; ST[k] = e.target.value; renderStats(); });
+  $('#dmgD').addEventListener('toggle', () => renderDmgSheet());
   document.addEventListener('click', e => { if (e.target.id === 'stClear') { Object.keys(ST).forEach(k => { ST[k] = ''; }); renderStats(); return; }
     const r = e.target.closest('[data-stf]'); if (!r) return; const [k, v] = r.dataset.stf.split(/:(.*)/s); ST[k] = ST[k] === v ? '' : v; renderStats(); window.scrollTo({ top: $('#v-stats').offsetTop - 60, behavior: 'smooth' }); });
   $$('[data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; renderHeader(); save(); });
@@ -1984,7 +2015,7 @@ function bind() {
     else if (d.gid) { const g = S.games[+d.g], id = d.gid; if (g.lead.includes(id)) { g.lead = g.lead.filter(x => x !== id); g.brought = g.brought.filter(x => x !== id); } else if (g.brought.includes(id)) { if (g.lead.length < 2) g.lead.push(id); else g.brought = g.brought.filter(x => x !== id); } else if (g.brought.length < 4) g.brought.push(id); renderPreview(); save(); }
     else if (d.gsel) { S.game = +d.gsel; S.chosen = null; renderPreview(); }
     else if (d.cell) { S.cell = d.cell.split(',').map(Number); renderMatrix(); }
-    else if (d.tocalc) { const [i, j] = d.tocalc.split(',').map(Number); S.calc = null; calcInit(); S.calc.A = sideFromTeam(i); S.calc.B = sideFromOpp(j); S.view = 'calc'; renderHeader(); renderCalc(); scrollTo(0, 0); }
+    else if (d.tocalc) { const [i, j, r] = d.tocalc.split(','); S.calc = null; calcInit(); S.calc.A = r ? sideFromOpp(+j) : sideFromTeam(+i); S.calc.B = r ? sideFromTeam(+i) : sideFromOpp(+j); S.view = 'calc'; renderHeader(); renderCalc(); scrollTo(0, 0); }
     else if (d.tsd) copy(exportSD(D.teams[+d.tsd].mons));
     else if (d.tch) copy(exportCH(D.teams[+d.tch].mons));
     else if (d.usecode) { S.code = d.usecode; renderMyCode(); save(); }
@@ -1996,7 +2027,7 @@ function bind() {
   document.addEventListener('input', e => { if (e.target.id === 'curNote' && S.cur) { S.cur.note = e.target.value; save(); }
     if (e.target.dataset.mpnote) { const k = e.target.dataset.mpnote, mp = S.mplans = S.mplans || {}; const r = PLANR.find(x => x.k === k); mp[k] = Object.assign(mp[k] || {}, { note: e.target.value }, r && !(mp[k] || {}).mons ? { label: r.label, mons: r.mons } : {}); const pn = e.target.nextElementSibling; if (pn) pn.textContent = e.target.value; clearTimeout(window.mpT); window.mpT = setTimeout(save, 600); }
     if (e.target.dataset.gnote) { const g = S.log.find(x => x.gid === e.target.dataset.gnote); if (g) { g.note = e.target.value; clearTimeout(window.gnT); window.gnT = setTimeout(() => updateGame(g), 600); } } if (e.target.id === 'myCodeIn') { S.code = (e.target.value.toUpperCase().match(/[0-9A-Z]{5}/g) || []).slice(0, 2).join(' '); renderMyCode(); save(); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.cell) e.target.click(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && (e.target.dataset.cell || e.target.dataset.tocalc)) e.target.click(); });
   document.addEventListener('change', e => { const t = e.target, d = t.dataset;
     if (d.pothersel) { if (t.value) playEvent({ pmv: d.pothersel + ':' + t.value }); return; }
     if (d.cause) { const g = S.log.find(x => x.gid === d.cause); if (g) { g.cause = t.value; updateGame(g); } return; }
@@ -2011,6 +2042,7 @@ function bind() {
     if (t.id === 'sdName') { S.sdName = t.value; save(); return; }
     if (t.id === 'myCodeIn') { const c = (t.value.toUpperCase().match(/[0-9A-Z]{5}/g) || []).join(' '); S.code = c; renderMyCode(); save(); return; }
     if (t.id === 'rpFile' && t.files[0]) { const fr = new FileReader(); fr.onload = () => runReplay(String(fr.result)); fr.readAsText(t.files[0]); return; }
+    if (t.id === 'dmgDir') { S.dmgDir = t.value; renderDmgSheet(); return; }
     if (t.id === 'ovMe' || t.id === 'ovOp' || t.id === 'ovTR') { S.ovs[t.id === 'ovMe' ? 'me' : t.id === 'ovOp' ? 'op' : 'tr'] = t.id === 'ovTR' ? t.checked : t.value; renderOppSpeed(); return; }
     if (t.id === 'spMe' || t.id === 'spOp' || t.id === 'spTR') { S.spd[t.id === 'spMe' ? 'me' : t.id === 'spOp' ? 'op' : 'tr'] = t.id === 'spTR' ? t.checked : t.value; renderSpeed(); return; }
     if (d.t == null) return; const s = S.team[+d.t], f = d.f;
@@ -2084,7 +2116,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v35';
+const APP_V = 'coach-vgc-v36';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
