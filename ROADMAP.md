@@ -14,7 +14,7 @@ Cada mejora se publica solo si pasan las pruebas automáticas (`tests/ui_flow.py
 - [x] Velocidades contra el rival concreto: en Previa, un botón «Velocidades» que muestre tus seis frente a sus seis (con su hoja real si la has pegado), con Viento Afín, Espacio Raro, Pañuelo Elección y −1 de Velocidad.
 - [x] Pegar la hoja abierta del rival (Showdown o Champions) para cargar sus seis con objeto, habilidad y movimientos reales.
 - [x] Escalones de velocidad: tu equipo frente a los 30 más usados, con Viento Afín, Espacio Raro, Pañuelo Elección, parálisis y −1 de Tumba Rocas/Viento Hielo.
-- [ ] Hoja de daños de un vistazo: tus seis contra sus seis con el mejor ataque de cada uno (quién hace KO a quién de un golpe o de dos).
+- [x] Hoja de daños de un vistazo: tus seis contra sus seis con el mejor ataque de cada uno (quién hace KO a quién de un golpe o de dos). En Rival → «Daños de un vistazo».
 - [x] Temporizador de la vista previa con vibración a los 30 y 10 segundos.
 - [x] En directo desde Showdown: script (Tampermonkey) que lee la partida y rellena el ayudante turno a turno; al acabar va al registro, analizada.
 - [ ] En directo: panel con estadísticas de la sesión (victorias por lead, rivales más vistos) al terminar cada partida.
