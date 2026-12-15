@@ -1,9 +1,11 @@
-"""Regenerate the README screenshots (assets/<lang>/*.webp) from the live app served on localhost:8769."""
+"""Regenerate the README screenshots (assets/<lang>/*.webp, or $OUT) from the live app served on localhost:8769,
+and refresh the copies the home page uses (docs/img/<lang>/) so it always shows the app as it is now."""
 import asyncio, os
 from playwright.async_api import async_playwright
 from PIL import Image
 URL = os.environ.get('URL', 'http://localhost:8769/app.html')
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
+OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
+DOCS_IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'img')
 SAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'sample.txt')
 
 def save(png, path, max_h=None):
@@ -57,5 +59,11 @@ async def shoot(lang):
         await b.close()
 
 async def main():
-    for lang in ('en', 'es'): await shoot(lang)
+    import shutil
+    for lang in ('en', 'es'):
+        await shoot(lang)
+        if os.environ.get('OUT'): continue
+        for f in os.listdir(os.path.join(DOCS_IMG, lang)):
+            src = os.path.join(OUT, lang, f)
+            if os.path.exists(src): shutil.copy(src, os.path.join(DOCS_IMG, lang, f))
 asyncio.run(main())

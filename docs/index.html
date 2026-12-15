@@ -76,7 +76,7 @@ nav.solid{background:var(--red);box-shadow:0 2px 14px #0003}
 @keyframes float{50%{transform:translateY(-16px)}}
 @keyframes hop{30%{transform:translateY(-22px) scale(1.08)}60%{transform:translateY(0) scale(.96,1.04)}}
 .spr{background-image:url(sprites.webp);background-repeat:no-repeat;image-rendering:pixelated;display:block;position:relative}
-.spr>img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;object-position:center 70%;image-rendering:pixelated;opacity:0}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}.spr>img.idle{transform-origin:50% 88%;animation:idle 1.3s steps(1,end) infinite}@keyframes idle{0%{transform:none}50%{transform:scale(1.035,.965)}}
+.spr{overflow:hidden}.spr>i{position:absolute;overflow:hidden;background-repeat:no-repeat;image-rendering:pixelated}.spr.ani-on>i{display:none}.spr>img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;object-position:center 75%;image-rendering:pixelated;opacity:0}.spr>img.fit{inset:auto;object-fit:fill}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}.spr>img.idle{transform-origin:50% 88%;animation:idle 1.3s steps(1,end) infinite}@keyframes idle{0%{transform:none}50%{transform:scale(1.035,.965)}}
 @media(max-width:900px){.hero .grid{grid-template-columns:1fr}.stage{height:420px;margin-top:10px}.phone{width:200px}.hero{padding-top:96px}}
 /* sections */
 section{padding:80px 0;position:relative}
@@ -408,14 +408,20 @@ fetch('data.json').then(r => r.json()).then(D => {
   const rows = D.rows || 20, ver = D.spv || rows, byId = {};
   [...D.mons, ...D.megas].forEach(m => { byId[m.id] = m; });
   const spr = (id, px) => { const m = byId[id]; if (!m || m.sp == null) return null; const el = document.createElement('span'); el.className = 'spr';
-    el.style.cssText = `width:${px}px;height:${px}px;background-image:url(sprites.webp?v=${ver});background-size:${px*20}px ${px*rows}px;background-position:-${(m.sp%20)*px}px -${Math.floor(m.sp/20)*px}px`;
+    // every sprite fills its square the same way: still sprites (96 px cells/canvas) are scaled to the box of their drawn pixels
+    const A = window.SPRITES_ANI || {}, fit = b => { const k = .92 / Math.max(b[2], b[3]); return { k, x: (1 - b[2] * k) / 2 - b[0] * k, y: (1 - b[3] * k) * .75 - b[1] * k }; };
+    const c = m.sp % 20, r = Math.floor(m.sp / 20), sb = (A.sbox || {})[m.id], f0 = sb && fit(sb), u = f0 ? 96 * f0.k * px : px;
+    const bg = `background-image:url(sprites.webp?v=${ver});background-size:${20*u}px ${rows*u}px;background-position:-${c*u}px -${r*u}px`;
+    if (f0) { el.style.cssText = `width:${px}px;height:${px}px;background-image:none`; const cell = document.createElement('i');   // its own cell, clipped: no neighbours from the atlas
+      cell.style.cssText = `${bg};width:${u}px;height:${u}px;left:${f0.x*px}px;top:${f0.y*px}px`; el.appendChild(cell); }
+    else el.style.cssText = `width:${px}px;height:${px}px;${bg}`;
     el.setAttribute('role', 'img'); el.setAttribute('aria-label', m[document.documentElement.lang] || m.en);
     // animated pixel sprite (Smogon Sprite Project via Showdown) over the static one, unless the person prefers less motion or picked static in the app
     let st = ''; try { st = JSON.parse(localStorage.getItem('coach-settings') || '{}').sprites || ''; } catch (e) {}
-    const style = st === 'ani' ? 'ani' : 'gen5ani', A = window.SPRITES_ANI || {}, n = (A[style] || {})[id];
+    const style = st === 'ani' ? 'ani' : 'gen5ani', n = (A[style] || {})[id];
     if (style === 'ani') el.style.imageRendering = 'auto';
     const g = !n && style === 'gen5ani' && (A.gen5 || {})[id];   // gens 6+: still pixel sprite with a CSS idle
-    if ((n || g) && !reduce && st !== 'static') { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; if (g) im.className = 'idle';
+    if ((n || g) && !reduce && st !== 'static') { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; if (g) { im.className = 'idle'; const b = (A.gen5box || {})[g]; if (b) { const f = fit(b); im.classList.add('fit'); Object.assign(im.style, { width: 96 * f.k * 100 + '%', height: 96 * f.k * 100 + '%', left: f.x * 100 + '%', top: f.y * 100 + '%' }); } }
       im.onload = () => el.classList.add('ani-on'); im.onerror = () => { im.hidden = true; }; im.src = n ? A.base + style + '/' + n + '.gif' : A.base + 'gen5/' + g + '.png'; el.appendChild(im); }
     return el; };
   const top = Object.entries(D.sets || {}).sort((a, b) => (b[1].u || 0) - (a[1].u || 0)).map(([id]) => id).filter(id => byId[id] && byId[id].sp != null);

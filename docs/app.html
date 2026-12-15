@@ -30,8 +30,8 @@ input,select,textarea{font-size:16px;min-height:44px;border:1px solid var(--line
 textarea{padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:14px;min-height:150px}
 label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
 .mut{color:var(--mut)}.small{font-size:13px}
-.spr{background-image:var(--sprites);background-repeat:no-repeat;image-rendering:pixelated;display:block;flex:none;position:relative}
-.spr>img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;object-position:center 70%;opacity:0;pointer-events:none}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}.spr.px>img{image-rendering:pixelated}.spr>img.idle{transform-origin:50% 88%;animation:idle 1.3s steps(1,end) infinite}@keyframes idle{0%{transform:none}50%{transform:scale(1.035,.965)}}
+.spr{background-image:var(--sprites);background-repeat:no-repeat;image-rendering:pixelated;display:block;flex:none;position:relative}.spr.cut{background-image:none}.spr>i{position:absolute;overflow:hidden;background-image:var(--sprites);background-repeat:no-repeat;image-rendering:pixelated}.spr.ani-on>i{display:none}
+.spr{overflow:hidden}.spr>img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;object-position:center 75%;opacity:0;pointer-events:none}.spr>img.fit{inset:auto;object-fit:fill}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}.spr.px>img{image-rendering:pixelated}.spr>img.idle{transform-origin:50% 88%;animation:idle 1.3s steps(1,end) infinite}@keyframes idle{0%{transform:none}50%{transform:scale(1.035,.965)}}
 html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!important;transition:none!important}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;white-space:nowrap}
 .ty{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
@@ -413,8 +413,17 @@ const ANI = window.SPRITES_ANI || {};
 // pixel style: Smogon only animated gens 1-5, so the rest use their still Black/White-style sprite with a pixel idle in CSS (class idle)
 const aniSrc = id => { const n = (ANI[SET.sprites] || {})[id]; if (n) return [`${ANI.base}${SET.sprites}/${n}.gif`, false];
   const g = SET.sprites === 'gen5ani' && (ANI.gen5 || {})[id]; return g ? [`${ANI.base}gen5/${g}.png`, true] : null; };
+// every sprite fills its square the same way: gifs come cropped; still sprites (96 px canvas) are scaled to the box of their drawn pixels
+const FILL = .92, fitBox = b => { const k = FILL / Math.max(b[2], b[3]); return { k, x: (1 - b[2] * k) / 2 - b[0] * k, y: (1 - b[3] * k) * .75 - b[1] * k }; };
 const aniImg = (id, px) => { if (SET.sprites === 'static' || px < 40) return ''; const a = aniSrc(id); if (!a) return '';
-  return `<img src="${a[0]}"${a[1] ? ' class="idle"' : ''} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ani-on')" onerror="this.hidden=true">`; };
+  const b = a[1] && (ANI.gen5box || {})[a[0].split('/').pop().slice(0, -4)], f = b && fitBox(b);
+  const st = f ? ` style="width:${(96 * f.k * 100).toFixed(2)}%;height:${(96 * f.k * 100).toFixed(2)}%;left:${(f.x * 100).toFixed(2)}%;top:${(f.y * 100).toFixed(2)}%"` : '';
+  return `<img src="${a[0]}" class="${a[1] ? 'idle' : ''}${f ? ' fit' : ''}"${st} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ani-on')" onerror="this.hidden=true">`; };
+// the static atlas (96 px cells), scaled the same way when its box is known
+const sprBg = (m, px) => { const c = m.sp % 20, r = Math.floor(m.sp / 20), b = (ANI.sbox || {})[m.id], rows = D.rows || 15;
+  if (!b) return [`background-size:${px*20}px ${px*rows}px;background-position:-${c*px}px -${r*px}px`, ''];
+  // its own cell, clipped, so the neighbours in the atlas never show
+  const f = fitBox(b), u = 96 * f.k * px; return ['', `<i style="width:${u.toFixed(1)}px;height:${u.toFixed(1)}px;left:${(f.x*px).toFixed(1)}px;top:${(f.y*px).toFixed(1)}px;background-size:${(20*u).toFixed(1)}px ${(rows*u).toFixed(1)}px;background-position:-${(c*u).toFixed(1)}px -${(r*u).toFixed(1)}px"></i>`]; };
 const RP_URL = /^https?:\/\/replay\.pokemonshowdown\.com\/[\w-]+$/;   // the only links a game in the log may carry
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'');
@@ -426,7 +435,7 @@ let D, S, DB = null, UID = null, sampler = null;
 const mon = id => D.mons.find(m => m.id === id);
 const megaById = id => D && D.megas.find(m => m.id === id);
 const megaForItem = (id, it) => D.megas.find(x => x.item === it && (x.base === id || x.base === id.replace(/eternal$/,'') || id.startsWith(x.base)));
-const spr = (id, px) => { const m = mon(id) || megaById(id); if (!m || m.sp == null) return ''; const c = m.sp % 20, r = Math.floor(m.sp / 20); const a = aniImg(m.id, px); return `<span class="spr${a && SET.sprites === 'gen5ani' ? ' px' : ''}" role="img" aria-label="${esc(m.es)}" style="width:${px}px;height:${px}px;background-size:${px*20}px ${px*(D.rows || 15)}px;background-position:-${c*px}px -${r*px}px">${a}</span>`; };
+const spr = (id, px) => { const m = mon(id) || megaById(id); if (!m || m.sp == null) return ''; const a = aniImg(m.id, px), bg = sprBg(m, px); return `<span class="spr${a && SET.sprites === 'gen5ani' ? ' px' : ''}${bg[1] ? ' cut' : ''}" role="img" aria-label="${esc(m.es)}" style="width:${px}px;height:${px}px;${bg[0]}">${bg[1]}${a}</span>`; };
 const tyChip = t => `<span class="pill ty" style="background:${TYC[t]}">${TYES[t]}</span>`;
 const abEs = a => D.abils[a] || a, mvEs = m => (D.moves[m] || {}).es || m, itEs = i => D.items[i] || i, natEs = n => D.natures[n] || n;
 const findMon = s => { const n = norm(s); return D.mons.find(m => norm(m.es) === n || norm(m.en) === n || m.id === n); };
@@ -2119,7 +2128,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v37';
+const APP_V = 'coach-vgc-v38';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
