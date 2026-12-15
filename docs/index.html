@@ -76,7 +76,7 @@ nav.solid{background:var(--red);box-shadow:0 2px 14px #0003}
 @keyframes float{50%{transform:translateY(-16px)}}
 @keyframes hop{30%{transform:translateY(-22px) scale(1.08)}60%{transform:translateY(0) scale(.96,1.04)}}
 .spr{background-image:url(sprites.webp);background-repeat:no-repeat;image-rendering:pixelated;display:block;position:relative}
-.spr>img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;object-position:center 70%;image-rendering:pixelated;opacity:0}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}
+.spr>img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;object-position:center 70%;image-rendering:pixelated;opacity:0}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}.spr>img.idle{transform-origin:50% 88%;animation:idle 1.3s steps(1,end) infinite}@keyframes idle{0%{transform:none}50%{transform:scale(1.035,.965)}}
 @media(max-width:900px){.hero .grid{grid-template-columns:1fr}.stage{height:420px;margin-top:10px}.phone{width:200px}.hero{padding-top:96px}}
 /* sections */
 section{padding:80px 0;position:relative}
@@ -414,8 +414,9 @@ fetch('data.json').then(r => r.json()).then(D => {
     let st = ''; try { st = JSON.parse(localStorage.getItem('coach-settings') || '{}').sprites || ''; } catch (e) {}
     const style = st === 'ani' ? 'ani' : 'gen5ani', A = window.SPRITES_ANI || {}, n = (A[style] || {})[id];
     if (style === 'ani') el.style.imageRendering = 'auto';
-    if (n && !reduce && st !== 'static') { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
-      im.onload = () => el.classList.add('ani-on'); im.onerror = () => { im.hidden = true; }; im.src = A.base + style + '/' + n + '.gif'; el.appendChild(im); }
+    const g = !n && style === 'gen5ani' && (A.gen5 || {})[id];   // gens 6+: still pixel sprite with a CSS idle
+    if ((n || g) && !reduce && st !== 'static') { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; if (g) im.className = 'idle';
+      im.onload = () => el.classList.add('ani-on'); im.onerror = () => { im.hidden = true; }; im.src = n ? A.base + style + '/' + n + '.gif' : A.base + 'gen5/' + g + '.png'; el.appendChild(im); }
     return el; };
   const top = Object.entries(D.sets || {}).sort((a, b) => (b[1].u || 0) - (a[1].u || 0)).map(([id]) => id).filter(id => byId[id] && byId[id].sp != null);
 
