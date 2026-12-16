@@ -60,6 +60,8 @@ async def main(scheme):
         chk(nme>=4 and nop==await pg.locator('#oppRow .slot.f').count(),f'opp speed ladder rows {nme}+{nop}')
         vs=[int(x) for x in await pg.eval_on_selector_all('#ovLadder b.v','e=>e.map(x=>x.textContent)')]; chk(vs==sorted(vs,reverse=True),'opp speed ladder sorted')
         chk('de '+str(nop) in await pg.inner_text('#ovSum'),'opp speed summary counts their six')
+        # live session panel builder exists and stays empty for a game that is not in the log (full check in live_flow.py)
+        chk(await pg.evaluate("typeof lvSessionHtml==='function' && lvSessionHtml('nope')===''"),'session panel builder')
         # damage sheet: my six x their six with best attack, KO badges, reversed view, cell opens the calc
         await pg.evaluate("document.querySelector('#dmgD').open=true"); await pg.wait_for_timeout(300)
         nr=await pg.locator('#dmgSheet tr').count(); nc=await pg.locator('#dmgSheet td[data-tocalc]').count()
