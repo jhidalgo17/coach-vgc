@@ -297,6 +297,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 @media(max-width:600px){.arena{grid-template-columns:repeat(3,1fr);row-gap:10px}.mvp h3{font-size:28px}}
 .st-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 .st-t{width:100%;border-collapse:collapse}.st-t td,.st-t th{border-bottom:1px solid var(--line);padding:4px;text-align:left;font-size:14px;vertical-align:middle}.st-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lvses{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}.lvl{list-style:none;margin:0;padding:0;display:grid;gap:2px}.lvl li{display:flex;align-items:center;gap:6px}.lvl li span{flex:1;font-size:13px}.lvo{display:flex;flex-wrap:wrap;gap:6px}.lvo span{display:inline-flex;align-items:center;gap:2px}
 .st-t tr[data-stf]{cursor:pointer}.st-t tr[data-stf]:hover{background:var(--pan)}
 .st-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:60px}.st-bar i{display:block;height:100%;background:var(--ok)}
 .st-sp{display:inline-flex;vertical-align:middle;margin-right:4px}.st-t td:first-child{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
@@ -1188,7 +1189,7 @@ function calcRun() {
 function exportSD(team) { return team.map(t => { const m = mon(t.id); const ev = SK.map((k, i) => t.sp[k] ? `${t.sp[k]} ${SKSD[i]}` : '').filter(Boolean).join(' / ');
   return `${m.en}${t.it ? ' @ ' + (D.itEn[t.it] || t.it) : ''}\nAbility: ${D.abEn[t.ab] || t.ab}\nLevel: 50\n${ev ? 'EVs: ' + ev + '\n' : ''}${t.nat ? t.nat[0].toUpperCase() + t.nat.slice(1) + ' Nature\n' : ''}${t.mv.map(x => '- ' + (D.moves[x] || {}).n).join('\n')}`; }).join('\n\n'); }
 // pokepast.es has no CORS API: a form POST to /create in a new tab returns a 303 to the new paste.
-// The claude.ai version cannot open other sites, so there the text is copied instead.
+// Sandboxed hosts cannot open other sites (window.claude present), so there the text is copied instead.
 function toPokepaste(team) {
   if (!team.length) { toast('Primero pega tu equipo'); return; }
   const txt = exportSD(team);
@@ -1905,7 +1906,7 @@ function lvEnd(st, me, op) {
   S.view = 'replays'; renderHeader(); rpPending = { gid: g.gid }; runReplay(st.log.join('\n'));
   LV.pack = lvPack({ g, log: st.log.join('\n'), me: st.names[me] || '' });
   lvInfo('Partida apuntada en tu registro y analizada en Repasar.');
-  const el = $('#lvInfo'); if (el) el.insertAdjacentHTML('beforeend', ' <button id="lvCopy" class="pri">Copiar partida</button><span class="small mut"> Para llevarla a otro dispositivo: Repasar → Repeticiones, pégala y pulsa «Analizar».</span>');
+  const el = $('#lvInfo'); if (el) el.insertAdjacentHTML('beforeend', ' <button id="lvCopy" class="pri">Copiar partida</button><span class="small mut"> Para llevarla a otro dispositivo: Repasar → Repeticiones, pégala y pulsa «Analizar».</span>' + lvSessionHtml(g.gid));
 }
 // a finished live game travels to another device by copy and paste: tag + base64 JSON
 const LV_TAG = 'COACHVGC1:';
@@ -1938,6 +1939,17 @@ function lvImport(o) {
   if (o.log) { rpPending = { gid: o.g.gid }; runReplay(o.log); }
   toast(had ? 'Esa partida ya estaba en tu registro' : 'Partida en directo añadida a tu registro');
 }
+// After each live game: this session at a glance (record, wins by lead, opponents' most brought Pokémon), from the log only.
+function lvSessionHtml(gid) {
+  const all = S.log.filter(g => g.res === 'W' || g.res === 'L'), ses = sessionsOf(all).find(x => x.games.some(g => g.gid === gid)); if (!ses) return '';
+  const G = ses.games, w = G.filter(g => g.res === 'W').length, nm = k => k.split('+').map(id => mon(id) ? mon(id).es : id).join(' + ');
+  const cnt = (keys) => { const m = new Map(); G.forEach(g => keys(g).forEach(k => { if (!k) return; const e = m.get(k) || { k, n: 0, w: 0 }; e.n++; if (g.res === 'W') e.w++; m.set(k, e); })); return [...m.values()].sort((a, b) => b.n - a.n || b.w - a.w); };
+  const L = cnt(g => [pairKey(g.lead)]).slice(0, 3), O = cnt(g => (g.oppBrought && g.oppBrought.length ? g.oppBrought : g.opp || []).filter(id => mon(id))).slice(0, 5);
+  return `<div class="lvses" id="lvSes"><h3 style="margin:0 0 6px">Esta sesión</h3><p style="margin:0 0 6px"><b>${w}-${G.length - w}</b> <span class="small mut">${G.length === 1 ? '1 partida' : G.length + ' partidas'}</span></p>`
+    + (L.length ? `<p class="small" style="margin:0 0 4px"><b>Victorias por lead</b></p><ul class="lvl">${L.map(r => `<li data-lead="${esc(r.k)}"><i class="st-sp" style="flex:none">${r.k.split('+').map(id => spr(id, 28)).join('')}</i><span>${esc(nm(r.k))}</span><b>${r.w}-${r.n - r.w}</b></li>`).join('')}</ul>` : '')
+    + (O.length ? `<p class="small" style="margin:6px 0 4px"><b>Rivales más vistos</b></p><div class="lvo">${O.map(r => `<span title="${esc(nm(r.k))}" data-seen="${esc(r.k)}">${spr(r.k, 32)}<small>×${r.n}</small></span>`).join('')}</div>` : '')
+    + `<button id="lvSesGo" data-ses="${esc(ses.k)}" style="margin-top:8px">Ver la sesión en Estadísticas</button></div>`;
+}
 function lvInfo(msg) {
   const el = $('#lvInfo'); if (!el) return;
   const st = LV.st, P = S.play;
@@ -1963,6 +1975,7 @@ function lvReceive(e) {
 }
 function lvInit() {
   if (!LV.on) return;
+  document.addEventListener('click', e => { if (e.target.id !== 'lvSesGo') return; Object.keys(ST).forEach(k => ST[k] = ''); ST.ses = e.target.dataset.ses; document.querySelector('[data-view="stats"]').click(); });
   document.addEventListener('click', e => { if (e.target.id === 'lvCopy' && LV.pack) copy(LV.pack); });
   document.addEventListener('click', e => { if (e.target.id !== 'lvStop') return; if (S.play && S.play.lv) LV.done[S.play.lv.room] = Date.now(); LV.st = null; S.play = null; save(); renderAll(); });
   const el = document.createElement('div'); el.className = 'sync live'; el.id = 'lvInfo'; $('#sync').after(el);
@@ -2128,7 +2141,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v38';
+const APP_V = 'coach-vgc-v39';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;

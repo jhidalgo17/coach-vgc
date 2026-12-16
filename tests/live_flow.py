@@ -96,6 +96,13 @@ async def main(lang):
         out = await app.inner_text('#rpOut')
         chk('Derrota' in out and 'Mis consejos frente a lo que jugaste' in out, 'review shown in Repasar: ' + out[:120])
         chk('apuntada' in await app.inner_text('#lvInfo'), 'live info at the end')
+        # session panel after the game: record, wins by lead, most seen opponents, link to Stats filtered by the session
+        ses = await app.inner_text('#lvSes') if await app.locator('#lvSes').count() else ''
+        chk('Esta sesión' in ses and '0-1' in ses, 'session panel after the game: ' + ses[:80])
+        chk(await app.locator('#lvSes li[data-lead]').count() == 1 and await app.locator('#lvSes [data-seen]').count() >= 2, 'session leads and seen opponents')
+        await app.click('#lvSesGo'); await app.wait_for_timeout(300)
+        chk(await app.evaluate("document.querySelector('[data-view=\"stats\"]').getAttribute('aria-selected')") == 'true' and await app.locator('#stOut').count() == 1, 'session button opens Stats')
+        await app.evaluate("document.querySelector('[data-view=\"replays\"]').click()"); await app.wait_for_timeout(200)
         # copy the game for the private version and paste it into a fresh app (another browser storage)
         chk(await app.locator('#lvCopy').count() == 1, 'copy-for-private button after the game')
         await app.click('#lvCopy'); await app.wait_for_timeout(200); pack = await app.evaluate('navigator.clipboard.readText()')
