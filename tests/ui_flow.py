@@ -138,6 +138,17 @@ async def main(scheme):
         await pg.click('[data-pstart]'); await pg.locator('[data-pslot^="op:0:"]').nth(2).click(); await pg.click('[data-pend]'); await pg.click('[data-pres="W"]'); await pg.wait_for_timeout(200)
         await pg.click('#cur [data-play]'); await pg.wait_for_timeout(150); chk('Bo3 P2' in await pg.inner_text('#playStep'),'bo3 advanced to P2'); await pg.click('#playClose')
         log=await pg.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2')).log"); chk(log[-1]['oppBrought'],'bo3 opp brought logged')
+        # Bo3 notes per game: typed note is saved, one-tap lead line, and game 2 shows the notes of game 1
+        for n in range(2):
+            for _ in range(3):
+                mb=pg.locator('#games .g').first.locator('.mini button').nth(n)
+                if 'l' in ((await mb.get_attribute('class')) or '').split(): break
+                await mb.click(); await pg.wait_for_timeout(80)
+        await pg.fill('[data-gnote="0"]','guarda Espacio Raro detrás'); await pg.wait_for_timeout(100)
+        await pg.click('[data-gnadd="0"]'); await pg.wait_for_timeout(150)
+        gn=await pg.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2')).games[0].note")
+        chk(gn.startswith('guarda Espacio Raro detrás. Abrió con ') and await pg.locator('[data-gnadd="0"]').count()==0,f'bo3 note saved with lead line {gn}')
+        chk('guarda Espacio Raro detrás' in await pg.inner_text('#bo3tips'),'bo3 notes of game 1 shown for game 2')
         await pg.click('#newSet'); await pg.click('[data-fmt="bo1"]')
         await pg.screenshot(path=out+f'prev_{scheme}.png', full_page=True)
         # replays showdown

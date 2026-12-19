@@ -18,7 +18,7 @@ Cada mejora se publica solo si pasan las pruebas automáticas (`tests/ui_flow.py
 - [x] Temporizador de la vista previa con vibración a los 30 y 10 segundos.
 - [x] En directo desde Showdown: script (Tampermonkey) que lee la partida y rellena el ayudante turno a turno; al acabar va al registro, analizada.
 - [x] En directo: panel con estadísticas de la sesión (victorias por lead, rivales más vistos) al terminar cada partida.
-- [ ] Notas por rival en Bo3 entre partidas («abrió con…», «guarda Espacio Raro detrás»), visibles al empezar la partida siguiente.
+- [x] Notas por rival en Bo3 entre partidas («abrió con…», «guarda Espacio Raro detrás»), visibles al empezar la partida siguiente.
 
 ## Prioridad media: preparar y aprender
 - [ ] Registro por arquetipo: % de victorias contra lluvia, sol, Espacio Raro, Viento Afín… y qué lead te funciona contra cada uno.
