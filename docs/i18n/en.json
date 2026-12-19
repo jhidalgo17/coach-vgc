@@ -104,6 +104,7 @@
 "Causa": "Cause",
 "Copiar Showdown": "Copy Showdown",
 "Copiar ficha": "Copy sheet",
+"Notas: abrió con…, guarda Espacio Raro detrás…": "Notes: led with…, keeps Trick Room in the back…",
 "Esta sesión": "This session",
 "Victorias por lead": "Wins by lead",
 "Rivales más vistos": "Most seen opponents",
@@ -1470,6 +1471,22 @@
 [
 "{0#} KO de un golpe y {1#} de dos, de {2#} cruces.",
 "{0} one-hit KOs and {1} two-hit KOs, out of {2} matchups."
+],
+[
+"Notas de la partida {0#}",
+"Game {0} notes"
+],
+[
+"Tus notas de la partida {0#}:",
+"Your notes from game {0}:"
+],
+[
+"Abrió con {0}",
+"Led with {0}"
+],
+[
+"+ Abrió con {0}",
+"+ Led with {0}"
 ],
 [
 "adelanta a {0#} de {1#}",

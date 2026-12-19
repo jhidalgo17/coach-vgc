@@ -145,7 +145,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .c.on{outline:3px solid var(--red);outline-offset:-3px}
 .rules{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
 .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.g{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}.g.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.g{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}.g textarea{width:100%;min-width:0;font-size:13px;resize:vertical}.g.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .g .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .g .mini button{all:unset;cursor:pointer;border-radius:8px;display:flex;justify-content:center;padding:2px;border:2px solid transparent}
 .band.top h1,#sub{padding-right:104px}.lang{position:absolute;z-index:3;top:12px;right:0;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:600 12px/1 inherit;cursor:pointer;opacity:.85}.lang:hover{opacity:1;background:rgba(255,255,255,.12)}.lang svg{width:14px;height:14px}.lang.cog{right:58px;padding:4px 6px}
@@ -611,12 +611,16 @@ function renderRules() {
   rule('<b>¿Dudas quién es más rápido?</b> Compruébalo con una jugada segura antes de comprometerte.');
   $('#alerts').innerHTML = A.join('') || '<span class="mut small">Nada especial detectado.</span>'; $('#rules').innerHTML = R.join('');
 }
+// Bo3 notes: one free note per game (kept with the set), with a one-tap line for the lead you marked
+function bo3LeadNote(g) { return (I18N.lang === 'en' ? 'Led with ' : 'Abrió con ') + g.lead.map(id => I18N.lang === 'en' ? mon(id).en : mon(id).es).join(' + '); }   // goes into the user's own text, so already in their language
 function renderBo3() {
   if (S.fmt !== 'bo3') return;
   const W = S.games.filter(g => g.res === 'W').length, L = S.games.filter(g => g.res === 'L').length;
   $('#games').innerHTML = S.games.map((g, k) => `<div class="g${S.game === k ? ' on' : ''}"><div class="lbl"><b>Partida ${k+1}</b><span class="small">${g.res === 'W' ? '✔ Victoria' : g.res === 'L' ? '✘ Derrota' : (S.game === k ? 'En juego' : '')}</span></div>
     <div class="mini">${S.opp.map(o => { const st = g.lead.includes(o.id) ? 'l' : g.brought.includes(o.id) ? 'b' : ''; return `<button class="${st}" data-g="${k}" data-gid="${o.id}" aria-label="${esc(mon(o.id).es)}: ${st === 'l' ? 'abrió' : st === 'b' ? 'lo trajo' : 'no marcado'}">${spr(o.id, 34)}</button>`; }).join('')}</div>
-    ${g.plan ? `<div class="small">Llevaste: ${g.plan.map(id => spr(id, 26)).join('')}</div>` : ''}<button data-gsel="${k}">${S.game === k ? 'Partida actual' : 'Ir a esta partida'}</button></div>`).join('');
+    ${g.plan ? `<div class="small">Llevaste: ${g.plan.map(id => spr(id, 26)).join('')}</div>` : ''}
+    <textarea data-gnote="${k}" rows="3" maxlength="500" aria-label="Notas de la partida ${k+1}" placeholder="Notas: abrió con…, guarda Espacio Raro detrás…">${esc(g.note || '')}</textarea>
+    ${g.lead.length === 2 && !(g.note || '').includes(bo3LeadNote(g)) ? `<button class="small" data-gnadd="${k}">+ ${esc(bo3LeadNote(g))}</button>` : ''}<button data-gsel="${k}">${S.game === k ? 'Partida actual' : 'Ir a esta partida'}</button></div>`).join('');
   const T = []; const g0 = S.games.slice(0, S.game).filter(g => g.res);
   if (W === 2 || L === 2) T.push(`<li class="alert"><b>Serie ${W === 2 ? 'ganada' : 'perdida'} ${W}-${L}.</b> Apunta 3 líneas antes de la siguiente.</li>`);
   else if (g0.length) { const last = g0[g0.length - 1];
@@ -624,6 +628,7 @@ function renderBo3() {
     const seen = new Set(g0.flatMap(g => g.brought)); if (seen.size) T.push(`<li class="alert"><b>Ya han traído:</b> ${[...seen].map(id => esc(mon(id).es)).join(', ')}. Pesan más, pero pueden traer los seis.</li>`);
     const leads = g0.map(g => g.lead.slice().sort().join()).filter(Boolean); if (leads.length >= 2 && leads.every(l => l === leads[0])) T.push('<li class="alert"><b>Abre siempre igual:</b> prepara la respuesta directa a esa lead.</li>'); }
   else T.push('<li class="alert"><b>Partida 1:</b> juega tu plan más sólido y apunta qué trae y con qué abre.</li>');
+  S.games.slice(0, S.game).forEach((g, k) => { if ((g.note || '').trim()) T.push(`<li class="alert"><b>Tus notas de la partida ${k + 1}:</b> ${esc(g.note.trim())}</li>`); });
   $('#bo3tips').innerHTML = T.join('');
 }
 const curNew = () => ({ brought:[], lead:[], oB:[], oL:[], note:'', start:null });
@@ -2082,6 +2087,8 @@ function bind() {
   $('#expSD').onclick = () => copy(exportSD(S.team)); $('#expFicha').onclick = () => copy(exportCH(S.team)); $('#expPaste').onclick = () => toPokepaste(S.team); $('#myCode').onclick = () => S.code ? copy(S.code) : null;
   $('#doPaste').onclick = async () => { let txt = $('#paste').value; try { txt = await pasteText(txt); } catch (err) { $('#pasteMsg').textContent = err.message; return; } const r = parsePaste(txt); if (r.team.length === 6) { S.team = r.team; S.calc = null; renderTeam(); renderPreview(); save(); $('#pasteMsg').textContent = 'Equipo importado.'; } else $('#pasteMsg').textContent = `Necesito 6 Pokémon legales; he leído ${r.team.length}${r.errs.length ? '. No reconozco: ' + r.errs.join(', ') : ''}.`; };
   $('#newSet').onclick = () => { S.games = newGames(); S.game = 0; S.chosen = null; renderPreview(); save(); };
+  document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.gnote; if (k == null || !S.games[+k]) return; S.games[+k].note = e.target.value.slice(0, 500); save(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-gnadd]'); if (!b) return; const g = S.games[+b.dataset.gnadd]; if (!g) return; g.note = ((g.note || '').trim() ? g.note.trim() + '. ' : '') + bo3LeadNote(g) + '.'; save(); renderBo3(); });
   $('#wipe').onclick = () => { if (S.log.length && !S.wipeArm) { S.wipeArm = true; $('#wipe').textContent = 'Pulsa otra vez: borra el registro'; setTimeout(() => { S.wipeArm = false; $('#wipe').textContent = 'Borrar'; }, 3000); return; }
     const old = S.log; S.log = []; S.wipeArm = false; $('#wipe').textContent = 'Borrar'; renderLog(); save();
     if (DB && UID) old.forEach(async g => { try { await DB.doc(`data/users/${UID}/state`).collection('games').doc(g.gid).delete(); } catch (e) {} }); };
@@ -2141,7 +2148,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v39';
+const APP_V = 'coach-vgc-v40';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
