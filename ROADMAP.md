@@ -21,7 +21,7 @@ Cada mejora se publica solo si pasan las pruebas automáticas (`tests/ui_flow.py
 - [x] Notas por rival en Bo3 entre partidas («abrió con…», «guarda Espacio Raro detrás»), visibles al empezar la partida siguiente.
 
 ## Prioridad media: preparar y aprender
-- [ ] Registro por arquetipo: % de victorias contra lluvia, sol, Espacio Raro, Viento Afín… y qué lead te funciona contra cada uno.
+- [x] Registro por arquetipo: % de victorias contra lluvia, sol, Espacio Raro, Viento Afín… y qué lead te funciona contra cada uno.
 - [ ] Repasos de partidas con turnos clave marcados en una línea de tiempo.
 - [ ] Repartos de puntos con objetivos («aguanta Puño Fuego de Incineroar», «supera a Garchomp neutral») calculados por la calculadora.
 - [x] Exportar tu equipo a pokepast.es con un toque (botón «Subir a pokepast.es» en Mi equipo).
