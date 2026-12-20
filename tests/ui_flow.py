@@ -62,6 +62,8 @@ async def main(scheme):
         chk('de '+str(nop) in await pg.inner_text('#ovSum'),'opp speed summary counts their six')
         # live session panel builder exists and stays empty for a game that is not in the log (full check in live_flow.py)
         chk(await pg.evaluate("typeof lvSessionHtml==='function' && lvSessionHtml('nope')===''"),'session panel builder')
+        # opponent archetypes for Stats: weather by (Mega) ability, Trick Room / Tailwind by 25 %+ usage
+        chk(await pg.evaluate("archOf(['politoed','farigiraf','whimsicott','charizard']).join()")=='rain,sun,tr,tw','opponent archetypes')
         # damage sheet: my six x their six with best attack, KO badges, reversed view, cell opens the calc
         await pg.evaluate("document.querySelector('#dmgD').open=true"); await pg.wait_for_timeout(300)
         nr=await pg.locator('#dmgSheet tr').count(); nc=await pg.locator('#dmgSheet td[data-tocalc]').count()
@@ -144,10 +146,10 @@ async def main(scheme):
                 mb=pg.locator('#games .g').first.locator('.mini button').nth(n)
                 if 'l' in ((await mb.get_attribute('class')) or '').split(): break
                 await mb.click(); await pg.wait_for_timeout(80)
-        await pg.fill('[data-gnote="0"]','guarda Espacio Raro detrás'); await pg.wait_for_timeout(100)
-        await pg.click('[data-gnadd="0"]'); await pg.wait_for_timeout(150)
+        await pg.fill('[data-bnote="0"]','guarda Espacio Raro detrás'); await pg.wait_for_timeout(100)
+        await pg.click('[data-bnadd="0"]'); await pg.wait_for_timeout(150)
         gn=await pg.evaluate("JSON.parse(localStorage.getItem('vgc-coach-md-v2')).games[0].note")
-        chk(gn.startswith('guarda Espacio Raro detrás. Abrió con ') and await pg.locator('[data-gnadd="0"]').count()==0,f'bo3 note saved with lead line {gn}')
+        chk(gn.startswith('guarda Espacio Raro detrás. Abrió con ') and await pg.locator('[data-bnadd="0"]').count()==0,f'bo3 note saved with lead line {gn}')
         chk('guarda Espacio Raro detrás' in await pg.inner_text('#bo3tips'),'bo3 notes of game 1 shown for game 2')
         await pg.click('#newSet'); await pg.click('[data-fmt="bo1"]')
         await pg.screenshot(path=out+f'prev_{scheme}.png', full_page=True)

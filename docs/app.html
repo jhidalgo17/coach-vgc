@@ -619,8 +619,8 @@ function renderBo3() {
   $('#games').innerHTML = S.games.map((g, k) => `<div class="g${S.game === k ? ' on' : ''}"><div class="lbl"><b>Partida ${k+1}</b><span class="small">${g.res === 'W' ? '✔ Victoria' : g.res === 'L' ? '✘ Derrota' : (S.game === k ? 'En juego' : '')}</span></div>
     <div class="mini">${S.opp.map(o => { const st = g.lead.includes(o.id) ? 'l' : g.brought.includes(o.id) ? 'b' : ''; return `<button class="${st}" data-g="${k}" data-gid="${o.id}" aria-label="${esc(mon(o.id).es)}: ${st === 'l' ? 'abrió' : st === 'b' ? 'lo trajo' : 'no marcado'}">${spr(o.id, 34)}</button>`; }).join('')}</div>
     ${g.plan ? `<div class="small">Llevaste: ${g.plan.map(id => spr(id, 26)).join('')}</div>` : ''}
-    <textarea data-gnote="${k}" rows="3" maxlength="500" aria-label="Notas de la partida ${k+1}" placeholder="Notas: abrió con…, guarda Espacio Raro detrás…">${esc(g.note || '')}</textarea>
-    ${g.lead.length === 2 && !(g.note || '').includes(bo3LeadNote(g)) ? `<button class="small" data-gnadd="${k}">+ ${esc(bo3LeadNote(g))}</button>` : ''}<button data-gsel="${k}">${S.game === k ? 'Partida actual' : 'Ir a esta partida'}</button></div>`).join('');
+    <textarea data-bnote="${k}" rows="3" maxlength="500" aria-label="Notas de la partida ${k+1}" placeholder="Notas: abrió con…, guarda Espacio Raro detrás…">${esc(g.note || '')}</textarea>
+    ${g.lead.length === 2 && !(g.note || '').includes(bo3LeadNote(g)) ? `<button class="small" data-bnadd="${k}">+ ${esc(bo3LeadNote(g))}</button>` : ''}<button data-gsel="${k}">${S.game === k ? 'Partida actual' : 'Ir a esta partida'}</button></div>`).join('');
   const T = []; const g0 = S.games.slice(0, S.game).filter(g => g.res);
   if (W === 2 || L === 2) T.push(`<li class="alert"><b>Serie ${W === 2 ? 'ganada' : 'perdida'} ${W}-${L}.</b> Apunta 3 líneas antes de la siguiente.</li>`);
   else if (g0.length) { const last = g0[g0.length - 1];
@@ -1394,7 +1394,7 @@ function sessionsOf(games) {
   return out;
 }
 /* ---------- stats (dashboard) ---------- */
-const ST = { res:'', lead:'', opp:'', elo:'', fmt:'', ots:'', team:'', ses:'' };
+const ST = { res:'', lead:'', opp:'', elo:'', fmt:'', ots:'', team:'', ses:'', arch:'' };
 const sixOf = g => (g.mine || []).slice().sort().join('+');
 const pairKey = a => (a || []).slice(0, 2).slice().sort().join('+');
 const gOts = g => g.ots != null ? g.ots : g.fmt === 'bo3' && g.mode === 'showdown';
@@ -1408,6 +1408,15 @@ function bo3Sets(games) {
     cur.last = g.ts || 0; if (g.res === 'W') cur.w++; else if (g.res === 'L') cur.l++; if (g.rival) cur.rival = g.rival; });
   return sets;
 }
+// Opponent archetypes from their six, using each Pokémon's most used set (ability, or Mega ability; moves used by 25 %+)
+const ARCH = [['rain','Lluvia'],['sun','Sol'],['sand','Arena'],['snow','Nieve'],['tr','Espacio Raro'],['tw','Viento Afín']];
+function archOf(ids) {
+  const W = { Rain:'rain', Sun:'sun', Sand:'sand', Snow:'snow' }, out = new Set();
+  (ids || []).forEach(id => { const st = D.sets[id]; if (!st) return; const mg = st.mega ? megaById(st.mega) : null;
+    const ab = mg ? mg.ab[0] : st.ab && st.ab[0]; if (WEATHER_AB[ab]) out.add(W[WEATHER_AB[ab]]);
+    (st.mv || []).forEach(([m, p]) => { if (p >= 25 && m === 'trickroom') out.add('tr'); if (p >= 25 && m === 'tailwind') out.add('tw'); }); });
+  return ARCH.map(([k]) => k).filter(k => out.has(k));
+}
 function renderStats() {
   const WL = I18N.lang === 'en' ? ['W', 'L'] : ['V', 'D'];
   const all = S.log.filter(g => g.res === 'W' || g.res === 'L');
@@ -1417,12 +1426,12 @@ function renderStats() {
   const SES = sessionsOf(all), sesOf = new Map(); SES.forEach(x => x.games.forEach(g => sesOf.set(g.gid, x.k)));
   const teams = [...new Set(all.map(sixOf).filter(Boolean))], sesLbl = x => `${x.games[0].date || ''} · ${x.games.length === 1 ? '1 partida' : x.games.length + ' partidas'}`;
   $('#stF').innerHTML = sel('res', 'Resultado', [['W', 'Victorias'], ['L', 'Derrotas']]) + sel('fmt', 'Formato', [['bo1', 'Bo1'], ['bo3', 'Bo3']]) + sel('ots', 'Hojas', [['1', 'Abiertas (OTS)'], ['0', 'Cerradas (CTS)']])
-    + sel('lead', 'Tu lead', leads.map(k => [k, pairNm(k)])) + sel('opp', 'Pokémon rival', opps.map(id => [id, mon(id).es]))
+    + sel('lead', 'Tu lead', leads.map(k => [k, pairNm(k)])) + sel('opp', 'Pokémon rival', opps.map(id => [id, mon(id).es])) + sel('arch', 'Arquetipo rival', ARCH)
     + (teams.length > 1 ? sel('team', 'Tu equipo', teams.map(k => [k, pairNm(k).replace(/ \+ /g, ', ')])) : '') + (SES.length > 1 ? sel('ses', 'Sesión', SES.slice(-20).reverse().map(x => [x.k, sesLbl(x)])) : '')
     + `<label>ELO mínimo<input data-stk="elo" type="number" inputmode="numeric" min="0" step="50" value="${esc(ST.elo)}" placeholder="—"></label>${Object.values(ST).some(Boolean) ? '<button id="stClear">Quitar filtros</button>' : ''}`;
   { const d = $('#stFD'); if (!d.dataset.init) { d.dataset.init = 1; d.open = innerWidth > 600; } if (Object.values(ST).some(Boolean)) d.open = true; }   // phones: filters folded so your numbers come first
   const G = all.filter(g => (!ST.res || g.res === ST.res) && (!ST.fmt || g.fmt === ST.fmt) && (!ST.ots || String(+gOts(g)) === ST.ots) && (!ST.lead || pairKey(g.lead) === ST.lead)
-    && (!ST.opp || (g.opp || []).includes(ST.opp)) && (!ST.elo || (g.elo || 0) >= +ST.elo) && (!ST.team || sixOf(g) === ST.team) && (!ST.ses || sesOf.get(g.gid) === ST.ses));
+    && (!ST.opp || (g.opp || []).includes(ST.opp)) && (!ST.elo || (g.elo || 0) >= +ST.elo) && (!ST.team || sixOf(g) === ST.team) && (!ST.ses || sesOf.get(g.gid) === ST.ses) && (!ST.arch || archOf(g.opp).includes(ST.arch)));
   if (!G.length) { $('#stOut').innerHTML = `<div class="empty">${all.length ? 'Ninguna partida con estos filtros.' : 'Aún no hay partidas en tu registro. Juega con el script de Showdown, guarda repeticiones o apunta tus partidas, y aquí verás tus números.'}</div>`; return; }
   const pc = (w, n) => n ? Math.round(100 * w / n) + ' %' : '—', wr = a => ({ n: a.length, w: a.filter(g => g.res === 'W').length });
   const t = wr(G), o = wr(G.filter(gOts)), c = wr(G.filter(g => !gOts(g)));
@@ -1450,11 +1459,16 @@ function renderStats() {
   const bestL = group(g => pairKey(g.lead)).filter(r => r.n >= 3).sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 3).map(r => Object.assign(r, { html: sprs(r.k.split('+')) + ' <span class="small">' + esc(pairNm(r.k)) + '</span>' }));
   const M = group(g => g.oppBrought && g.oppBrought.length ? g.oppBrought : g.opp, true).filter(r => r.n >= 2).map(r => Object.assign(r, { html: sprs([r.k]) + ' <span class="small">' + esc(mon(r.k).es) + '</span>' }));
   const good = M.slice().sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 6), bad = M.slice().sort((a, b) => a.w / a.n - b.w / b.n || b.n - a.n).slice(0, 6);
+  const AR = group(g => archOf(g.opp), true).sort((a, b) => b.n - a.n).map(r => { const lab = ARCH.find(x => x[0] === r.k)[1];
+    const bl = (() => { const m = new Map(); G.filter(g => archOf(g.opp).includes(r.k)).forEach(g => { const k = pairKey(g.lead); if (!k) return; const e = m.get(k) || { k, n: 0, w: 0 }; e.n++; if (g.res === 'W') e.w++; m.set(k, e); });
+      return [...m.values()].filter(e => e.n >= 2).sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n)[0]; })();
+    return Object.assign(r, { html: `<span class="small"><b>${esc(lab)}</b></span>` + (bl ? ` <span class="small mut" title="${esc(pairNm(bl.k))}: ${bl.w}-${bl.n - bl.w}">· lead ${sprs(bl.k.split('+'))}${bl.w}-${bl.n - bl.w}</span>` : '') }); });
   const R = group(g => g.rival).sort((a, b) => b.n - a.n).slice(0, 8).map(r => Object.assign(r, { html: esc(r.k) }));
   const F = group(g => (g.plan || []).slice().sort().join('+')).filter(r => r.k).sort((a, b) => b.n - a.n).slice(0, 5).map(r => Object.assign(r, { html: sprs(r.k.split('+')) }));
   const TM = teams.length > 1 || ST.team ? group(sixOf).sort((a, b) => b.n - a.n).slice(0, 8).map(r => Object.assign(r, { html: sprs(r.k.split('+')) })) : [];
   h += `<div class="st-g">${table('Tus leads más jugados', L, 'lead')}${table('Tus leads que mejor funcionan', bestL, 'lead', 'Con 3 partidas o más.')}`
     + table('Matchups buenos', good, 'opp', 'Pokémon rivales que trajeron a la partida (2 partidas o más).') + table('Matchups malos', bad, 'opp', 'Los que más te cuestan: prepara un plan contra ellos.')
+    + table('Contra cada arquetipo', AR, 'arch', 'Según los sets más usados de sus seis (clima por habilidad; Espacio Raro y Viento Afín si al menos un 25 % los lleva). Al lado, el lead que mejor te va contra él (2 partidas o más).')
     + table('Rivales que más te encuentras', R, '') + table('Tus cuatro más usados', F, '') + table('Tus equipos', TM, 'team', 'Cada seis distinto que has usado; pulsa para ver solo ese.') + `</div>`;
   // sessions: blocks of games less than 2 hours apart
   const SG = sessionsOf(G);
@@ -2087,8 +2101,8 @@ function bind() {
   $('#expSD').onclick = () => copy(exportSD(S.team)); $('#expFicha').onclick = () => copy(exportCH(S.team)); $('#expPaste').onclick = () => toPokepaste(S.team); $('#myCode').onclick = () => S.code ? copy(S.code) : null;
   $('#doPaste').onclick = async () => { let txt = $('#paste').value; try { txt = await pasteText(txt); } catch (err) { $('#pasteMsg').textContent = err.message; return; } const r = parsePaste(txt); if (r.team.length === 6) { S.team = r.team; S.calc = null; renderTeam(); renderPreview(); save(); $('#pasteMsg').textContent = 'Equipo importado.'; } else $('#pasteMsg').textContent = `Necesito 6 Pokémon legales; he leído ${r.team.length}${r.errs.length ? '. No reconozco: ' + r.errs.join(', ') : ''}.`; };
   $('#newSet').onclick = () => { S.games = newGames(); S.game = 0; S.chosen = null; renderPreview(); save(); };
-  document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.gnote; if (k == null || !S.games[+k]) return; S.games[+k].note = e.target.value.slice(0, 500); save(); });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-gnadd]'); if (!b) return; const g = S.games[+b.dataset.gnadd]; if (!g) return; g.note = ((g.note || '').trim() ? g.note.trim() + '. ' : '') + bo3LeadNote(g) + '.'; save(); renderBo3(); });
+  document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.bnote; if (k == null || !S.games[+k]) return; S.games[+k].note = e.target.value.slice(0, 500); save(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-bnadd]'); if (!b) return; const g = S.games[+b.dataset.bnadd]; if (!g) return; g.note = ((g.note || '').trim() ? g.note.trim() + '. ' : '') + bo3LeadNote(g) + '.'; save(); renderBo3(); });
   $('#wipe').onclick = () => { if (S.log.length && !S.wipeArm) { S.wipeArm = true; $('#wipe').textContent = 'Pulsa otra vez: borra el registro'; setTimeout(() => { S.wipeArm = false; $('#wipe').textContent = 'Borrar'; }, 3000); return; }
     const old = S.log; S.log = []; S.wipeArm = false; $('#wipe').textContent = 'Borrar'; renderLog(); save();
     if (DB && UID) old.forEach(async g => { try { await DB.doc(`data/users/${UID}/state`).collection('games').doc(g.gid).delete(); } catch (e) {} }); };
@@ -2148,7 +2162,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v40';
+const APP_V = 'coach-vgc-v41';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
