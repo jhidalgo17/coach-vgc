@@ -32,6 +32,10 @@ jobs:
         run: python scripts/update_base.py ${{ inputs.rebuild && '--force' || '' }}
       - name: Uso y equipos (Limitless)
         run: python scripts/update_meta.py
+      - name: Resumen del meta y benchmarks para Claude (JSON pequeños, sin gastar uso)
+        run: |
+          python scripts/meta_resumen.py
+          node scripts/benchmarks.js
       - name: Sprites animados (Showdown)
         run: python scripts/anim_sprites.py || echo "Sin cambios en los sprites animados"
       - name: Guardar cambios
