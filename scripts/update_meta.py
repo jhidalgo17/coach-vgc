@@ -199,6 +199,10 @@ def run(fixtures=None, today=None):
         det = get(f"/tournaments/{t['id']}/details", fixtures)
         fmt, note = mode_of(det)
         used_tours.append(t)
+        # Limitless writes "floette" for Floette Eternal, the only Floette in Champions
+        for m in (m for p in st for m in p.get('decklist') or []):
+            if norm(m.get('id')) == 'floette':
+                m['id'] = 'floetteeternal'
         for p in st:
             team = p.get('decklist') or []
             ids = [norm(m.get('id')) for m in team]

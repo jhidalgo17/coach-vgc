@@ -18,7 +18,7 @@ async def shoot(lang):
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme='dark')
-        await ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='.toast{display:none!important}';document.head.appendChild(s)})"); await ctx.add_init_script(f"localStorage.setItem('coach-lang','{lang}')"); pg = await ctx.new_page()
+        await ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='.toast{display:none!important}';document.head.appendChild(s)})"); await ctx.add_init_script(f"localStorage.setItem('coach-lang','{lang}');localStorage.setItem('coach-welcome','1')"); pg = await ctx.new_page()
         async def go(v): await pg.evaluate('v => document.querySelector(`[data-view="${v}"]`).click()', v)
         async def el(sel, path, max_h=None, pad=14):
             await pg.add_style_tag(content='nav.tabs{display:none!important}')
