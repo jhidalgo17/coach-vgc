@@ -29,7 +29,11 @@ const zard = mon('Charizard', [78, 84, 78, 109, 85, 100], ['Fire', 'Flying'], { 
 const prim = mon('Primarina', [80, 74, 74, 126, 116, 60], ['Water', 'Fairy'], { nature: 'modest', sp: { hp: 32, spa: 32 } });
 const eq4 = { name: 'Earthquake', bp: 100, type: 'Ground', cat: 'Physical' }, claw = { name: 'Dragon Claw', bp: 80, type: 'Dragon', cat: 'Physical' };
 const heat = { name: 'Heat Wave', bp: 95, type: 'Fire', cat: 'Special' }, moon = { name: 'Moonblast', bp: 95, type: 'Fairy', cat: 'Special' };
+const raiY = mon('Raichu', [60, 100, 55, 160, 80, 130], ['Electric'], { nature: 'timid', sp: { hp: 2, spa: 32, spe: 32 } });
+const peli = mon('Pelipper', [60, 50, 100, 95, 70, 65], ['Water', 'Flying'], { nature: 'modest', sp: { hp: 2, spa: 32, spe: 32 } });
+const zap = { name: 'Zap Cannon', bp: 120, type: 'Electric', cat: 'Special' };
 const cases = [
+  ['Mega Raichu Y Zap Cannon into Pelipper (4x: over 500% is right)', raiY, peli, zap, {}, formula(120, 212, 90, { stab: true, eff: 4 })],
   ['Earthquake into Incineroar (STAB, super effective, spread)', chomp, incin, eq4, { spread: true }, formula(100, 182, 127, { spread: true, stab: true, eff: 2 })],
   ['Earthquake, single target', chomp, incin, eq4, { spread: false }, formula(100, 182, 127, { stab: true, eff: 2 })],
   ['Dragon Claw into Incineroar (neutral)', chomp, incin, claw, {}, formula(80, 182, 127, { stab: true })],
