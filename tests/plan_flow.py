@@ -87,5 +87,6 @@ async def main(lang):
         await b.close()
     chk(not errs, f'errors {errs}')
 
-asyncio.run(main('es')); asyncio.run(main('en'))
-print('ISSUES', len(issues)); sys.exit(1 if issues else 0)
+if __name__ == '__main__':
+    asyncio.run(main('es')); asyncio.run(main('en'))
+    print('ISSUES', len(issues)); sys.exit(1 if issues else 0)
