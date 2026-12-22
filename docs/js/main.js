@@ -149,7 +149,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v44';
+const APP_V = 'coach-vgc-v45';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;

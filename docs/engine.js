@@ -114,6 +114,50 @@
   const has = (P, ids) => P.moves.some(m => ids.includes(m.id));
   const combos4 = n => { const r = []; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) for (let d = c + 1; d < n; d++) r.push([a, b, c, d]); return r; };
 
+  /* ---------- what will the opponent bring and lead? ----------
+     A small choice model fitted to real team previews with open sheets (opponents of the collected Bo3 replays;
+     refit with coach-vgc-partidas/scripts/comprobar_coach.js --fit). Features are per Pokémon plus a few pair combos. */
+  const HAS = (o, l) => +l.some(m => o.flags.has(m));
+  function predFeats(oppP, M) {
+    const I = oppP.map((o, j) => {
+      const bs = o.bs, item = o.item || '', col = M.map(r => r[j]);   // col: my six against this Pokémon (v > 0 is good for me)
+      return { id: o.id, ab: o.ab, x: [
+        HAS(o, ['fakeout']), HAS(o, ['tailwind']), HAS(o, ['trickroom']), +['drought','drizzle','sandstream','snowwarning','megasol'].includes(o.ab), +/surge$/.test(o.ab),
+        +(o.baseAb === 'intimidate'), +(o.baseAb === 'prankster'), HAS(o, ['followme','ragepowder']), HAS(o, ['icywind','electroweb','thunderwave']), HAS(o, ['partingshot','uturn','flipturn','voltswitch']),
+        +!!o.mega, (bs[5] - 80) / 50, +(bs[5] <= 60), (Math.max(bs[1], bs[3]) - 100) / 40, (bs[0] + bs[2] + bs[4] - 250) / 80,
+        +(item === 'focussash'), +(item === 'choicescarf'), +(item === 'assaultvest'), HAS(o, ['lastrespects']) + +(o.ab === 'supremeoverlord'), HAS(o, ['swordsdance','dragondance','nastyplot','calmmind','quiverdance','irondefense','shellsmash']),
+        HAS(o, ['spore','sleeppowder','yawn','hypnosis']), 0, (o.usage || 0) / 30,
+        -col.reduce((s, c) => s + c.v, 0) / col.length, -Math.min(...col.map(c => c.v)), col.filter(c => c.v >= .55).length / col.length, col.filter(c => c.v <= -.55).length / col.length,
+        col.reduce((s, c) => s + c.theirs.v, 0) / col.length, col.reduce((s, c) => s + c.mine.v, 0) / col.length ] };
+    });
+    const WX = { drought: ['chlorophyll','solarpower','protosynthesis'], drizzle: ['swiftswim'], sandstream: ['sandrush','sandforce'], snowwarning: ['slushrush'] };
+    I.forEach(a => { for (const [w, l] of Object.entries(WX)) if (l.includes(a.ab) && I.some(b => b.ab === w)) a.x[21] = 1; });
+    return I;
+  }
+  const dozo = (a, b) => a.id === 'dondozo' && b.id.startsWith('tatsugiri');
+  function pairFeats(a, b) {   // indexes: 0 Fake Out, 1 Tailwind, 2 Trick Room, 3 weather setter, 7 redirection, 10 Mega, 13 offence, 18 late game, 19 setup, 21 weather abuser
+    const x = a.x, y = b.x, or = (p, q) => +((x[p] && y[q]) || (y[p] && x[q]));
+    return x.map((v, k) => v + y[k]).concat(or(0, 1), or(0, 2), or(0, 19), or(3, 21), +(x[10] && y[10]), +(dozo(a, b) || dozo(b, a)), or(7, 19), or(7, 2), Math.max(x[13], y[13]), +(x[18] && y[18]));
+  }
+  function quadFeats(q) {
+    const c = k => q.filter(p => p.x[k]).length, d = q.some(p => p.id === 'dondozo'), t = q.some(p => p.id.startsWith('tatsugiri'));
+    return q[0].x.map((_, k) => q.reduce((s, p) => s + p.x[k], 0) / 2).concat(Math.max(0, c(10) - 1), +(c(10) > 0), +(c(3) > 0 && c(21) > 0), +(d && t), +(c(0) > 0), +(c(1) + c(2) + c(8) > 0));
+  }
+  const choose = (n, k) => { const r = []; const go = (s, a) => { if (a.length === k) return r.push(a); for (let i = s; i < n; i++) go(i + 1, a.concat(i)); }; go(0, []); return r; };
+  function softmax(cands, w) { const s = cands.map(c => c.f.reduce((t, v, i) => t + v * (w[i] || 0), 0)); const mx = Math.max(...s); const e = s.map(v => Math.exp(v - mx)); const Z = e.reduce((a, b) => a + b, 0); return cands.map((c, i) => ({ ix: c.ix, p: e[i] / Z })).sort((a, b) => b.p - a.p); }
+  const PRED = {"lead":[0.207,0.106,0.35,-0.228,0.522,0.03,0.369,-0.139,-0.091,0,0.354,0.678,-0.043,-0.48,0.026,0.18,-0.085,-0.026,-0.274,0.124,-0.236,-0.22,0.105,-0.22,-0.149,0.279,-0.012,0.155,-0.357,0.228,0.017,0.948,0.263,-0.39,-0.023,0.291,0.196,0.351,0],"four":[0.214,0.319,-0.015,0.314,0.101,0.051,-0.166,0.129,-0.217,-0.019,0.108,0.063,0.022,-0.358,0.163,0.359,-0.173,0.118,0.019,-0.048,0.001,-0.113,0.156,-0.523,-0.49,0.368,-0.067,0.461,-0.334,-0.759,0.976,0.32,0.233,0.091,0.17]};   // fitted
+  // oppP: opponent profiles (with flags, item, baseAb, usage); M: matchup(mine, theirs) matrix
+  function predict(oppP, M) {
+    if (oppP.length < 2) return null;
+    const I = predFeats(oppP, M), n = I.length;
+    const leads = softmax(choose(n, 2).map(ix => ({ ix, f: pairFeats(I[ix[0]], I[ix[1]]) })), PRED.lead);
+    const fours = n > 4 ? softmax(choose(n, 4).map(ix => ({ ix, f: quadFeats(ix.map(i => I[i])) })), PRED.four) : [{ ix: I.map((_, i) => i), p: 1 }];
+    const bring = I.map((_, i) => fours.reduce((s, q) => s + (q.ix.includes(i) ? q.p : 0), 0));
+    const lead = I.map((_, i) => leads.reduce((s, q) => s + (q.ix.includes(i) ? q.p : 0), 0));
+    return { leads, fours, bring, lead };
+  }
+
+  const OHKO = 2.2;   // a matchup hit this strong usually takes the target out, or close
   function analyse(D, my, opp, opts) {
     opts = opts || {};
     ensureStab(D);
@@ -122,11 +166,15 @@
     const ctx0 = { psychic: any('psychicsurge'), grassy: any('grassysurge'), weather: null, trickroom: false };
     const oppWeather = any('drizzle') ? 'rain' : any('sandstream') ? 'sand' : any('snowwarning') ? 'snow' : any('drought') ? 'sun' : null;
     const myP = my.map(s => profile(D, s.id, { item: s.it, ab: s.ab, moves: s.mv, spe: s.spe, sp: s.sp, nat: s.nat }));
-    const oppP = opp.map(o => { const mg = o.mega ? D.megas.find(m => m.id === o.mega) : null; const mon = D.mons.find(m => m.id === o.id); const abl = [...o.flags].find(x => (mg ? mg.ab : mon.ab).includes(x)); const p = profile(D, o.id, { item: mg ? mg.item : '', ab: abl, moves: o.moves || oppMoves(D, o.id, !!o.mega) }); p.flags = o.flags; return p; });
-    const w = opp.map(o => o.w ?? 1);
+    const oppP = opp.map(o => { const mg = o.mega ? D.megas.find(m => m.id === o.mega) : null; const mon = D.mons.find(m => m.id === o.id); const abl = [...o.flags].find(x => (mg ? mg.ab : mon.ab).includes(x)); const p = profile(D, o.id, { item: mg ? mg.item : '', ab: abl, moves: o.moves || oppMoves(D, o.id, !!o.mega) }); p.flags = o.flags; const set = D.sets[o.id];
+      p.item = mg ? mg.item : (o.item ?? (set && set.it ? set.it[0] : '')); p.baseAb = o.baseAb || (mg ? (set && set.ab ? set.ab[0] : mon.ab[0]) : p.ab); p.usage = (set && set.u) || 0; return p; });
     // matrix (no weather, no TR) + TR variant
     const M = myP.map(m => oppP.map(o => matchup(m, o, ctx0)));
     const MT = myP.map(m => oppP.map(o => matchup(m, o, Object.assign({}, ctx0, { trickroom: true }))));
+    // who they are likely to bring weighs more; the six weights still add up like before
+    const pred = opts.noPred ? null : predict(oppP, M);
+    let w = opp.map((o, j) => (o.w ?? 1) * (pred ? 0.4 + 0.9 * pred.bring[j] : 1));
+    if (pred) { const k = opp.reduce((s, o) => s + (o.w ?? 1), 0) / w.reduce((a, b) => a + b, 0); w = w.map(v => v * k); }
     const trSetters = oppP.filter(o => o.flags.has('trickroom')).length;
     const twSetters = oppP.filter(o => o.flags.has('tailwind')).length;
     const intim = oppP.filter(o => o.flags.has('intimidate')).length;
@@ -162,6 +210,17 @@
         const LP = L.map(i => myP[i]);
         let ls = 0; const lw = [];
         oppP.forEach((o, j) => { ls += w[j] * Math.max(cell(L[0], j), cell(L[1], j)) / oppP.length; });
+        if (pred) {   // half of the lead score: how this pair does against the pairs they are likely to open with
+          let vs = 0; const danger = new Map();
+          for (const q of pred.leads) {
+            let v = q.ix.reduce((s, j) => s + Math.max(cell(L[0], j), cell(L[1], j)), 0) / 2;
+            for (const i of L) { const j = q.ix.find(j => M[i][j].theirs.v >= OHKO && oppP[j].spe.max > myP[i].spe.max); if (j !== undefined) { v -= 0.35; danger.set(i + ',' + j, (danger.get(i + ',' + j) || 0) + q.p); } }
+            vs += q.p * v;
+          }
+          ls = 0.5 * ls + 0.5 * vs;
+          const worstD = [...danger].sort((a, b) => b[1] - a[1])[0];
+          if (worstD && worstD[1] >= 0.2) { const [i, j] = worstD[0].split(',').map(Number); lw.push(['-', 'Si abre con ' + oppP[j].mon.es + ', es más rápido y amenaza fuerte a ' + myP[i].mon.es]); }
+        }
         const fo = LP.filter(p => has(p, ['fakeout']));
         if (fo.length && !ctx0.psychic) { ls += 0.25; lw.push(['+', 'Sorpresa de salida (' + yList(fo.map(p => p.mon.es)) + ')']); }
         const sc = LP.filter(p => has(p, SPEED_CTRL));
@@ -183,7 +242,7 @@
     const best = plans[0].score, worst = plans[plans.length - 1].score;
     const tier = p => { const n = oppP.reduce((s, o, j) => s + w[j], 0); const r = p.score / Math.max(1, n); return r >= 1.9 ? 'Alta' : r >= 1.3 ? 'Media' : 'Baja'; };
     top.forEach(p => { p.tier = tier(p); p.rel = (p.score - worst) / Math.max(0.01, best - worst); });
-    return { myP, oppP, M, MT, top, plans, ctx: ctx0, oppWeather, trSetters, twSetters, intim, redirect, wideguard, commander };
+    return { pred, myP, oppP, M, MT, top, plans, ctx: ctx0, oppWeather, trSetters, twSetters, intim, redirect, wideguard, commander };
   }
 
   const KEY_AB = ['intimidate','prankster','psychicsurge','grassysurge','electricsurge','mistysurge','drought','drizzle','sandstream','snowwarning',
@@ -215,6 +274,6 @@
     return { flags: f, probable, known: !!src };
   }
 
-  const api = { stats, NATP, KEY_AB, USERS, oppDefaults, T, eff, stat, spdRange, profile, analyse, symbol, matchup, bestHit, oppMoves, ensureStab, PRIO_MOVES, SPEED_CTRL, TR_ANSWER };
+  const api = { stats, NATP, KEY_AB, USERS, oppDefaults, T, eff, stat, spdRange, profile, analyse, symbol, matchup, bestHit, oppMoves, ensureStab, predict, predFeats, pairFeats, quadFeats, PRIO_MOVES, SPEED_CTRL, TR_ANSWER };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
 })(this);

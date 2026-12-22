@@ -215,3 +215,19 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
 .tl summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;min-height:44px}
 .tlscore{font-variant-numeric:tabular-nums;color:var(--mut)}.tlchip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--bg)}.tlchip.good{border-color:var(--ok)}.tlchip.bad{border-color:var(--bad)}
 .tl ul{list-style:none;margin:0;padding:0 10px 10px;display:grid;gap:4px;font-size:14px}.tl ul small{display:inline-block;min-width:38px;color:var(--mut)}.tl li.note{border-left:3px solid var(--warn);padding-left:8px}
+
+/* rival guess, counter plans and repeated mistakes */
+.guess,.counter{display:grid;gap:8px;margin-bottom:12px}
+.guess h3,.counter h3{margin:0}
+.gleads{display:flex;flex-wrap:wrap;gap:8px}
+.glead{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:6px 10px;flex:1 1 220px}
+.glead .spr{flex:none}
+.glead>span:not(.spr){flex:1 1 120px}
+.glead.first{border-color:var(--red)}
+.gbring{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:420px}
+.gbring div{display:grid;justify-items:center}
+.gbring .out{opacity:.45}
+.counters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));margin-top:12px}
+.counters:empty{display:none}
+.counter{margin:0;align-content:start}
+.errs .err{border-top:1px solid var(--line);padding:6px 0}
