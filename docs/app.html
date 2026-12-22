@@ -101,6 +101,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
   <button role="tab" data-g="prep" data-view="preview" aria-selected="true">Rival</button>
   <button role="tab" data-g="prep" data-view="calc" aria-selected="false">Daño</button>
   <button role="tab" data-g="prep" data-view="teams" aria-selected="false">Equipos</button>
+  <button role="tab" data-g="review" data-view="tour" aria-selected="false">Torneo</button>
   <button role="tab" data-g="review" data-view="replays" aria-selected="false">Repeticiones</button>
   <button role="tab" data-g="review" data-view="stats" aria-selected="false">Estadísticas</button>
   <button role="tab" data-g="review" data-view="log" aria-selected="false">Registro</button>
@@ -305,6 +306,17 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .st-sp{display:inline-flex;vertical-align:middle;margin-right:4px}.st-t td:first-child{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
 .st-set{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}
 </style>
+<style>
+.tg{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.pick{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pick button{padding:2px;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;opacity:.45}
+.pick button[aria-pressed="true"]{opacity:1}.pick button.ld{opacity:1;border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.tr-b{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+</style>
+<section class="view band" id="v-tour" hidden><div class="wrap">
+  <div class="lbl"><h2>Torneo</h2></div>
+  <p class="small mut">Apunta cada ronda entre partidas y al final verás qué perdiste y por qué. Aquí no hay consejos: en un torneo no se permite ayuda externa durante la partida.</p>
+  <div id="tourOut"></div>
+</div></section>
 <section class="view band" id="v-stats" hidden><div class="wrap">
   <div class="lbl"><h2>Tus estadísticas</h2></div>
   <p class="small mut">Salen de tu registro: las partidas que apuntas, las que llegan en directo desde Showdown y las repeticiones que guardas. Toca una fila para filtrar por ella.</p>
@@ -312,7 +324,7 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
   <div id="stOut"></div>
 </div></section>
 <section class="view band" id="v-log" hidden><div class="wrap">
-  <div class="lbl"><h2>Tu registro real</h2><div style="display:flex;gap:8px"><button id="copyLog" title="Copia el registro como texto">Copiar registro</button><button id="csvLog" title="Descarga el registro para Excel o Google Sheets">Exportar CSV</button><button id="wipe">Borrar</button></div></div>
+  <div class="lbl"><h2>Tu registro real</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyLog" title="Copia el registro como texto">Copiar registro</button><button id="csvLog" title="Descarga el registro para Excel o Google Sheets">Exportar CSV</button><button id="wipe">Borrar</button><button data-bk="save">Copia de seguridad</button><button data-bk="load">Restaurar copia</button></div></div>
   <p class="small" id="sendInfo" style="margin:6px 0 0"></p>
   <p class="small mut" id="logNote">La fuerza del plan es una etiqueta; lo que cuenta es cuánto ganas tú con cada etiqueta. En «Llevé», el borde rojo marca tu lead; en «Rival», los que no trajo salen apagados.</p>
   <div class="cal" id="cal"></div>
@@ -398,9 +410,11 @@ details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;backgr
 <fieldset><legend>Animaciones</legend><label class="o"><input type="checkbox" name="motion"><span>Animaciones y transiciones de la interfaz</span></label></fieldset>
 <fieldset><legend>Tema</legend><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
 <label class="o"><input type="radio" name="theme" value="auto"><span>Automático</span></label><label class="o"><input type="radio" name="theme" value="light"><span>Claro</span></label><label class="o"><input type="radio" name="theme" value="dark"><span>Oscuro</span></label></div></fieldset>
+<fieldset><legend>Tus datos</legend><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-bk="save">Copia de seguridad</button><button type="button" data-bk="load">Restaurar copia</button></div>
+<p class="small mut" style="margin:6px 0 0">Guarda en un archivo tu registro, equipo, notas y torneos. Restaurar añade las partidas que falten y pone el equipo y las notas de la copia.</p></fieldset>
 <div class="links small"><a href="./?inicio">Página de inicio</a><a href="instalar.html" target="_blank" rel="noopener">Coach VGC en Showdown</a></div>
 <div class="res" style="margin-top:14px"><button class="pri" value="ok">Hecho</button></div></form></dialog>
-<dialog id="dlg"></dialog><dialog id="optDlg" aria-label="Optimizar puntos"></dialog><div class="toast" id="toast"></div>
+<dialog id="dlg"></dialog><input type="file" id="bkFile" accept=".json,application/json" hidden><dialog id="optDlg" aria-label="Optimizar puntos"></dialog><div class="toast" id="toast"></div>
 
 <script src="sprites-ani.js"></script><script src="i18n.js"></script><script src="engine.js"></script><script src="replay.js"></script><script src="calc.js"></script>
 <script>
@@ -470,11 +484,11 @@ async function storeAccess(ask) {
     storeShared = true; return true;
   } catch (e) { return false; }
 }
-const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, sendReq:S.sendReq || null, cur:S.cur || null, megaUsed:S.megaUsed || null, play:S.play || null, mplans:S.mplans || {}, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags], sheet:o.sheet || null})) });
+const pack = () => ({ code:S.code || '', mode:S.mode, fmt:S.fmt, helper:S.helper, team:S.team, games:S.games, sdName:S.sdName, sendReq:S.sendReq || null, cur:S.cur || null, megaUsed:S.megaUsed || null, play:S.play || null, mplans:S.mplans || {}, tours:S.tours || [], tour:S.tour || null, opp:S.opp.map(o => ({id:o.id, mega:o.mega, flags:[...o.flags], sheet:o.sheet || null})) });
 let saveT = null, saving = false;
 function save() { try { store.setItem(LS, JSON.stringify(Object.assign(pack(), { log:S.log }))); } catch (e) {}
   if (!DB || !UID) return; clearTimeout(saveT); saveT = setTimeout(async () => { if (saving) return save(); saving = true; try { await DB.doc(`data/users/${UID}/state`).set(Object.assign(pack(), { updated: new Date().toISOString(), version: 2 })); } catch (e) { setSync('No se pudo guardar en tu cuenta; queda en este navegador.'); } saving = false; }, 900); }
-async function saveGame(g) { S.log.push(g); save(); if (!DB || !UID) return; try { await DB.doc(`data/users/${UID}/state`).collection('games').doc(g.gid).set(g); } catch (e) { setSync('Partida guardada solo en este navegador.'); } }
+async function saveGame(g) { S.log.push(g); save(); keepData(); if (!DB || !UID) return; try { await DB.doc(`data/users/${UID}/state`).collection('games').doc(g.gid).set(g); } catch (e) { setSync('Partida guardada solo en este navegador.'); } }
 async function updateGame(g) { save(); if (!DB || !UID) return; try { await DB.doc(`data/users/${UID}/state`).collection('games').doc(g.gid).set(g); } catch (e) {} }
 const setSync = t => { $('#sync').textContent = t; };
 function loadLocal() { try { return JSON.parse(store.getItem(LS) || 'null') || JSON.parse(store.getItem('vgc-coach-md-v1') || 'null'); } catch (e) { return null; } }
@@ -498,7 +512,7 @@ async function connect() {
 }
 function applyState(st) {
   if (!st) return;
-  ['mode','fmt','helper','sdName','code','mplans'].forEach(k => { if (st[k] != null) S[k] = st[k]; });
+  ['mode','fmt','helper','sdName','code','mplans','tours','tour'].forEach(k => { if (st[k] != null) S[k] = st[k]; });
   if (st.team && st.team.length === 6) S.team = st.team.map(t => t.sp ? t : Object.assign({}, t, { sp: { spe: 0 }, nat: t.nat || '' }));
   if (st.games) S.games = st.games;
   if (st.opp) { S.opp = []; st.opp.forEach(o => { if (mon(o.id)) S.opp.push({ id:o.id, mega:o.mega, flags:new Set(o.flags), sheet:o.sheet || undefined }); }); }
@@ -512,7 +526,7 @@ function renderHeader() {
   $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
   $$('[data-fmt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fmt === S.fmt)));
   S.helper = true;
-  const grp = ['replays','stats','log'].includes(S.view) ? 'review' : 'prep'; if (grp === 'prep') S.lastPrep = S.view; else S.lastRev = S.view;
+  const grp = ['replays','stats','log','tour'].includes(S.view) ? 'review' : 'prep'; if (grp === 'prep') S.lastPrep = S.view; else S.lastRev = S.view;
   $$('[data-group]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.group === grp)));
   $$('.subtabs [data-view]').forEach(b => { b.hidden = b.dataset.g !== grp; b.setAttribute('aria-selected', String(b.dataset.view === S.view)); });
   // on a narrow phone the row scrolls: keep the open tab in view and fade the edge while there is more
@@ -1329,7 +1343,7 @@ function renderLog() {
   $('#sendInfo').innerHTML = DB && UID ? (S.sendReq && S.sendReq.gids.length ? `<b>${S.sendReq.gids.length === 1 ? '1 partida lista' : S.sendReq.gids.length + ' partidas listas'} para Claude.</b> En un chat del proyecto Pokémon escribe «revisa mis partidas»: las paso a tu hoja de matchups y te digo qué patrones veo.` : pend ? `${pend === 1 ? '1 partida' : pend + ' partidas'} sin pasar a tu hoja. Pulsa «Enviar a Claude».` : S.log.length ? 'Todas tus partidas están ya en tu hoja.' : '') : '';
   $('#cal').innerHTML = ['Alta','Media','Baja'].map(t => `<div><span class="pill tier t-${t}">Fuerza ${t.toLowerCase()}</span><b>${c[t].n ? Math.round(100*c[t].w/c[t].n) + ' %' : '—'}</b><span class="small mut">${c[t].w}-${c[t].n - c[t].w} en ${c[t].n} partidas</span></div>`).join('');
   const LOGN = LOGALL ? Infinity : 60; $('#logMore').hidden = S.log.length <= 60; $('#logMore').textContent = LOGALL ? 'Ver solo las últimas 60' : `Ver las ${S.log.length} partidas`;
-  $('#log tbody').innerHTML = S.log.slice().reverse().slice(0, LOGN).map(g => `<tr><td data-l="Fecha">${esc(g.date)}</td><td data-l="Juego">${g.mode === 'showdown' ? 'Showdown' : 'Champions'} ${g.fmt === 'bo3' ? 'Bo3 P' + esc(g.game) : 'Bo1'}${g.src === 'replay' ? ' · repetición' : g.src === 'import' ? ' · importada' : g.src === 'torneo' || g.src === 'apuntar' ? ' · solo apuntar' : ''}${g.rival ? ' · vs ' + esc(g.rival) : ''}${g.elo ? ` · ${esc(g.elo)}` : ''}${g.replay && RP_URL.test(g.replay) ? ` <a href="${esc(g.replay)}" target="_blank" rel="noopener" title="Ver la repetición">▶</a>` : ''}</td>
+  $('#log tbody').innerHTML = S.log.slice().reverse().slice(0, LOGN).map(g => `<tr><td data-l="Fecha">${esc(g.date)}</td><td data-l="Juego">${g.mode === 'showdown' ? 'Showdown' : 'Champions'} ${g.fmt === 'bo3' ? 'Bo3 P' + esc(g.game) : 'Bo1'}${g.src === 'replay' ? ' · repetición' : g.src === 'import' ? ' · importada' : g.src === 'torneo' ? ' · torneo' : g.src === 'apuntar' ? ' · solo apuntar' : ''}${g.rival ? ' · vs ' + esc(g.rival) : ''}${g.elo ? ` · ${esc(g.elo)}` : ''}${g.replay && RP_URL.test(g.replay) ? ` <a href="${esc(g.replay)}" target="_blank" rel="noopener" title="Ver la repetición">▶</a>` : ''}</td>
     <td data-l="Rival"><span style="display:flex;flex-wrap:wrap">${(g.opp || []).map(id => `<span style="${g.oppBrought && g.oppBrought.length && !g.oppBrought.includes(id) ? 'opacity:.35' : ''}">${spr(id, 28)}</span>`).join('')}</span></td><td data-l="Llevé"><span style="display:flex;flex-wrap:wrap">${(g.plan || []).map(id => `<span style="${g.lead && g.lead.includes(id) ? 'outline:2px solid var(--red);border-radius:6px' : ''}">${spr(id, 28)}</span>`).join('') || '<span class="mut small">sin marcar</span>'}</span></td><td data-l="Fuerza">${esc(g.tier || '—')}</td>
     <td data-l="Resultado">${g.res === 'W' ? '<b style="color:var(--ok)">Victoria</b>' : '<b style="color:var(--bad)">Derrota</b>'}${g.synced ? ' <span class="small mut" title="Ya está en tu hoja">✓ hoja</span>' : ''}<details class="gnote"${g.note ? ' open' : ''}><summary class="small mut">${g.note ? 'Nota' : 'Añadir nota'}</summary><textarea data-gnote="${esc(g.gid)}" rows="2" aria-label="Nota">${esc(g.note || '')}</textarea></details></td>
     <td data-l="Causa">${g.res === 'L' ? `<select data-cause="${esc(g.gid)}" aria-label="Causa"><option value="">—</option>${['equipo','vista previa','juego','suerte'].map(x => `<option value="${x}"${g.cause === x ? ' selected' : ''}>${x}</option>`).join('')}</select>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Elige un plan, juega y marca el resultado, o guarda una repetición.</td></tr>';
@@ -1526,6 +1540,157 @@ function planText() {
     const n = (mp[r.k] || {}).note; if (n) L.push('  ' + n.replace(/\n/g, '\n  ')); L.push(''); });
   return L.join('\n');
 }
+/* ---------- backup: everything that lives only in this browser, as one file ---------- */
+// ask the browser not to clear the site's data when it runs out of space
+let persistAsked = false;
+function keepData() { if (persistAsked || typeof window.claude !== 'undefined') return; persistAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} }
+function saveFile(name, data, type) {
+  if (typeof window.claude !== 'undefined' && window.claude.use) { window.claude.use('downloads').then(dl => dl ? dl.save({ filename: name, data }) : Promise.reject()).catch(() => copy(data)); return; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (e) { copy(data); }
+}
+function backupSave() {
+  keepData();
+  const d = { app: 'coach-vgc', v: 1, date: new Date().toISOString(), data: { mode: S.mode, fmt: S.fmt, team: S.team, code: S.code || '', sdName: S.sdName || '', mplans: S.mplans || {}, tours: S.tours || [], log: S.log }, settings: SET };
+  saveFile(`coach-vgc-copia-${d.date.slice(0, 10)}.json`, JSON.stringify(d), 'application/json');
+}
+// a backup file can come from anyone: keep only data of the expected shape
+const bkId = v => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v), bkStr = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', bkList = (v, n) => Array.isArray(v) ? v.slice(0, n) : [];
+const bkIds = (v, n) => bkList(v, n || 6).filter(x => bkId(x) && mon(x));
+const bkKey = v => typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) && !/^(constructor|prototype)$/.test(v);
+function cleanGoal(g) { return g && ['spe', 'def', 'ko'].includes(g.goal) && mon(g.tgt) && bkId(g.for) ? { for: g.for, goal: g.goal, tgt: g.tgt, tsp: ['max', 'neu', 'zero', 'min'].includes(g.tsp) ? g.tsp : 'max', scarf: !!g.scarf, tw: !!g.tw, mv: bkId(g.mv) && D.moves[g.mv] ? g.mv : '', bulk: ['none', 'hp', 'both'].includes(g.bulk) ? g.bulk : 'none' } : null; }
+function cleanMember(t) {
+  if (!t || !mon(t.id)) return null;
+  const sp = {}; SK.forEach(k => { const v = Math.round(+((t.sp || {})[k])); if (v > 0) sp[k] = Math.min(32, v); });
+  const o = { id: t.id, it: bkId(t.it) ? t.it : '', ab: bkId(t.ab) ? t.ab : mon(t.id).ab[0], nat: NATS.includes(t.nat) ? t.nat : '', sp, mv: bkList(t.mv, 4).map(x => bkId(x) && D.moves[x] ? x : '') };
+  const goals = bkList(t.goals, 8).map(cleanGoal).filter(Boolean); if (goals.length) o.goals = goals;
+  return o;
+}
+function cleanTour(t) {
+  if (!t || !bkKey(t.id)) return null;
+  return { id: t.id, name: bkStr(t.name, 60), ts: +t.ts || 0, fmt: t.fmt === 'bo1' ? 'bo1' : 'bo3', mine: bkIds(t.mine), rounds: bkList(t.rounds, 20).map(r => ({ rival: bkStr(r && r.rival, 40), opp: bkIds(r && r.opp), cause: CAUSES.includes(r && r.cause) ? r.cause : '', note: bkStr(r && r.note, 2000),
+    games: bkList(r && r.games, 3).map(g => ({ res: g && (g.res === 'W' || g.res === 'L') ? g.res : '', four: bkIds(g && g.four, 4), lead: bkIds(g && g.lead, 2), oFour: bkIds(g && g.oFour, 4), oLead: bkIds(g && g.oLead, 2), note: bkStr(g && g.note, 500), ts: +(g && g.ts) || 0 })) })) };
+}
+function cleanBackup(o) {
+  if (!o || o.app !== 'coach-vgc' || !o.data) return null; const d = o.data;
+  const mp = {}; Object.entries(d.mplans || {}).slice(0, 200).forEach(([k, v]) => { if (!/^[a-z0-9-]+(,[a-z0-9-]+)+$/.test(k) || !v) return; const e = { keep: !!v.keep, note: bkStr(v.note, 2000), label: bkStr(v.label, 120) };
+    const mons = bkList(v.mons, 6).filter(m => m && mon(m.id)).map(m => 'mega' in m ? { id: m.id, mega: bkId(m.mega) && megaById(m.mega) ? m.mega : null } : { id: m.id, it: bkId(m.it) ? m.it : '' }); if (mons.length) e.mons = mons; mp[k] = e; });
+  return { mode: d.mode === 'showdown' ? 'showdown' : 'champions', fmt: d.fmt === 'bo3' ? 'bo3' : 'bo1', team: bkList(d.team, 6).map(cleanMember).filter(Boolean), code: bkStr(d.code, 20), sdName: bkStr(d.sdName, 40), mplans: mp,
+    tours: bkList(d.tours, 100).map(cleanTour).filter(Boolean), log: bkList(d.log, 5000).filter(g => g && typeof g.gid === 'string' && g.gid).map(cleanGame), date: bkStr(o.date, 10) };
+}
+function backupLoad(file) {
+  if (!file) return; if (file.size > 20e6) return toast('El archivo es demasiado grande');
+  file.text().then(txt => { let b = null; try { b = cleanBackup(JSON.parse(txt)); } catch (e) {}
+    if (!b) return toast('Ese archivo no es una copia de Coach VGC');
+    const have = new Set(S.log.map(g => g.gid)), add = b.log.filter(g => !have.has(g.gid));
+    $('#setDlg').close();
+    const dlg = $('#dlg'); dlg.innerHTML = `<form method="dialog" style="display:grid;gap:10px"><h3 style="margin:0">Restaurar copia</h3>
+      <p style="margin:0">Copia del ${esc(b.date)}: ${add.length} partidas nuevas, ${b.team.length} Pokémon de equipo y ${b.tours.length} torneos.</p>
+      <p class="small mut" style="margin:0">El equipo y las notas de la copia sustituyen a los de ahora. Tus partidas actuales no se borran.</p>
+      <div class="res"><button value="no">Cancelar</button><button class="pri" value="ok">Restaurar</button></div></form>`;
+    dlg.onclose = () => { if (dlg.returnValue !== 'ok') return;
+      if (b.team.length) S.team = b.team;
+      Object.assign(S, { mode: b.mode, fmt: b.fmt, code: b.code || S.code, sdName: b.sdName || S.sdName });
+      S.mplans = Object.assign({}, S.mplans, b.mplans);
+      const tm = new Map((S.tours || []).map(t => [t.id, t])); b.tours.forEach(t => tm.set(t.id, t)); S.tours = [...tm.values()].sort((a, c) => a.ts - c.ts);
+      add.forEach(g => saveGame(g)); S.log.sort((a, c) => (a.ts || 0) - (c.ts || 0));
+      S.chosen = null; S.calc = null; save(); renderAll(); toast('Copia restaurada'); };
+    dlg.returnValue = ''; dlg.showModal();
+  }).catch(() => toast('No se pudo leer el archivo'));
+}
+
+/* ---------- tournament mode: in-person rounds, noted between games, no advice ---------- */
+const CAUSES = ['equipo', 'vista previa', 'juego', 'suerte'];
+let TR_ROUND = null;   // the round being edited
+const curTour = () => (S.tours || []).find(t => t.id === S.tour);
+const roundScore = r => { const w = r.games.filter(g => g.res === 'W').length, l = r.games.filter(g => g.res === 'L').length; return { w, l }; };
+const roundRes = (t, r) => { const { w, l } = roundScore(r), need = t.fmt === 'bo3' ? 2 : 1; return w >= need ? 'W' : l >= need ? 'L' : ''; };
+const newRound = () => ({ rival: '', opp: [], cause: '', note: '', games: [newTGame()] });
+const newTGame = () => ({ res: '', four: [], lead: [], oFour: [], oLead: [], note: '', ts: 0 });
+// the log is rebuilt from the tournament, so statistics include these games
+function tourSync(t) {
+  const want = [];
+  t.rounds.forEach((r, i) => r.games.forEach((g, k) => { if (!g.res) return;
+    want.push({ gid: `t-${t.id}-${i}-${k}`, ts: g.ts, date: dateStr(g.ts), mode: 'champions', fmt: t.fmt, game: k + 1, opp: r.opp.slice(), mine: t.mine.slice(), oppBrought: g.oFour.slice(), oppLead: g.oLead.slice(), plan: g.four.slice(), lead: g.lead.slice(), tier: '—', res: g.res,
+      cause: g.res === 'L' ? r.cause : '', note: [g.note, k === 0 ? r.note : ''].filter(Boolean).join(' · '), src: 'torneo', rival: r.rival, tour: t.id }); }));
+  const ids = new Set(want.map(g => g.gid)), mine = g => g.tour === t.id, gone = S.log.filter(g => mine(g) && !ids.has(g.gid)), old = new Map(S.log.filter(mine).map(g => [g.gid, g]));
+  S.log = S.log.filter(g => !mine(g)).concat(want).sort((a, b) => (a.ts || 0) - (b.ts || 0)); save(); if (want.length) keepData();
+  if (!DB || !UID) return; const col = DB.doc(`data/users/${UID}/state`).collection('games');
+  gone.forEach(g => col.doc(g.gid).delete().catch(() => {})); want.forEach(g => { if (JSON.stringify(old.get(g.gid)) !== JSON.stringify(g)) col.doc(g.gid).set(g).catch(() => {}); });
+}
+const tourRecord = t => { const R = t.rounds.map(r => roundRes(t, r)), G = t.rounds.flatMap(r => r.games); return { w: R.filter(x => x === 'W').length, l: R.filter(x => x === 'L').length, gw: G.filter(g => g.res === 'W').length, gl: G.filter(g => g.res === 'L').length }; };
+function tourText(t) {
+  const c = tourRecord(t), nm = id => mon(id) ? mon(id).es : id, en = I18N.lang === 'en', res = { W: en ? 'Win' : 'Victoria', L: en ? 'Loss' : 'Derrota', '': en ? 'Unfinished' : 'Sin terminar' };
+  const L = [`${t.name} · ${c.w}-${c.l} (${en ? 'games' : 'partidas'} ${c.gw}-${c.gl})`];
+  t.rounds.forEach((r, i) => { const s = roundScore(r); L.push(`${en ? 'Round' : 'Ronda'} ${i + 1}: ${res[roundRes(t, r)]} ${s.w}-${s.l}${r.rival ? ' vs ' + r.rival : ''}${r.opp.length ? ' (' + r.opp.map(nm).join(', ') + ')' : ''}`);
+    if (r.cause && roundRes(t, r) === 'L') L.push(`  ${en ? 'Cause' : 'Causa'}: ${en ? I18N.t(r.cause) : r.cause}`); if (r.note) L.push('  ' + r.note); r.games.forEach((g, k) => { if (g.note) L.push(`  ${en ? 'G' : 'P'}${k + 1}: ${g.note}`); }); });
+  return L.join('\n');
+}
+function tourPick(r, g, k, side) {
+  const t = curTour(), ids = side === 'me' ? t.mine : r.opp, four = side === 'me' ? g.four : g.oFour, lead = side === 'me' ? g.lead : g.oLead;
+  return `<div><small class="mut">${side === 'me' ? 'Llevé' : 'Rival trajo'}</small><div class="pick">${ids.map(id => `<button type="button" data-tp="${k}:${side}:${id}" class="${lead.includes(id) ? 'ld' : ''}" aria-pressed="${four.includes(id)}" title="${esc(mon(id).es)}">${spr(id, 40)}</button>`).join('') || '<span class="small mut">Añade sus Pokémon arriba.</span>'}</div></div>`;
+}
+function renderTour() {
+  const el = $('#tourOut'), t = curTour(), tours = S.tours || [];
+  if (!t) {
+    el.innerHTML = `<div class="card tr-b" style="margin-bottom:12px"><label style="flex:1 1 220px">Nombre del torneo<input id="trName" maxlength="60" placeholder="p. ej. Liga local de Barcelona"></label>
+      <label>Formato<select id="trFmt"><option value="bo3">Bo3</option><option value="bo1">Bo1</option></select></label><button class="pri" id="trNew"${S.team.length < 4 ? ' disabled' : ''}>Empezar torneo</button></div>
+      ${S.team.length < 4 ? '<div class="empty">Primero elige tu equipo en «Mi equipo» o en «Equipos».</div>' : '<p class="small mut">Se guarda con el equipo que tienes ahora en «Mi equipo».</p>'}
+      ${tours.slice().reverse().map(x => { const c = tourRecord(x); return `<div class="card lbl" style="margin-bottom:8px"><span><b data-noi18n>${esc(x.name)}</b> <span class="small mut">${esc(dateStr(x.ts).slice(0, 5))} · ${c.w}-${c.l}</span></span><button data-tropen="${esc(x.id)}">Abrir</button></div>`; }).join('')}`;
+    return;
+  }
+  if (TR_ROUND == null || !t.rounds[TR_ROUND]) TR_ROUND = t.rounds.length - 1;
+  const c = tourRecord(t), r = t.rounds[TR_ROUND];
+  let h = `<div class="lbl" style="flex-wrap:wrap"><h3 style="margin:0"><span data-noi18n>${esc(t.name)}</span> · ${c.w}-${c.l}</h3><div class="tr-b"><button data-tract="copy">Copiar resumen</button><button data-tract="close">Cerrar torneo</button><button data-tract="del">Borrar torneo</button></div></div>
+    <div class="chips" style="margin:8px 0">${t.rounds.map((x, i) => { const rr = roundRes(t, x); return `<button data-trr="${i}" aria-pressed="${i === TR_ROUND}" style="${i === TR_ROUND ? 'border-color:var(--red);box-shadow:0 0 0 2px var(--red)' : ''}">R${i + 1}${rr ? ` · ${rr === 'W' ? 'V' : 'D'}` : ''}</button>`; }).join('')}<button class="pri" data-tract="round">Nueva ronda</button></div>`;
+  if (r) {
+    h += `<div class="card" style="display:grid;gap:10px"><div class="tr-b"><label style="flex:1 1 200px">Rival (nombre)<input data-trf="rival" maxlength="40" value="${esc(r.rival)}"></label><label style="flex:1 1 200px">Añadir Pokémon suyo<input list="dlm" data-trf="add" placeholder="p. ej. Garchomp"${r.opp.length >= 6 ? ' disabled' : ''}></label>${S.opp.length ? '<button data-tract="useopp">Usar el de la pestaña Rival</button>' : ''}</div>
+      <div class="pick">${r.opp.map(id => `<button type="button" data-trx="${id}" aria-pressed="true" title="Quitar ${esc(mon(id).es)}">${spr(id, 40)}</button>`).join('')}</div>
+      ${r.games.map((g, k) => `<div class="tg"><b class="small">Partida ${k + 1}</b>${tourPick(r, g, k, 'me')}${tourPick(r, g, k, 'op')}
+        <div class="tr-b"><div class="seg lite" role="group" aria-label="Resultado"><button type="button" data-tres="${k}:W" aria-pressed="${g.res === 'W'}">Victoria</button><button type="button" data-tres="${k}:L" aria-pressed="${g.res === 'L'}">Derrota</button></div><input data-trf="gnote:${k}" style="flex:1 1 220px" maxlength="500" aria-label="Nota" placeholder="Qué pasó" value="${esc(g.note)}"></div></div>`).join('')}
+      ${roundRes(t, r) === 'L' ? `<label>Por qué perdiste<select data-trf="cause"><option value="">—</option>${CAUSES.map(x => `<option value="${x}"${r.cause === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
+      <label>Qué ajustar<textarea data-trf="note" rows="2" maxlength="2000">${esc(r.note)}</textarea></label></div>`;
+  }
+  el.innerHTML = h + trSummary(t);
+}
+function trSummary(t) {
+  const c = tourRecord(t); if (!(c.w + c.l)) return '';
+  const lost = t.rounds.map((x, i) => [x, i]).filter(([x]) => roundRes(t, x) === 'L');
+
+    const faced = new Map(); t.rounds.forEach(x => x.games.forEach(g => { if (g.res === 'L') (g.oFour.length ? g.oFour : x.opp).forEach(id => faced.set(id, (faced.get(id) || 0) + 1)); }));
+    const top = [...faced].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    return `<div class="card" id="trSum" style="margin-top:12px;display:grid;gap:8px"><h3 style="margin:0">Resumen</h3><p style="margin:0"><b>${c.w}-${c.l}</b> <span class="small mut">Partidas ${c.gw}-${c.gl}</span></p>
+      ${lost.length ? lost.map(([x, i]) => `<div class="small"><b>Ronda ${i + 1}</b> <span data-noi18n>${x.rival ? 'vs ' + esc(x.rival) : ''}</span> <span>${x.cause || 'sin causa marcada'}</span>${x.note ? `<div class="mut" data-noi18n>${esc(x.note)}</div>` : ''}</div>`).join('') : '<p class="small" style="margin:0">Sin rondas perdidas.</p>'}
+      ${top.length ? `<p class="small" style="margin:0"><b>Lo que más viste en tus derrotas</b></p><div class="pick">${top.map(([id, n]) => `<span title="${esc(mon(id).es)}">${spr(id, 32)}<small>×${n}</small></span>`).join('')}</div>` : ''}</div>`;
+  }
+function tourClick(b) {
+  const t = curTour(), d = b.dataset;
+  if (b.id === 'trNew') { const name = $('#trName').value.trim() || `Torneo ${dateStr().slice(0, 5)}`, x = { id: gidNew(), name, ts: Date.now(), fmt: $('#trFmt').value, mine: S.team.map(m => m.id), rounds: [newRound()] };
+    (S.tours = S.tours || []).push(x); S.tour = x.id; TR_ROUND = 0; save(); return renderTour(); }
+  if (d.tropen) { S.tour = d.tropen; TR_ROUND = null; save(); return renderTour(); }
+  if (!t) return; const r = t.rounds[TR_ROUND];
+  if (d.tract === 'close') { S.tour = null; save(); return renderTour(); }
+  if (d.tract === 'copy') return copy(tourText(t));
+  if (d.tract === 'round') { t.rounds.push(newRound()); TR_ROUND = t.rounds.length - 1; save(); return renderTour(); }
+  if (d.tract === 'del') { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Pulsa otra vez: se borra con sus partidas'; return; } t.rounds = []; tourSync(t); S.tours = S.tours.filter(x => x !== t); S.tour = null; save(); return renderTour(); }
+  if (d.trr !== undefined) { TR_ROUND = +d.trr; return renderTour(); }
+  if (!r) return;
+  if (d.tract === 'useopp') { r.opp = S.opp.map(o => o.id); r.games.forEach(g => { g.oFour = g.oFour.filter(x => r.opp.includes(x)); g.oLead = g.oLead.filter(x => r.opp.includes(x)); }); }
+  else if (d.trx) { r.opp = r.opp.filter(x => x !== d.trx); r.games.forEach(g => { g.oFour = g.oFour.filter(x => x !== d.trx); g.oLead = g.oLead.filter(x => x !== d.trx); }); }
+  else if (d.tp) { const [k, side, id] = d.tp.split(':'), g = r.games[+k]; if (side === 'me') cycle(g.four, g.lead, id, 4); else cycle(g.oFour, g.oLead, id, 4); }
+  else if (d.tres) { const [k, res] = d.tres.split(':'), g = r.games[+k]; g.res = g.res === res ? '' : res; g.ts = g.ts || Date.now();
+    if (!roundRes(t, r) && t.fmt === 'bo3' && r.games.length < 3 && r.games.every(x => x.res)) r.games.push(newTGame());
+    while (r.games.length > 1 && !r.games[r.games.length - 1].res && !r.games[r.games.length - 1].four.length && (roundRes(t, r) || !r.games[r.games.length - 2].res)) r.games.pop(); }
+  else return;
+  tourSync(t); renderTour();
+}
+function tourInput(el) {
+  const t = curTour(), r = t && t.rounds[TR_ROUND], f = el.dataset.trf; if (!r) return;
+  if (f === 'add') { const m = findMonEs(el.value); if (!m || r.opp.includes(m.id) || r.opp.length >= 6) return; r.opp.push(m.id); tourSync(t); renderTour(); const n = $('#tourOut [data-trf="add"]'); if (n && !n.disabled) n.focus(); return; }
+  if (f === 'rival') r.rival = el.value.trim(); else if (f === 'note') r.note = el.value.trim(); else if (f === 'cause') r.cause = el.value; else if (f.startsWith('gnote:')) r.games[+f.slice(6)].note = el.value.trim();
+  tourSync(t); if (f === 'cause') return renderTour();
+  const sum = $('#trSum'); if (sum) sum.outerHTML = trSummary(t);
+}
+
 /* ---------- points optimizer: the fewest points that reach a speed, survive a hit or secure a KO ---------- */
 const OPT = { i: 0, goal: 'spe', tgt: '', tsp: 'max', scarf: false, tw: false, mv: '', bulk: 'none' };
 const findMonEs = v => D.mons.find(m => norm(m.es) === norm(v) || norm(m.en) === norm(v));
@@ -1533,7 +1698,7 @@ const natUp = (nat, k) => { const b = [100, 100, 100, 100, 100, 100]; return Eng
 const dmgMoves = ids => ids.filter(m => D.moves[m] && D.moves[m].p && D.moves[m].c !== 'S');
 function setSide(id) { const st = D.sets[id] || {}, it = (st.it || [])[0] || '', m = mon(id), mvs = dmgMoves((st.mv || []).map(x => x[0]));
   return { id, it, ab: (st.ab || [])[0] || m.ab[0], nat: (st.nat || [])[0] || 'hardy', sp: {}, mega: !!megaForItem(id, it), boost: 0, status: '', hp: 100, mvs }; }
-function dmg(A, B, mv) { const M = D.moves[mv]; try { return ChampCalc.damage(calcSide(A, true), calcSide(B, false), { name: M.n, bp: M.p || undefined, type: M.t, cat: M.c === 'P' ? 'Physical' : 'Special' }, { spread: false }); } catch (e) { return { error: String(e) }; } }
+function dmg(A, B, mv, single) { const M = D.moves[mv]; try { return ChampCalc.damage(calcSide(A, true), calcSide(B, false), { name: M.n, bp: M.p || undefined, type: M.t, cat: M.c === 'P' ? 'Physical' : 'Special' }, { spread: single ? false : undefined }); } catch (e) { return { error: String(e) }; } }
 function optRun() {
   const t = S.team[OPT.i], f = formOf(t), en = I18N.lang === 'en', tx = (a, b) => en ? b : a, stN = k => tx({ atk:'Ataque', def:'Defensa', spa:'Ataque Especial', spd:'Defensa Especial', spe:'Velocidad', hp:'PS' }[k], { atk:'Attack', def:'Defense', spa:'Sp. Atk', spd:'Sp. Def', spe:'Speed', hp:'HP' }[k]), T = mon(OPT.tgt) ? OPT.tgt : '', others = k => SK.filter(x => !k.includes(x)).reduce((a, x) => a + (+t.sp[x] || 0), 0);
   if (!T) return { msg: tx('Elige un Pokémon rival.', 'Pick an opponent Pokémon.') };
@@ -1551,7 +1716,7 @@ function optRun() {
     const phys = D.moves[mv].c === 'P', k = phys ? 'def' : 'spd', A = Object.assign({}, tSet, { sp: { [phys ? 'atk' : 'spa']: 32 } });
     const room = 66 - others(['hp', k]); let best = null;
     for (let tot = 0; tot <= Math.min(64, room) && !best; tot++) for (let hp = Math.min(32, tot); hp >= Math.max(0, tot - 32); hp--) {
-      const B = Object.assign({}, t, { sp: Object.assign({}, t.sp, { hp, [k]: tot - hp }), boost: 0, status: '', hp: 100 }); const r = dmg(A, B, mv); if (r.error) return { msg: r.error };
+      const B = Object.assign({}, t, { sp: Object.assign({}, t.sp, { hp, [k]: tot - hp }), boost: 0, status: '', hp: 100 }); const r = dmg(A, B, mv, true); if (r.error) return { msg: r.error };
       if (r.max < r.hp) { best = { hp, d: tot - hp, r }; break; } }
     const atkTxt = tx(`${tm.es} con ${itEs(A.it)}, ${natEs(A.nat)} y 32 en ${stN(phys ? 'atk' : 'spa')}`, `${tm.es} with ${itEs(A.it)}, ${natEs(A.nat)} and 32 in ${stN(phys ? 'atk' : 'spa')}`);
     if (!best) return { msg: tx(`No aguantas ${mvEs(mv)} de ${atkTxt} ni con todos tus puntos libres en PS y ${stN(k)} (${room} sin tocar el resto).`, `You don't survive ${mvEs(mv)} from ${atkTxt} even with all your free points in HP and ${stN(k)} (${room} without touching the rest).`) };
@@ -1566,12 +1731,42 @@ function optRun() {
   const A = Object.assign({}, t, { sp: Object.assign({}, t.sp, { [k]: Math.min(32, room) }), boost: 0, status: '', hp: 100 }), r = dmg(A, B, mv);
   return { msg: tx(`${mvEs(mv)} no debilita seguro de un golpe a ${tm.es} ${bulkTxt}, ni con ${Math.min(32, room)} puntos: ${r.min}-${r.max} de ${r.hp} PS${r.ohko > 0 ? `, ${Math.round(r.ohko * 16)} de 16 tiradas lo debilitan` : ''}.`, `${mvEs(mv)} doesn't always OHKO ${tm.es} ${bulkTxt}, even with ${Math.min(32, room)} points: ${r.min}-${r.max} of ${r.hp} HP${r.ohko > 0 ? `, ${Math.round(r.ohko * 16)} of 16 rolls KO` : ''}.`) };
 }
+// several goals at once: the fewest points in each stat that meet every saved goal
+const goalsOf = t => (t.goals || []).filter(g => g.for === t.id);
+const goalLabel = g => { const who = mon(g.tgt).es, en = I18N.lang === 'en'; return g.goal === 'spe' ? (en ? `Outspeed ${who}` : `Superar a ${who}`) : g.goal === 'def' ? (en ? `Survive ${mvEs(g.mv)} from ${who}` : `Aguantar ${mvEs(g.mv)} de ${who}`) : (en ? `KO ${who} with ${mvEs(g.mv)}` : `KO a ${who} con ${mvEs(g.mv)}`); };
+function solveGoals(t) {
+  const G = goalsOf(t), f = formOf(t), sp = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, fail = [], defs = [];
+  const me = x => Object.assign({}, t, { sp: Object.assign({}, t.sp, x), boost: 0, status: '', hp: 100 });
+  for (const g of G) {
+    const tSet = setSide(g.tgt), tf = sideForm(tSet);
+    if (g.goal === 'spe') { const their = Math.floor({ max: Engine.stat(tf.bs[5], 32, 1), neu: Engine.stat(tf.bs[5], 32, 0), zero: Engine.stat(tf.bs[5], 0, 0), min: Engine.stat(tf.bs[5], 0, -1) }[g.tsp] * (g.scarf ? 1.5 : 1));
+      let v = 0; while (v <= 32 && Engine.stats(f.bs, Object.assign({}, t.sp, { spe: v }), t.nat).spe * (g.tw ? 2 : 1) <= their) v++; if (v > 32) fail.push(g); else sp.spe = Math.max(sp.spe, v); }
+    else if (g.goal === 'ko') { const k = D.moves[g.mv].c === 'P' ? 'atk' : 'spa', phys = k === 'atk', B = Object.assign({}, tSet, { sp: g.bulk === 'hp' ? { hp: 32 } : g.bulk === 'both' ? { hp: 32, [phys ? 'def' : 'spd']: 32 } : {} });
+      let v = 0; for (; v <= 32; v++) { const r = dmg(me({ [k]: v }), B, g.mv); if (!r.error && r.min >= r.hp) break; } if (v > 32) fail.push(g); else sp[k] = Math.max(sp[k], v); }
+    else { const k = D.moves[g.mv].c === 'P' ? 'def' : 'spd', A = Object.assign({}, tSet, { sp: { [k === 'def' ? 'atk' : 'spa']: 32 } });
+      const need = []; for (let hp = 0; hp <= 32; hp++) { let lo = 0, hi = 33; while (lo < hi) { const mid = (lo + hi) >> 1, r = dmg(A, me({ hp, [k]: mid }), g.mv, true); if (!r.error && r.max < r.hp) hi = mid; else lo = mid + 1; } need.push(lo); }
+      if (need[32] > 32) fail.push(g); else defs.push({ k, need }); }
+  }
+  let best = null;
+  for (let hp = 0; hp <= 32; hp++) { const d = { def: 0, spd: 0 }; defs.forEach(x => { d[x.k] = Math.max(d[x.k], x.need[hp]); }); if (d.def > 32 || d.spd > 32) continue; const tot = hp + d.def + d.spd; if (!best || tot < best.tot) best = { hp, def: d.def, spd: d.spd, tot }; }
+  Object.assign(sp, { hp: best.hp, def: best.def, spd: best.spd });
+  return { sp, fail, free: 66 - spSum(sp) };
+}
+function goalsHtml(t) {
+  const G = goalsOf(t); if (!G.length) return '';
+  const R = solveGoals(t), en = I18N.lang === 'en', pts = SK.map((k, j) => `${R.sp[k]} ${I18N.t(SKES[j])}`).filter((x, j) => R.sp[SK[j]]).join(' / ') || '—';
+  const ok = !R.fail.length && R.free >= 0;
+  return `<div class="card" id="optGoals" style="display:grid;gap:6px"><b class="small">Tus objetivos</b>${G.map((g, i) => `<div class="lbl" style="flex-wrap:nowrap"><span class="small" data-noi18n>${R.fail.includes(g) ? '✗ ' : '✓ '}${esc(goalLabel(g))}</span><button type="button" data-gdel="${i}" aria-label="Quitar objetivo" style="min-height:32px">✕</button></div>`).join('')}
+    <p style="margin:0" data-noi18n><b>${esc(pts)}</b></p>
+    <p class="small mut" style="margin:0" data-noi18n>${R.fail.length ? (en ? 'The goals marked ✗ cannot be met with your nature and set.' : 'Los objetivos con ✗ no se pueden cumplir con tu naturaleza y tu set.') : R.free < 0 ? (en ? `All together they need ${66 - R.free} points and you only have 66: drop one.` : `Todos juntos piden ${66 - R.free} puntos y solo tienes 66: quita alguno.`) : (en ? `${R.free} points left to spend as you like.` : `Te sobran ${R.free} puntos para repartir a tu gusto.`)}</p>
+    ${ok ? '<button type="button" id="goalsApply" class="pri">Aplicar este reparto</button>' : ''}</div>`;
+}
 function renderOpt() {
   const t = S.team[OPT.i], dlg = $('#optDlg'), T = mon(OPT.tgt) ? OPT.tgt : '', goal = OPT.goal;
   const mvOpts = goal === 'def' ? (T ? setSide(T).mvs : []) : goal === 'ko' ? dmgMoves(t.mv || []) : [];
   if (mvOpts.length && !mvOpts.includes(OPT.mv)) {   // default: the move that hurts most
     const me = Object.assign({}, t, { boost: 0, status: '', hp: 100 }), foe = T ? setSide(T) : null; let bv = -1; OPT.mv = mvOpts[0];
-    if (foe) mvOpts.forEach(m => { const ph = D.moves[m].c === 'P', r = goal === 'def' ? dmg(Object.assign({}, foe, { sp: { [ph ? 'atk' : 'spa']: 32 } }), me, m) : dmg(me, foe, m); if (!r.error && r.max / r.hp > bv) { bv = r.max / r.hp; OPT.mv = m; } }); }
+    if (foe) mvOpts.forEach(m => { const ph = D.moves[m].c === 'P', r = goal === 'def' ? dmg(Object.assign({}, foe, { sp: { [ph ? 'atk' : 'spa']: 32 } }), me, m, true) : dmg(me, foe, m); if (!r.error && r.max / r.hp > bv) { bv = r.max / r.hp; OPT.mv = m; } }); }
   const R = optRun();
   dlg.innerHTML = `<form method="dialog" style="display:grid;gap:10px;min-width:min(520px,86vw)"><div class="lbl" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0;font-size:18px">Optimizar puntos · ${esc(mon(t.id).es)}</h3><button value="x" aria-label="Cerrar" style="flex:none">✕</button></div>
     <div class="seg" role="group" aria-label="Objetivo">${[['spe', 'Ser más rápido'], ['def', 'Aguantar un golpe'], ['ko', 'Asegurar un KO']].map(([v, l]) => `<button type="button" data-og="${v}" aria-pressed="${goal === v}">${l}</button>`).join('')}</div>
@@ -1581,7 +1776,8 @@ function renderOpt() {
     ${goal !== 'spe' ? `<label>${goal === 'def' ? 'Su ataque' : 'Tu ataque'}<select id="optMv">${mvOpts.map(m => `<option value="${m}"${m === OPT.mv ? ' selected' : ''}>${esc(mvEs(m))}</option>`).join('') || '<option value="">—</option>'}</select></label>` : ''}
     ${goal === 'ko' ? `<label>Su volumen<select id="optBulk">${[['none', 'Sin puntos de volumen'], ['hp', '32 en PS'], ['both', '32 en PS y 32 en la defensa que golpeas']].map(([v, l]) => `<option value="${v}"${OPT.bulk === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
     <div class="card" id="optOut"><p style="margin:0" data-noi18n>${esc(R.txt || R.msg)}</p>${R.sp ? `<p class="small mut" style="margin:6px 0 0">Los demás puntos no cambian. ${goal === 'spe' ? '' : 'El rival lleva su objeto, habilidad y naturaleza más usados.'}</p>` : ''}</div>
-    ${R.sp ? `<button type="button" class="pri" id="optApply">Aplicar a ${esc(mon(t.id).es)}</button>` : ''}</form>`;
+    ${R.sp ? `<button type="button" class="pri" id="optApply">Aplicar a ${esc(mon(t.id).es)}</button>` : ''}
+    ${T && (goal === 'spe' || OPT.mv) ? '<button type="button" id="goalAdd">Añadir a mis objetivos</button>' : ''}${goalsHtml(t)}</form>`;
   OPT.res = R;
 }
 function openOpt(i) { OPT.i = i; const dlg = $('#optDlg'); renderOpt(); if (!dlg.open) dlg.showModal(); }
@@ -1941,7 +2137,7 @@ function cleanGame(o) {
   const g = {
     gid: str(o.gid, 60), ts: num(o.ts), date: str(o.date, 40), mode: o.mode === 'showdown' ? 'showdown' : 'champions', fmt: o.fmt === 'bo3' ? 'bo3' : 'bo1',
     game: num(o.game), res: o.res === 'W' || o.res === 'L' ? o.res : undefined, src: str(o.src, 20), rival: str(o.rival, 40), elo: num(o.elo), tier: ['Alta', 'Media', 'Baja'].includes(o.tier) ? o.tier : undefined,
-    cause: str(o.cause, 40), note: str(o.note, 2000), rid: typeof o.rid === 'string' && /^[\w-]{1,120}$/.test(o.rid) ? o.rid : undefined,
+    cause: str(o.cause, 40), note: str(o.note, 2000), ai: str(o.ai, 8000), rid: typeof o.rid === 'string' && /^[\w-]{1,120}$/.test(o.rid) ? o.rid : undefined,
     replay: typeof o.replay === 'string' && RP_URL.test(o.replay) ? o.replay : undefined, ots: typeof o.ots === 'boolean' ? o.ots : undefined, rpDone: o.rpDone === true || undefined,
     opp: ids(o.opp) || [], plan: ids(o.plan), mine: ids(o.mine), lead: ids(o.lead), oppLead: ids(o.oppLead), oppBrought: ids(o.oppBrought),
     flags: Array.isArray(o.flags) ? o.flags.filter(f => typeof f === 'string').map(f => f.slice(0, 300)).slice(0, 60) : undefined,
@@ -2032,7 +2228,7 @@ function bind() {
   $$('[data-fmt]').forEach(b => b.onclick = () => { S.fmt = b.dataset.fmt; renderHeader(); renderPreview(); renderTeams(); save(); });
   $$('[data-group]').forEach(b => b.onclick = () => { const v = b.dataset.group === 'prep' ? (S.lastPrep || 'preview') : (S.lastRev || 'log'); $(`.subtabs [data-view="${v}"]`).click(); });
   $('#playClose').onclick = () => $('#play').close();
-  $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'stats') renderStats(); if (S.view === 'team') renderTeam(); if (S.view === 'plan') renderPlanSheet(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
+  $$('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; renderHeader(); if (S.view === 'calc') renderCalc(); if (S.view === 'log') renderLog(); if (S.view === 'tour') renderTour(); if (S.view === 'stats') renderStats(); if (S.view === 'team') renderTeam(); if (S.view === 'plan') renderPlanSheet(); if (S.view === 'teams') renderTeams(); scrollTo(0, 0); });
   $('#oppPaste').onclick = () => { $('#oppErr').textContent = ''; $('#pasteDlg').showModal(); $('#oppTxt').focus(); };
   $('#oppLoad').onclick = async e => { e.preventDefault(); let txt = $('#oppTxt').value; if (!txt.trim()) return;
     try { txt = await pasteText(txt); } catch (err) { $('#oppErr').textContent = err.message; return; }
@@ -2125,6 +2321,9 @@ function bind() {
   $('#team').addEventListener('click', e => { const b = e.target.closest('[data-opt]'); if (b) openOpt(+b.dataset.opt); });
   $('#optDlg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.og) { OPT.goal = b.dataset.og; renderOpt(); }
+    if (b.id === 'goalAdd') { const t = S.team[OPT.i], g = cleanGoal(Object.assign({ for: t.id }, OPT, { mv: OPT.goal === 'spe' ? '' : OPT.mv })); if (g) { const L = goalsOf(t); if (!L.some(x => JSON.stringify(x) === JSON.stringify(g))) t.goals = L.concat(g).slice(-8); save(); renderOpt(); } return; }
+    if (b.dataset.gdel !== undefined) { const t = S.team[OPT.i], L = goalsOf(t); L.splice(+b.dataset.gdel, 1); t.goals = L; save(); renderOpt(); return; }
+    if (b.id === 'goalsApply') { const t = S.team[OPT.i]; t.sp = solveGoals(t).sp; S.calc = null; $('#optDlg').close(); save(); renderTeam(); renderPreview(); toast('Reparto aplicado'); return; }
     if (b.id === 'optApply' && OPT.res && OPT.res.sp) { const t = S.team[OPT.i]; t.sp = Object.assign({}, t.sp, OPT.res.sp); if (OPT.res.nat) t.nat = OPT.res.nat; S.calc = null; $('#optDlg').close(); renderTeam(); renderPreview(); save(); toast('Puntos aplicados'); } });
   $('#optDlg').addEventListener('change', e => { const t = e.target;
     if (t.id === 'optT') { const m = findMonEs(t.value); OPT.tgt = m ? m.id : ''; OPT.mv = ''; }
@@ -2141,6 +2340,10 @@ function bind() {
   $('#planList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const mp = S.mplans = S.mplans || {};
     if (b.dataset.mpkeep) { const k = b.dataset.mpkeep, r = PLANR.find(x => x.k === k) || {}; const cur = mp[k] || {}; mp[k] = Object.assign(cur, { keep: !cur.keep, label: cur.label || r.label || '', mons: cur.mons || r.mons }); save(); renderPlanSheet(); }
     if (b.dataset.mpuse) { const r = PLANR.find(x => x.k === b.dataset.mpuse); if (!r) return; S.opp = oppOf(r.mons).map(o => ({ id: o.id, mega: o.mega, flags: o.flags })); S.chosen = null; S.cell = null; S.view = 'preview'; renderHeader(); renderPreview(); save(); scrollTo(0, 0); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; if (b.dataset.bk === 'save') backupSave(); else $('#bkFile').click(); });
+  $('#bkFile').onchange = e => { backupLoad(e.target.files[0]); e.target.value = ''; };
+  $('#tourOut').addEventListener('click', e => { const b = e.target.closest('button'); if (b) tourClick(b); });
+  $('#tourOut').addEventListener('change', e => { if (e.target.dataset.trf) tourInput(e.target); });
   $('#csvLog').onclick = csvLog; $('#logMore').onclick = () => { LOGALL = !LOGALL; renderLog(); }; $('#rpBulk').onclick = rpImportUser;
   $('#rpDemo').onclick = async () => { try { runReplay(await (await fetch('sample.txt')).text(), true); } catch (e) { toast('No se pudo cargar el ejemplo'); } };
   $('#rpOut').addEventListener('click', e => {
@@ -2164,7 +2367,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v42';
+const APP_V = 'coach-vgc-v43';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
@@ -2177,7 +2380,7 @@ function updShow() {
   $('#updX').onclick = () => $('#upd').remove();
 }
 const newGames = () => [0,1,2].map(() => ({ brought:[], lead:[], plan:null, res:null }));
-function renderAll() { lvGuard(); if (S.view === 'stats') setTimeout(renderStats); if (S.view === 'plan') setTimeout(renderPlanSheet); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
+function renderAll() { lvGuard(); if (S.view === 'tour') setTimeout(renderTour); if (S.view === 'stats') setTimeout(renderStats); if (S.view === 'plan') setTimeout(renderPlanSheet); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
 
 // first visit: one line so someone new knows where to start (only on the opponent view; hidden once closed or once there is a game in the log)
 function welcome() {

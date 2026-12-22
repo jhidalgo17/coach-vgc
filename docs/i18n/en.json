@@ -256,7 +256,6 @@
 "Baya Zidra": "Sitrus Berry",
 "Elige un movimiento de daño.": "Pick a damaging move.",
 "Copiar": "Copy",
-"Sus ataques": "Their attacks",
 "Nadie ha publicado el código réplica de este equipo": "Nobody has published this team's rental code",
 "Réplica: no disponible": "Rental code: not available",
 "campeón": "champion",
@@ -660,7 +659,47 @@
 "Su equipo": "Their team",
 "Dejar de grabar esta partida": "Stop recording this game",
 "Mientras juegas, Coach VGC solo apunta. Al acabar, la partida queda analizada en Repasar.": "While you play, Coach VGC only records. When the game ends, it is analysed in Review.",
-"Datos de la Pokédex: tipos y estadísticas base.": "Pokédex data: types and base stats."
+"Datos de la Pokédex: tipos y estadísticas base.": "Pokédex data: types and base stats.",
+"Torneo": "Tournament",
+"Apunta cada ronda entre partidas y al final verás qué perdiste y por qué. Aquí no hay consejos: en un torneo no se permite ayuda externa durante la partida.": "Note each round between games and at the end you will see what you lost and why. There is no advice here: tournaments do not allow outside help during a game.",
+"· torneo": "· tournament",
+"Copia de seguridad": "Back up",
+"Restaurar copia": "Restore backup",
+"Tus datos": "Your data",
+"Guarda en un archivo tu registro, equipo, notas y torneos. Restaurar añade las partidas que falten y pone el equipo y las notas de la copia.": "Saves your log, team, notes and tournaments to a file. Restoring adds the missing games and loads the team and notes from the backup.",
+"El archivo es demasiado grande": "The file is too large",
+"Ese archivo no es una copia de Coach VGC": "That file is not a Coach VGC backup",
+"Restaurar": "Restore",
+"El equipo y las notas de la copia sustituyen a los de ahora. Tus partidas actuales no se borran.": "The team and notes in the backup replace your current ones. Your current games are not deleted.",
+"Copia restaurada": "Backup restored",
+"No se pudo leer el archivo": "The file could not be read",
+"Nombre del torneo": "Tournament name",
+"p. ej. Liga local de Barcelona": "e.g. Local league",
+"Empezar torneo": "Start tournament",
+"Se guarda con el equipo que tienes ahora en «Mi equipo».": "It is saved with the team you currently have in “My team”.",
+"Abrir": "Open",
+"Copiar resumen": "Copy summary",
+"Cerrar torneo": "Close tournament",
+"Borrar torneo": "Delete tournament",
+"Pulsa otra vez: se borra con sus partidas": "Press again: its games are deleted too",
+"Nueva ronda": "New round",
+"Rival (nombre)": "Opponent (name)",
+"Añadir Pokémon suyo": "Add their Pokémon",
+"Usar el de la pestaña Rival": "Use the one in Opponent",
+"Rival trajo": "They brought",
+"Añade sus Pokémon arriba.": "Add their Pokémon above.",
+"Qué pasó": "What happened",
+"Por qué perdiste": "Why you lost",
+"Qué ajustar": "What to adjust",
+"Resumen": "Summary",
+"sin causa marcada": "no cause marked",
+"Sin rondas perdidas.": "No rounds lost.",
+"Lo que más viste en tus derrotas": "What you saw most in your losses",
+"Añadir a mis objetivos": "Add to my goals",
+"Tus objetivos": "Your goals",
+"Quitar objetivo": "Remove goal",
+"Aplicar este reparto": "Apply this spread",
+"Reparto aplicado": "Spread applied"
 },
 "patterns": [
 [
@@ -1686,6 +1725,26 @@
 [
 "{0} de {1} tumbó a tus dos Pokémon a la vez. {2}",
 "{1}'s {0} knocked out both your Pokémon at once. {2}"
+],
+[
+"Partida {0#}",
+"Game {0}"
+],
+[
+"Ronda {0#}",
+"Round {0}"
+],
+[
+"Partidas {0#}-{1#}",
+"Games {0}-{1}"
+],
+[
+"Quitar {0}",
+"Remove {0}"
+],
+[
+"Copia del {0}: {1#} partidas nuevas, {2#} Pokémon de equipo y {3#} torneos.",
+"Backup from {0}: {1} new games, {2} team Pokémon and {3} tournaments."
 ]
 ]
 }

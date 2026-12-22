@@ -49,8 +49,8 @@ function damage(A, B, mv, F) {
   const field = new Field({ gameType: 'Doubles', weather: F.weather || undefined, terrain: F.terrain || undefined,
     attackerSide: { isHelpingHand: !!F.helpingHand, isTailwind: !!F.tailwind },
     defenderSide: { isReflect: !!F.reflect, isLightScreen: !!F.lightScreen, isAuroraVeil: !!F.auroraVeil, isFriendGuard: !!F.friendGuard } });
-  const move = new Move(gen, mv.name, { isCrit: !!F.crit, overrides: { basePower: mv.bp, type: mv.type, category: mv.cat }, isSpread: F.spread === undefined ? undefined : F.spread });
-  if (F.spread === false) move.target = 'normal';
+  const move = new Move(gen, mv.name, { isCrit: !!F.crit, overrides: Object.assign({ basePower: mv.bp, type: mv.type, category: mv.cat }, F.spread === false && { target: 'normal' }), isSpread: F.spread === undefined ? undefined : F.spread });
+  // the override above survives the engine's internal copy of the move; setting move.target alone did not
   let res;
   try { res = calculate(gen, a.p, d.p, move, field); } catch (e) { return { error: String(e.message || e) }; }
   let rolls = res.damage; if (typeof rolls === 'number') rolls = [rolls]; if (Array.isArray(rolls[0])) rolls = rolls.map(r => r.reduce((s, x) => s + x, 0));
