@@ -14,7 +14,7 @@ FAKE_SD = f"""<!doctype html><html><head><title>Showdown</title></head><body><di
 issues = []
 def chk(c, msg):
     if not c: issues.append(msg); print('FAIL', msg)
-TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml'}
+TYPES = {'.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml'}
 async def serve_app(route):
     path = re.sub(r'[?#].*$', '', route.request.url[len(APP):]) or 'index.html'
     f = os.path.normpath(os.path.join(DOCS, path))

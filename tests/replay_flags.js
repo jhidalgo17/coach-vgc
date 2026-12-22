@@ -8,4 +8,6 @@ chk(g1.luck.mine === 1 && /Basculegion quedó dormido por el efecto secundario d
 chk(/Garchomp cayó por Piel Tosca de Meowstic .*Calco/.test(t(g1)), 'G1 traced Rough Skin KO: ' + t(g1));
 chk(/Dragon Energy de Regidrago tumbó a tus dos Pokémon a la vez en el primer turno\. .*tipo Hada/.test(t(g2)) && g2.cause === 'vista previa', 'G2 Dragon Energy double KO: ' + t(g2));
 chk(!/dormido|Piel Tosca|tumbó/.test(t(g3)), 'G3 no false flags: ' + t(g3));
+const tl = R.timeline(R.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'bo3_psy_g2.log'), 'utf8')), g2);
+chk(tl.length === g2.turns && tl[0].key && tl[0].mine === 2 && tl[0].why.filter(w => w.k === 'ko' && w.mine).length === 2, 'timeline: turn 1 marks the double KO: ' + JSON.stringify(tl[0]));
 console.log('ISSUES', bad.length); process.exit(bad.length ? 1 : 0);

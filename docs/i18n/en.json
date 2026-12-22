@@ -699,7 +699,23 @@
 "Tus objetivos": "Your goals",
 "Quitar objetivo": "Remove goal",
 "Aplicar este reparto": "Apply this spread",
-"Reparto aplicado": "Spread applied"
+"Reparto aplicado": "Spread applied",
+"Copia un enlace con tu equipo y este rival": "Copy a link with your team and this opponent",
+"Copia un enlace para enviar tu equipo": "Copy a link to send your team",
+"Compartir": "Share",
+"Compartir enlace": "Share link",
+"No hay nada que compartir todavía": "Nothing to share yet",
+"Ese enlace no se puede leer": "That link can't be read",
+"Te han enviado un enlace": "You've been sent a link",
+"Si lo usas como tu equipo, sustituye al que tienes ahora.": "If you use it as your team, it replaces the one you have now.",
+"Abrir la vista previa completa": "Open the full team preview",
+"Cargar solo el rival": "Load the opponent only",
+"Ponerlo como rival": "Set it as the opponent",
+"Línea de tiempo": "Timeline",
+"Los turnos clave van marcados. Toca un turno para ver las jugadas.": "Key turns are highlighted. Tap a turn to see the plays.",
+"Pokémon que os quedan": "Pokémon left on each side",
+"Error tuyo": "Your mistake",
+"Tú": "You"
 },
 "patterns": [
 [
@@ -1745,6 +1761,42 @@
 [
 "Copia del {0}: {1#} partidas nuevas, {2#} Pokémon de equipo y {3#} torneos.",
 "Backup from {0}: {1} new games, {2} team Pokémon and {3} tournaments."
+],
+[
+"Turno {0#}",
+"Turn {0}"
+],
+[
+"Cae tu {0}",
+"Your {0} faints"
+],
+[
+"Cae su {0}",
+"Their {0} faints"
+],
+[
+"Tu Mega: {0}",
+"Your Mega: {0}"
+],
+[
+"Su Mega: {0}",
+"Their Mega: {0}"
+],
+[
+"Tú: {0}",
+"You: {0}"
+],
+[
+"Entra {0}",
+"{0} switches in"
+],
+[
+"{0} megaevoluciona",
+"{0} Mega Evolves"
+],
+[
+"{0} se debilita",
+"{0} faints"
 ]
 ]
 }
