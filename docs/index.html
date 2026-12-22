@@ -22,7 +22,7 @@
 <meta property="og:locale" content="es_ES">
 <meta property="og:locale:alternate" content="en_GB">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Coach VGC","url":"https://jhidalgo17.github.io/coach-vgc/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Team preview coach, damage calculator, real teams and replay analysis for Pokémon VGC in Champions and Showdown."}</script>
-<meta name="theme-color" content="#d7330f">
+<meta name="theme-color" content="#121833">
 <meta property="og:title" content="Coach VGC">
 <meta property="og:description" content="Qué cuatro llevar y con quién abrir, con el porqué. Gratis, sin cuenta, en el móvil o el ordenador.">
 <meta property="og:image" content="https://jhidalgo17.github.io/coach-vgc/img/og-es.png">
@@ -32,267 +32,224 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,600..900&display=swap" rel="stylesheet">
 <style>
-:root{--fill:light-dark(#d7330f,#b83210);color-scheme:light dark;--bg:light-dark(#fff,#111216);--ink:light-dark(#16181d,#f1f1f2);--mut:light-dark(#5d6370,#a3a8b3);--pan:light-dark(#f3f4f6,#1b1d22);--line:light-dark(#e2e4e8,#2a2d34);--red:#d7330f;--red2:#ff5a36;--deep:#8f1d06;--gold:#ffcb3d}
+/* "Match broadcast": their side in red, yours in blue, one yellow for the thing you press. Archivo, wide and leaning, for the names on screen. */
+:root{color-scheme:light dark;--night:#121833;--night2:#1c2447;--foe:#cc2a1f;--you:#2348c7;--hi:#ffd23a;--bg:light-dark(#eef0f6,#0c0f1e);--sheet:light-dark(#fff,#151a31);--ink:light-dark(#121833,#eef0f8);--mut:light-dark(#545b77,#a2a9c6);--line:light-dark(#d3d7e6,#2b3256);--cut:10px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}img{max-width:100%;display:block}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.02;margin:0;letter-spacing:-.01em}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1,.title,.logo{font-style:italic;font-stretch:118%;font-weight:850;text-transform:uppercase;line-height:1;letter-spacing:-.005em}
+.title{font-size:clamp(26px,4vw,46px);margin-bottom:34px;max-width:20ch}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
 html[lang=es] [data-l=en],html[lang=en] [data-l=es],[hidden]{display:none!important}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:14px;font-weight:700;font-size:18px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(0)}
-.btn.main{background:#fff;color:var(--red);box-shadow:0 8px 24px #0003}
-.btn.ghost{background:#ffffff1f;color:#fff;border:2px solid #ffffff73}
-.btn.red{background:var(--fill);color:#fff;box-shadow:0 6px 18px #d7330f55}
-/* nav */
-nav{position:fixed;top:0;left:0;right:0;z-index:20;transition:background .25s,box-shadow .25s}
-nav .wrap{display:flex;align-items:center;gap:18px;height:64px}
-nav .logo{display:flex;align-items:center;gap:10px;font:800 24px "Barlow Condensed",sans-serif;color:#fff;text-decoration:none}
-nav .logo img{width:36px;height:36px;border-radius:10px}
-nav .links{margin-left:auto;display:flex;gap:18px;align-items:center}
-nav .links a{color:#fff;text-decoration:none;font-weight:600}
-nav .lang{color:#fff;background:transparent;border:1px solid #fff8;border-radius:99px;padding:4px 12px;font:inherit;font-weight:600;cursor:pointer}
-nav .cta{background:#fff;color:var(--red)!important;padding:8px 16px;border-radius:10px}
-nav.solid{background:var(--red);box-shadow:0 2px 14px #0003}
-@media(max-width:760px){nav .links a.hide{display:none}}
-/* hero */
-.hero{position:relative;background:radial-gradient(1200px 600px at 80% 10%,var(--red2),transparent 60%),linear-gradient(160deg,var(--red) 0%,var(--deep) 100%);color:#fff;padding:110px 0 120px;overflow:hidden}
-.hero:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:70px;background:var(--bg);clip-path:ellipse(75% 100% at 50% 100%)}
-.hero .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;position:relative;z-index:2}
-.hero h1{font-size:clamp(44px,6.4vw,78px);font-weight:800}
-.hero h1 em{font-style:normal;color:var(--gold)}
-.hero p.lead{font-size:clamp(18px,2vw,21px);max-width:560px;opacity:.95;margin:18px 0 26px}
-.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
-.hero .ticks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:24px;font-weight:600;font-size:15px;opacity:.95}
-.hero .ticks span:before{content:"✓ ";color:var(--gold)}
-.ball{position:absolute;width:560px;height:560px;right:-160px;top:-120px;border-radius:50%;opacity:.09;background:linear-gradient(#fff 0 47%,transparent 47% 53%,#fff 53%);animation:spin 40s linear infinite;z-index:0}
-.ball:after{content:"";position:absolute;inset:38%;border-radius:50%;border:26px solid #fff;background:transparent}
-@keyframes spin{to{transform:rotate(360deg)}}
-.stage{position:relative;height:540px}
-.phone{position:absolute;left:50%;top:50%;width:250px;transform:translate(-50%,-50%) rotate(-4deg);border-radius:34px;padding:10px;background:#16181d;box-shadow:0 30px 60px #0006,0 0 0 2px #ffffff22 inset;animation:bob 6s ease-in-out infinite}
-.phone img{border-radius:26px;width:100%;aspect-ratio:780/1688;object-fit:cover;object-position:top}
-@keyframes bob{50%{transform:translate(-50%,-53%) rotate(-2deg)}}
-.orbit{position:absolute;inset:0;pointer-events:none}
-.orbit .mon{position:absolute;pointer-events:auto;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 8px 10px #0005);opacity:0;transition:opacity .6s}
-.orbit .mon.on{opacity:1}
-.orbit .mon:hover .spr{animation:hop .5s}
-@keyframes float{50%{transform:translateY(-16px)}}
-@keyframes hop{30%{transform:translateY(-22px) scale(1.08)}60%{transform:translateY(0) scale(.96,1.04)}}
-.spr{background-image:url(sprites.webp);background-repeat:no-repeat;image-rendering:pixelated;display:block;position:relative}
-.spr{overflow:hidden}.spr>i{position:absolute;overflow:hidden;background-repeat:no-repeat;image-rendering:pixelated}.spr.ani-on>i{display:none}.spr>img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;object-position:center 75%;image-rendering:pixelated;opacity:0}.spr>img.fit{inset:auto;object-fit:fill}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}.spr>img.idle{transform-origin:50% 88%;animation:idle 1.3s steps(1,end) infinite}@keyframes idle{0%{transform:none}50%{transform:scale(1.035,.965)}}
-@media(max-width:900px){.hero .grid{grid-template-columns:1fr}.stage{height:420px;margin-top:10px}.phone{width:200px}.hero{padding-top:96px}}
-/* sections */
-section{padding:80px 0;position:relative}
-.kicker{display:inline-block;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.08em;font-size:14px;margin-bottom:8px}
-h2{font-size:clamp(34px,4.6vw,52px);font-weight:800;margin-bottom:12px}
-.sub{color:var(--mut);font-size:19px;max-width:680px;margin:0 0 36px}
-.center{text-align:center}.center .sub{margin-left:auto;margin-right:auto}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
-/* how it works */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.step{background:var(--pan);border-radius:22px;padding:24px;position:relative;overflow:hidden}
-.step .n{width:42px;height:42px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center;font:800 22px "Barlow Condensed",sans-serif;margin-bottom:12px}
-.step h3{font-size:28px;margin-bottom:6px}.step p{margin:0;color:var(--mut)}
-.six{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
-.six .s{aspect-ratio:1;border-radius:14px;background:var(--bg);border:2px dashed var(--line);display:grid;place-items:center;position:relative;transition:border-color .3s,box-shadow .3s}
-.six .s .spr{transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.six .s.in .spr{transform:scale(1)}.six .s.in{border-style:solid}
-.six .s.pick{border-color:var(--red);box-shadow:0 0 0 3px #d7330f33}
-.six .s.pick:after{content:attr(data-tag);position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--fill);color:#fff;font-size:11px;font-weight:700;padding:0 8px;border-radius:99px;white-space:nowrap}
-.mini{margin-top:18px;border-radius:16px;overflow:hidden;box-shadow:0 10px 24px #0002;max-height:300px}
-.mini img{width:100%}
-@media(max-width:860px){.steps{grid-template-columns:1fr}}
-/* features */
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.feat{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg);transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
-.feat:hover{transform:translateY(-6px);box-shadow:0 18px 40px #0000001f}
-.feat .shot{height:220px;overflow:hidden;background:linear-gradient(160deg,#ffe3da,#ffd0c2)}
-.feat .shot img{width:78%;margin:22px auto 0;border-radius:16px 16px 0 0;box-shadow:0 8px 24px #0003;transition:transform 4s ease}
-.feat:hover .shot img{transform:translateY(-30%)}
-.feat .txt{padding:20px 22px 24px}.feat h3{font-size:26px;margin-bottom:6px}.feat p{margin:0;color:var(--mut);font-size:16px}
-.feat .ic{font-size:26px;margin-right:6px}
-@media (prefers-color-scheme:dark){.feat .shot{background:linear-gradient(160deg,#3a1a12,#24120d)}}
-@media(max-width:900px){.feats{grid-template-columns:1fr 1fr}}@media(max-width:600px){.feats{grid-template-columns:1fr}}
-/* meta teams */
-.meta{background:linear-gradient(180deg,var(--pan),var(--bg))}
-.marq{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.track{display:flex;gap:16px;width:max-content;animation:marq 60s linear infinite;padding:10px 0}
-.marq:hover .track{animation-play-state:paused}
-@keyframes marq{to{transform:translateX(-50%)}}
-.team{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-width:300px}
-.team .who{font-weight:700}.team .ev{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
-.team .row{display:flex;gap:2px;margin-top:6px}
-.team .place{display:inline-block;background:var(--gold);color:#3b2a00;font-weight:800;border-radius:8px;padding:0 8px;margin-right:6px;font-size:14px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 26px;border:0;background:none;color:#fff;font:700 17px/1.2 Archivo,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+.btn:before{content:"";position:absolute;inset:0;z-index:-1;transform:skewX(-11deg);background:var(--bb,var(--night));border-radius:3px;box-shadow:inset 0 0 0 2px var(--bl,transparent);transition:filter .15s}
+.btn:hover:before{filter:brightness(1.1)}.btn:active{translate:0 1px}
+.btn.yellow{--bb:var(--hi);color:#1b1600}.btn.line{--bb:transparent;--bl:#ffffff66}.btn.red{--bb:var(--foe)}
+.btn.small{min-height:40px;padding:6px 18px;font-size:15px}
+nav{background:var(--night);color:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid #ffffff1c}
+nav .wrap{display:flex;align-items:center;gap:16px;height:62px}
+.logo{display:flex;align-items:center;gap:9px;font-size:19px;color:#fff;text-decoration:none;white-space:nowrap}
+.logo i{width:14px;height:24px;transform:skewX(-14deg);background:linear-gradient(var(--foe) 0 50%,#4d74ff 50%)}
+nav .links{margin-left:auto;display:flex;gap:20px;align-items:center}
+nav .links a:not(.btn){text-decoration:none;font-weight:600;font-size:15px}nav .links a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+.lang{color:#fff;background:none;border:1px solid #ffffff55;border-radius:3px;min-height:36px;padding:0 10px;font:600 13px Archivo,sans-serif;cursor:pointer}
+@media(max-width:760px){nav .links a.hide{display:none}nav .links{gap:12px}.logo{font-size:16px}}
+
+.hero{background:var(--night);color:#fff;padding:44px 0 56px}
+.intro{display:grid;grid-template-columns:1.35fr .65fr;gap:24px 40px;align-items:end;margin-bottom:38px}
+h1{font-size:clamp(27px,4.6vw,52px)}
+@media(max-width:860px){h1{font-size:clamp(27px,7.4vw,58px)}}
+.lead{margin:0 0 20px;color:#c9cfee;font-size:18px;max-width:46ch}.lead b{color:#fff}
+.ctas{display:flex;flex-wrap:wrap;gap:12px 18px;padding-inline:5px}
+@media(max-width:860px){.intro{grid-template-columns:1fr}.hero{padding-top:28px}}
+.duel{background:var(--night2);border-radius:6px;padding:18px 18px 16px}
+.ask{margin:0 0 14px;font-weight:700;font-size:18px}
+.side{position:relative;padding:10px 0 0}
+.side h2{display:inline-block;font:italic 800 14px/1 Archivo,sans-serif;font-stretch:112%;text-transform:uppercase;padding:7px 22px 7px 12px;clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,0 100%);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side h2 .who{font-style:normal;font-weight:600;font-stretch:100%;text-transform:none;margin-left:8px;opacity:.9}
+.foe h2{background:var(--foe)}.you h2{background:var(--you)}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.side .six{border-top:3px solid var(--c);padding-top:8px}.foe{--c:var(--foe)}.you{--c:var(--you);margin-top:8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:112px;padding:8px 3px 6px;background:linear-gradient(170deg,#ffffff14 55%,color-mix(in srgb,var(--c) 45%,transparent) 55%);border:2px solid transparent;border-radius:4px;color:#fff;font:600 12px/1.15 Archivo,sans-serif;text-align:center}
+.tile .nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.tile{cursor:pointer;transition:translate .15s,border-color .15s,background-color .15s}button.tile:hover{translate:0 -3px}
+button.tile[aria-pressed=true]{border-color:var(--hi);background-color:var(--you)}
+.tile .slotn{position:absolute;top:0;left:0;background:var(--hi);color:#1b1600;font:800 11px/1 Archivo,sans-serif;padding:4px 7px;border-radius:2px 0 4px 0}
+@media(max-width:700px){.duel{padding:14px 12px}.six{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{min-height:96px}.side h2 .who{display:none}}
+.verdict{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:18px}
+.verdict p{margin:0;flex:1 1 260px;font-size:16px;min-height:3.1em;color:#dfe3fa}
+.from{margin:14px 0 0;font-size:13px;color:#9aa2c8}
+
+.spr{background-image:url(sprites.webp);background-repeat:no-repeat;image-rendering:pixelated;display:block;position:relative;overflow:hidden;flex:none}
+.spr>i{position:absolute;overflow:hidden;background-repeat:no-repeat;image-rendering:pixelated}.spr.ani-on>i{display:none}.spr>img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;object-position:center 75%;image-rendering:pixelated;opacity:0}.spr>img.fit{inset:auto;object-fit:fill}.spr.ani-on{background-image:none!important}.spr.ani-on>img{opacity:1}.spr>img.idle{transform-origin:50% 88%;animation:idle 1.3s steps(1,end) infinite}@keyframes idle{0%{transform:none}50%{transform:scale(1.035,.965)}}
+
+section.how,section.kit,section.meta,section#preguntas{padding:76px 0}
+.plays{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 30px;align-items:start}
+.plays li{display:grid;gap:18px}
+.plays li:nth-child(2){margin-top:44px}.plays li:nth-child(3){margin-top:88px}
+.num{display:block;font:italic 900 76px/.8 Archivo,sans-serif;font-stretch:120%;color:transparent;-webkit-text-stroke:2px var(--ink);margin-bottom:14px}
+.plays h3{font:800 22px/1.15 Archivo,sans-serif;margin-bottom:6px}.plays p{margin:0;color:var(--mut);font-size:16px}
+.device{margin:0;border:8px solid var(--night);border-radius:26px;overflow:hidden;background:var(--night);box-shadow:0 18px 34px -18px #12183399}
+.device img{width:100%;border-radius:18px;aspect-ratio:390/640;object-fit:cover;object-position:top}
+@media(prefers-color-scheme:dark){.device{border-color:#2b3256;background:#2b3256}}
+@media(max-width:820px){.plays{grid-template-columns:1fr;gap:52px}.plays li:nth-child(n){margin:0}.plays .device{max-width:300px;width:100%;justify-self:center}}
+
+.kit{background:var(--sheet)}
+.bag{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:start}
+.tools{display:grid}
+.tools button{display:grid;gap:4px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:18px 16px 18px 20px;color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 0 var(--foe);transition:box-shadow .2s,background .2s}
+.tools button:last-child{border-bottom:1px solid var(--line)}
+.tools strong{font:800 21px/1.2 Archivo,sans-serif}.tools .d{color:var(--mut);font-size:16px}
+.tools button:hover{background:var(--bg)}
+.tools button[aria-selected=true]{box-shadow:inset 6px 0 0 0 var(--foe);background:var(--bg)}
+.scr{display:none}.scr.on{display:block}
+@media(max-width:760px){.tools button[aria-selected=false] .d{display:none}.tools button{padding-block:13px}}
+@media(max-width:760px){.bag{grid-template-columns:1fr;gap:28px}#viewer{width:100%;max-width:300px;justify-self:center}}
+
+.stand{width:100%;border-collapse:collapse;background:var(--sheet);border-top:4px solid var(--night)}
+@media(prefers-color-scheme:dark){.stand{border-top-color:var(--hi)}}
+.stand td{padding:8px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.stand .pl{font:italic 900 24px Archivo,sans-serif;width:64px}.stand .who b{display:block;font-size:16px}.stand .who small{display:block;color:var(--mut);font-size:13px}
+.stand .who{max-width:340px}.stand .who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+.stand .mons div{display:flex;justify-content:flex-end;gap:2px}
 .src{color:var(--mut);font-size:14px;margin-top:14px}
-/* start */
-.start{background:linear-gradient(160deg,var(--red),var(--deep));color:#fff;overflow:hidden}
-.start .sub{color:#ffe6df}.start .kicker{color:var(--gold)}
-.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative;z-index:2}
-.way{background:#ffffff14;border:1px solid #ffffff30;border-radius:22px;padding:24px;backdrop-filter:blur(4px);transition:transform .2s}
-.way.me{background:#fff;color:var(--ink);border-color:#fff;transform:scale(1.03);box-shadow:0 20px 50px #0004}
-@media (prefers-color-scheme:dark){.way.me{background:#1b1d22;color:#f1f1f2;border-color:#ff5a36}}
-.way .tag{display:none;background:var(--gold);color:#3b2a00;font-weight:800;font-size:13px;border-radius:99px;padding:2px 10px;margin-bottom:10px}
-.way.me .tag{display:inline-block}
-.way h3{font-size:30px;margin-bottom:4px}.way .ico{font-size:34px}
-.way ol{padding-left:22px;margin:10px 0 16px}.way li{margin:6px 0}
-.way .btn{font-size:16px;padding:11px 18px}
-.way:not(.me) .btn.red{background:#fff;color:var(--red)}
-.way .note{font-size:14px;opacity:.8}
+@media(max-width:700px){.stand,.stand tbody{display:block}.stand tr{display:grid;grid-template-columns:52px minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--line)}.stand td{border:0;padding:0 10px}.stand .who small{max-width:100%}.stand .mons{grid-column:1/-1;padding-top:6px}.stand .mons div{justify-content:space-between}}
+
+.start{background:var(--you);color:#fff;padding:76px 0}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-items:stretch}
+.way{background:#ffffff14;padding:26px 24px 22px;display:flex;flex-direction:column;align-items:flex-start}
+.way h3{font:italic 800 22px/1.15 Archivo,sans-serif;font-stretch:112%;text-transform:uppercase}
+.way ol{padding-left:20px;margin:14px 0 22px}.way li{margin:8px 0}
+.way .btn{font-size:15px;margin:0 6px;--bb:#fff;color:var(--you)}
+.way.me{background:var(--sheet);color:var(--ink);order:-1}
+.way.me .btn{--bb:var(--foe);color:#fff}
+.way .tag{display:none;font:700 13px Archivo,sans-serif;background:var(--hi);color:#1b1600;padding:4px 10px;border-radius:2px;margin-bottom:12px}.way.me .tag{display:inline-block}
+.way .note{font-size:14px;opacity:.85;margin:14px 0 0}
 .bm{cursor:grab}
-kbd{font:13px ui-monospace,monospace;background:#0000001f;border:1px solid #0003;border-radius:6px;padding:1px 6px}
-@media(max-width:900px){.ways{grid-template-columns:1fr}.way.me{transform:none;order:-1}}
-/* faq */
-.faq{max-width:780px;margin:0 auto}
-details{border-bottom:1px solid var(--line);padding:16px 4px}
-summary{cursor:pointer;font-weight:700;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+kbd{font:13px ui-monospace,monospace;background:#0000001f;border:1px solid #0003;border-radius:4px;padding:1px 6px}
+@media(max-width:900px){.ways{grid-template-columns:1fr}}
+
+.faqgrid{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:0 48px}
+details{border-top:1px solid var(--line);padding:16px 0}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:14px}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";color:var(--red);font-size:26px;line-height:1;transition:transform .2s}
-details[open] summary:after{transform:rotate(45deg)}
-details p{color:var(--mut);margin:10px 0 0}
-/* final */
-.final{text-align:center;padding:90px 0 100px}
-.final .row{display:flex;justify-content:center;gap:6px;margin-bottom:18px}
-.final .row .spr{animation:float 4s ease-in-out infinite}
-footer{background:var(--pan);color:var(--mut);font-size:14px;padding:30px 0 40px}
+summary:after{content:"+";font-weight:400;font-size:28px;line-height:.9;transition:rotate .2s}
+details[open] summary:after{rotate:45deg}
+details p{color:var(--mut);margin:10px 0 0;max-width:62ch}
+@media(max-width:760px){.faqgrid{grid-template-columns:1fr}}
+
+.final{background:var(--foe);color:#fff;text-align:center;padding:56px 0 68px}
+.final .title{margin:8px auto 28px;max-width:22ch}
+.final .row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+footer{background:var(--night);color:#a2a9c6;font-size:14px;padding:30px 0 40px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
-footer a{color:var(--mut)}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
-@media (prefers-color-scheme:dark){#como .kicker,.kicker{color:#ff5a36}.kicker~*.kicker{color:#ff5a36}}
+footer .wrap>div:first-child{max-width:70ch}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <nav id="nav"><div class="wrap">
-  <a class="logo" href="#top"><img src="icons/icon-192.png" alt="">Coach VGC</a>
+  <a class="logo" href="#top"><i aria-hidden="true"></i>Coach VGC</a>
   <div class="links">
-    <a class="hide" href="#como"><span data-l="es">Cómo funciona</span><span data-l="en">How it works</span></a>
-    <a class="hide" href="#empezar"><span data-l="es">Empezar</span><span data-l="en">Get started</span></a>
+    <a class="hide" href="#como"><span data-l="es">Cómo se usa</span><span data-l="en">How to use it</span></a>
+    <a class="hide" href="#empezar"><span data-l="es">Instalar</span><span data-l="en">Install</span></a>
     <a class="hide" href="#preguntas"><span data-l="es">Preguntas</span><span data-l="en">FAQ</span></a>
     <button class="lang" id="lang" aria-label="EN / ES: idioma, language">EN</button>
-    <a class="cta" href="app.html"><span data-l="es">Abrir</span><span data-l="en">Open</span></a>
+    <a class="btn yellow small" href="app.html"><span data-l="es">Abrir</span><span data-l="en">Open</span></a>
   </div>
 </div></nav>
 
 <main>
 <header class="hero" id="top">
-  <div class="ball" aria-hidden="true"></div>
-  <div class="wrap grid">
-    <div>
-      <h1 data-l="es">Tu entrenador de <em>Pokémon VGC</em>, en el bolsillo</h1>
-      <h1 data-l="en">Your <em>Pokémon VGC</em> coach, in your pocket</h1>
-      <p class="lead" data-l="es">Añade los seis Pokémon de tu rival y Coach VGC te dice <b>qué cuatro llevar y con quién abrir</b>, y por qué. Para Pokémon Champions y Showdown, siempre con la regulación vigente.</p>
-      <p class="lead" data-l="en">Add your opponent's six Pokémon and Coach VGC tells you <b>which four to bring and who to lead with</b>, and why. For Pokémon Champions and Showdown, always on the current regulation.</p>
-      <div class="ctas">
-        <a class="btn main" href="app.html"><span data-l="es">▶ Abrir Coach VGC</span><span data-l="en">▶ Open Coach VGC</span></a>
-        <a class="btn ghost" href="#empezar"><span data-l="es">Cómo instalarlo</span><span data-l="en">How to install it</span></a>
-      </div>
-      <div class="ticks">
-        <span data-l="es">Gratis</span><span data-l="en">Free</span>
-        <span data-l="es">Sin cuenta ni anuncios</span><span data-l="en">No account, no ads</span>
-        <span data-l="es">Móvil y ordenador</span><span data-l="en">Phone and computer</span>
-        <span data-l="es">Funciona sin conexión</span><span data-l="en">Works offline</span>
+  <div class="wrap">
+    <div class="intro">
+      <h1 data-l="es">Seis contra seis.<br>Solo entran cuatro.</h1>
+      <h1 data-l="en">Six against six.<br>Only four get in.</h1>
+      <div>
+        <p class="lead" data-l="es">Coach VGC mira los seis de tu rival y te dice <b>qué cuatro llevar, con quién abrir y por qué</b>. Para Pokémon Champions y Showdown, gratis y sin cuenta.</p><p class="lead" data-l="en">Coach VGC reads your opponent's six and tells you <b>which four to bring, who to lead and why</b>. For Pokémon Champions and Showdown, free and with no account.</p>
+        <div class="ctas">
+          <a class="btn yellow" href="app.html"><span data-l="es">Abrir Coach VGC</span><span data-l="en">Open Coach VGC</span></a>
+          <a class="btn line" href="#empezar"><span data-l="es">Ponerlo en el móvil</span><span data-l="en">Put it on your phone</span></a>
+        </div>
       </div>
     </div>
-    <div class="stage" id="stage" aria-hidden="true">
-      <div class="orbit" id="orbit"></div>
-      <div class="phone"><img loading="lazy" data-l="es" src="img/es/preview.webp" alt=""><img loading="lazy" data-l="en" src="img/en/preview.webp" alt=""></div>
+
+    <div class="duel" id="duel" hidden>
+      <p class="ask"><span data-l="es">Prueba tú: toca los cuatro que llevarías.</span><span data-l="en">Your turn: tap the four you would bring.</span></p>
+      <section class="side foe">
+        <h2><span data-l="es">Rival</span><span data-l="en">Opponent</span> <b class="who" id="foeWho"></b></h2>
+        <div class="six" id="foeRow"></div>
+      </section>
+      <section class="side you">
+        <h2><span data-l="es">Tu lado</span><span data-l="en">Your side</span> <b class="who" id="youWho"></b></h2>
+        <div class="six" id="youRow"></div>
+      </section>
+      <div class="verdict">
+        <p id="pickMsg" aria-live="polite"></p>
+        <div class="ctas">
+          <a class="btn yellow" id="askCoach" href="app.html"><span data-l="es">Ver qué dice el coach</span><span data-l="en">See what the coach says</span></a>
+          <button type="button" class="btn line" id="again"><span data-l="es">Otro cruce</span><span data-l="en">Another matchup</span></button>
+        </div>
+      </div>
+      <p class="from" id="duelSrc"></p>
     </div>
   </div>
 </header>
 
-<section id="como">
+<section id="como" class="how">
   <div class="wrap">
-    <div class="center rv">
-      <span class="kicker" data-l="es">Cómo funciona</span><span class="kicker" data-l="en">How it works</span>
-      <h2 data-l="es">Tres toques y sabes cómo jugar la partida</h2><h2 data-l="en">Three taps and you know how to play the game</h2>
-      <p class="sub" data-l="es">No hace falta saber de informática ni de estadísticas. Si sabes qué Pokémon lleva tu rival, ya puedes usarlo.</p>
-      <p class="sub" data-l="en">You don't need to know about computers or numbers. If you know what your opponent brought, you can use it.</p>
-    </div>
-    <div class="steps">
-      <div class="step rv">
-        <div class="n">1</div>
-        <h3 data-l="es">Marca los seis del rival</h3><h3 data-l="en">Pick their six</h3>
-        <p data-l="es">Tócalos o búscalos por nombre. Si tienes su hoja de equipo abierta, pégala y listo.</p>
-        <p data-l="en">Tap them or search by name. If you have their open team sheet, just paste it.</p>
-        <div class="six" id="six"><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div></div>
-      </div>
-      <div class="step rv">
-        <div class="n">2</div>
-        <h3 data-l="es">Mira el plan</h3><h3 data-l="en">See the plan</h3>
-        <p data-l="es">Los tres mejores planes: qué cuatro llevar, quién abre y las dos o tres razones que importan.</p>
-        <p data-l="en">The three best plans: which four to bring, who leads, and the two or three reasons that matter.</p>
-        <div class="mini"><img loading="lazy" data-l="es" src="img/es/play1.webp" alt="Qué llevar"><img loading="lazy" data-l="en" src="img/en/play1.webp" alt="What to bring"></div>
-      </div>
-      <div class="step rv">
-        <div class="n">3</div>
-        <h3 data-l="es">Juega y aprende</h3><h3 data-l="en">Play and learn</h3>
-        <p data-l="es">Apunta el resultado con un toque. Tu registro te enseña con qué ganas, contra qué pierdes y qué cambiar.</p>
-        <p data-l="en">Log the result in one tap. Your log shows what wins, what loses and what to change.</p>
-        <div class="mini"><img loading="lazy" data-l="es" src="img/es/log.webp" alt="Tu registro"><img loading="lazy" data-l="en" src="img/en/log.webp" alt="Your log"></div>
-      </div>
-    </div>
+    <h2 class="title"><span data-l="es">En la vista previa tienes 90 segundos</span><span data-l="en">At team preview you get 90 seconds</span></h2>
+    <ol class="plays">
+      <li>
+        <div class="txt"><b class="num">1</b><h3 data-l="es">Marca sus seis</h3><h3 data-l="en">Mark their six</h3><p data-l="es">Tócalos o búscalos por nombre, en español o en inglés. Si tienes su hoja abierta, pégala y el coach deja de suponer.</p><p data-l="en">Tap them or search by name. If you have their open team sheet, paste it and the coach stops guessing.</p></div>
+        <figure class="device"><img loading="lazy" data-l="es" src="img/es/preview.webp" alt="Coach VGC"><img loading="lazy" data-l="en" src="img/en/preview.webp" alt="Coach VGC"></figure>
+      </li>
+      <li>
+        <div class="txt"><b class="num">2</b><h3 data-l="es">Lee el plan</h3><h3 data-l="en">Read the plan</h3><p data-l="es">Los tres mejores planes: quién sale, quién espera detrás y las razones que pesan. Espacio Raro, Viento Afín, climas e Intimidación incluidos.</p><p data-l="en">The three best plans: who leads, who waits in the back and the reasons that matter. Trick Room, Tailwind, weather and Intimidate included.</p></div>
+        <figure class="device"><img loading="lazy" data-l="es" src="img/es/play1.webp" alt=""><img loading="lazy" data-l="en" src="img/en/play1.webp" alt=""></figure>
+      </li>
+      <li>
+        <div class="txt"><b class="num">3</b><h3 data-l="es">Juega y apúntalo</h3><h3 data-l="en">Play and log it</h3><p data-l="es">Un toque al acabar. En Showdown, con un botón en tus marcadores, las partidas se apuntan solas.</p><p data-l="en">One tap when you finish. On Showdown, with one bookmark button, your games log themselves.</p></div>
+        <figure class="device"><img loading="lazy" data-l="es" src="img/es/log.webp" alt=""><img loading="lazy" data-l="en" src="img/en/log.webp" alt=""></figure>
+      </li>
+    </ol>
   </div>
 </section>
 
-<section style="padding-top:20px">
+<section class="kit">
   <div class="wrap">
-    <div class="center rv">
-      <span class="kicker" data-l="es">Todo en una app</span><span class="kicker" data-l="en">All in one app</span>
-      <h2 data-l="es">Lo que usan los jugadores de torneo, sin complicaciones</h2><h2 data-l="en">What tournament players use, without the hassle</h2>
-    </div>
-    <div class="feats">
-      <div class="feat rv"><div class="shot"><img loading="lazy" data-l="es" src="img/es/preview.webp" alt=""><img loading="lazy" data-l="en" src="img/en/preview.webp" alt=""></div><div class="txt">
-        <h3><span class="ic">🧠</span><span data-l="es">Coach de vista previa</span><span data-l="en">Team preview coach</span></h3>
-        <p data-l="es">Tiene en cuenta Espacio Raro, Viento Afín, climas, Intimidación y mucho más para elegir tus cuatro.</p>
-        <p data-l="en">It weighs Trick Room, Tailwind, weather, Intimidate and much more to pick your four.</p></div></div>
-      <div class="feat rv"><div class="shot"><img loading="lazy" data-l="es" src="img/es/calc.webp" alt=""><img loading="lazy" data-l="en" src="img/en/calc.webp" alt=""></div><div class="txt">
-        <h3><span class="ic">🧮</span><span data-l="es">Calculadora de daño</span><span data-l="en">Damage calculator</span></h3>
-        <p data-l="es">Exacta para Pokémon Champions. ¿Aguanta? ¿Lo deja KO? Lo sabes antes de jugar.</p>
-        <p data-l="en">Exact for Pokémon Champions. Does it survive? Is it a KO? Know before you play.</p></div></div>
-      <div class="feat rv"><div class="shot"><img loading="lazy" data-l="es" src="img/es/teams.webp" alt=""><img loading="lazy" data-l="en" src="img/en/teams.webp" alt=""></div><div class="txt">
-        <h3><span class="ic">🏆</span><span data-l="es">Equipos reales</span><span data-l="en">Real teams</span></h3>
-        <p data-l="es">Los equipos que mejor quedan en los torneos recientes, actualizados cada día. Cópialos con un toque.</p>
-        <p data-l="en">The teams placing best in recent tournaments, updated every day. Copy one in a tap.</p></div></div>
-      <div class="feat rv"><div class="shot"><img loading="lazy" data-l="es" src="img/es/replay.webp" alt=""><img loading="lazy" data-l="en" src="img/en/replay.webp" alt=""></div><div class="txt">
-        <h3><span class="ic">🎬</span><span data-l="es">Repaso de repeticiones</span><span data-l="en">Replay review</span></h3>
-        <p data-l="es">Pega el enlace de una repetición de Showdown y te señala los errores de cada partida.</p>
-        <p data-l="en">Paste a Showdown replay link and it points out the mistakes in each game.</p></div></div>
-      <div class="feat rv"><div class="shot"><img loading="lazy" data-l="es" src="img/es/plans.webp" alt=""><img loading="lazy" data-l="en" src="img/en/plans.webp" alt=""></div><div class="txt">
-        <h3><span class="ic">📝</span><span data-l="es">Hoja de juego</span><span data-l="en">Game sheet</span></h3>
-        <p data-l="es">Un plan contra cada equipo del metajuego para imprimir o guardar en PDF antes del torneo.</p>
-        <p data-l="en">A plan against each meta team to print or save as PDF before the tournament.</p></div></div>
-      <div class="feat rv"><div class="shot"><img loading="lazy" data-l="es" src="img/es/log.webp" alt=""><img loading="lazy" data-l="en" src="img/en/log.webp" alt=""></div><div class="txt">
-        <h3><span class="ic">⚡</span><span data-l="es">Showdown sin esfuerzo</span><span data-l="en">Showdown, effortless</span></h3>
-        <p data-l="es">Con un botón en tu navegador, tus combates de Showdown se apuntan y se analizan solos.</p>
-        <p data-l="en">With one button in your browser, your Showdown battles log and analyse themselves.</p></div></div>
+    <h2 class="title"><span data-l="es">Lo que llevas en la mochila</span><span data-l="en">What's in your bag</span></h2>
+    <div class="bag">
+      <div class="tools" role="tablist">
+<button type="button" role="tab" data-tool="calc" aria-selected="true"><strong data-l="es">Calculadora de daño</strong><strong data-l="en">Damage calculator</strong><span class="d" data-l="es">¿Aguanta ese golpe? ¿Lo dejas KO? Con los datos y la fórmula de Pokémon Champions, antes de arriesgarlo en partida.</span><span class="d" data-l="en">Does it take that hit? Do you get the KO? With Pokémon Champions data and formula, before you risk it in a game.</span></button>
+<button type="button" role="tab" data-tool="teams" aria-selected="false"><strong data-l="es">Equipos reales</strong><strong data-l="en">Real teams</strong><span class="d" data-l="es">Los equipos que mejor han quedado en los torneos recientes, renovados cada día. Cargas uno y ya puedes jugar.</span><span class="d" data-l="en">The teams that placed best in recent tournaments, refreshed daily. Load one and you are ready to play.</span></button>
+<button type="button" role="tab" data-tool="replay" aria-selected="false"><strong data-l="es">Repaso de repeticiones</strong><strong data-l="en">Replay review</strong><span class="d" data-l="es">Pega el enlace de una repetición de Showdown y te marca los turnos donde se te fue la partida.</span><span class="d" data-l="en">Paste a Showdown replay link and it flags the turns where the game slipped away.</span></button>
+<button type="button" role="tab" data-tool="plans" aria-selected="false"><strong data-l="es">Hoja de juego</strong><strong data-l="en">Game sheet</strong><span class="d" data-l="es">Un plan contra cada equipo fuerte del momento, para imprimir o guardar en PDF antes del torneo.</span><span class="d" data-l="en">A plan against each strong team right now, to print or save as PDF before the tournament.</span></button>
+<button type="button" role="tab" data-tool="log" aria-selected="false"><strong data-l="es">Tu registro</strong><strong data-l="en">Your log</strong><span class="d" data-l="es">Apuntas cada resultado con un toque y ves con qué ganas, contra qué pierdes y qué cambiar.</span><span class="d" data-l="en">Log each result in one tap and see what wins, what loses and what to change.</span></button>
+      </div>
+      <figure class="device" id="viewer"><div class="scr on" data-screen="calc"><img loading="lazy" data-l="es" src="img/es/calc.webp" alt=""><img loading="lazy" data-l="en" src="img/en/calc.webp" alt=""></div><div class="scr" data-screen="teams"><img loading="lazy" data-l="es" src="img/es/teams.webp" alt=""><img loading="lazy" data-l="en" src="img/en/teams.webp" alt=""></div><div class="scr" data-screen="replay"><img loading="lazy" data-l="es" src="img/es/replay.webp" alt=""><img loading="lazy" data-l="en" src="img/en/replay.webp" alt=""></div><div class="scr" data-screen="plans"><img loading="lazy" data-l="es" src="img/es/plans.webp" alt=""><img loading="lazy" data-l="en" src="img/en/plans.webp" alt=""></div><div class="scr" data-screen="log"><img loading="lazy" data-l="es" src="img/es/log.webp" alt=""><img loading="lazy" data-l="en" src="img/en/log.webp" alt=""></div></figure>
     </div>
   </div>
 </section>
 
 <section class="meta" id="meta" hidden>
-  <div class="wrap center rv">
-    <span class="kicker" data-l="es">Al día</span><span class="kicker" data-l="en">Up to date</span>
-    <h2 data-l="es">Los equipos que ganan ahora mismo</h2><h2 data-l="en">The teams winning right now</h2>
-    <p class="sub" data-l="es">Coach VGC se actualiza solo cada día con los resultados de los torneos de la regulación vigente.</p>
-    <p class="sub" data-l="en">Coach VGC updates itself every day with tournament results from the current regulation.</p>
+  <div class="wrap">
+    <h2 class="title"><span data-l="es">Quién está ganando</span><span data-l="en">Who is winning</span></h2>
+    <table class="stand"><tbody id="track"></tbody></table>
+    <div class="src" id="src"></div>
   </div>
-  <div class="marq"><div class="track" id="track"></div></div>
-  <div class="wrap center"><div class="src" id="src"></div></div>
 </section>
 
 <section class="start" id="empezar">
   <div class="wrap">
-    <div class="center rv">
-      <span class="kicker" data-l="es">Empezar</span><span class="kicker" data-l="en">Get started</span>
-      <h2 data-l="es">Listo en un minuto</h2><h2 data-l="en">Ready in a minute</h2>
-      <p class="sub" data-l="es">Sin registrarte, sin descargar programas y sin pagar nada. Elige dónde quieres usarlo.</p>
-      <p class="sub" data-l="en">No sign-up, no programs to download, nothing to pay. Choose where you want to use it.</p>
-    </div>
+    <h2 class="title"><span data-l="es">Elige dónde jugar</span><span data-l="en">Pick where you play</span></h2>
     <div class="ways">
-      <div class="way rv" id="w-phone">
+      <div class="way" id="w-phone">
         <span class="tag" data-l="es">Para tu dispositivo</span><span class="tag" data-l="en">For your device</span>
-        <div class="ico">📱</div>
         <h3 data-l="es">En el móvil</h3><h3 data-l="en">On your phone</h3>
         <ol data-l="es" id="ph-es">
           <li>Pulsa <b>Abrir Coach VGC</b>.</li>
@@ -304,27 +261,25 @@ footer a{color:var(--mut)}
           <li class="and">Open the browser menu <b>⋮</b> and tap <b>Add to Home screen</b> (or <b>Install app</b>).</li>
           <li class="ios">Tap <b>Share</b> <span aria-hidden="true">⬆︎</span> in Safari, then <b>Add to Home Screen</b>.</li>
         </ol>
-        <a class="btn red inst" href="app.html" hidden><span data-l="es">⬇ Instalar en el móvil</span><span data-l="en">⬇ Install on your phone</span></a>
-        <a class="btn red noinst" href="app.html"><span data-l="es">▶ Abrir Coach VGC</span><span data-l="en">▶ Open Coach VGC</span></a>
+        <a class="btn red inst" href="app.html" hidden><span data-l="es">Instalar en el móvil</span><span data-l="en">Install on your phone</span></a>
+        <a class="btn red noinst" href="app.html"><span data-l="es">Abrir Coach VGC</span><span data-l="en">Open Coach VGC</span></a>
         <p class="note" data-l="es">Te queda un icono como cualquier app y funciona sin conexión.</p>
         <p class="note" data-l="en">You get an icon like any other app, and it works offline.</p>
       </div>
-      <div class="way rv" id="w-pc">
+      <div class="way" id="w-pc">
         <span class="tag" data-l="es">Para tu dispositivo</span><span class="tag" data-l="en">For your device</span>
-        <div class="ico">💻</div>
         <h3 data-l="es">En el ordenador</h3><h3 data-l="en">On your computer</h3>
         <ol data-l="es"><li>Pulsa <b>Abrir Coach VGC</b>. Ya está: funciona en el navegador.</li><li>Si quieres tenerlo a mano, guárdalo en marcadores con <kbd>Ctrl</kbd>+<kbd>D</kbd>.</li></ol>
         <ol data-l="en"><li>Click <b>Open Coach VGC</b>. That's it: it runs in your browser.</li><li>To keep it handy, bookmark it with <kbd>Ctrl</kbd>+<kbd>D</kbd>.</li></ol>
-        <a class="btn red" href="app.html"><span data-l="es">▶ Abrir Coach VGC</span><span data-l="en">▶ Open Coach VGC</span></a>
-        <button class="btn red inst" hidden style="margin-top:8px"><span data-l="es">⬇ Instalar como app</span><span data-l="en">⬇ Install as an app</span></button>
+        <a class="btn red" href="app.html"><span data-l="es">Abrir Coach VGC</span><span data-l="en">Open Coach VGC</span></a>
+        <button class="btn red inst" hidden style="margin-top:8px"><span data-l="es">Instalar como app</span><span data-l="en">Install as an app</span></button>
       </div>
-      <div class="way rv" id="w-sd">
+      <div class="way" id="w-sd">
         <span class="tag" data-l="es">Para tu dispositivo</span><span class="tag" data-l="en">For your device</span>
-        <div class="ico">⚔️</div>
         <h3 data-l="es">Dentro de Showdown</h3><h3 data-l="en">Inside Showdown</h3>
         <ol data-l="es"><li><b>Arrastra</b> este botón a la barra de marcadores (si no la ves: <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>B</kbd>).</li><li>En <a href="https://play.pokemonshowdown.com/" target="_blank" rel="noopener">Showdown</a>, pulsa el marcador. Tus combates se apuntan solos.</li></ol>
         <ol data-l="en"><li><b>Drag</b> this button to your bookmarks bar (can't see it? <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>).</li><li>On <a href="https://play.pokemonshowdown.com/" target="_blank" rel="noopener">Showdown</a>, click the bookmark. Your battles log themselves.</li></ol>
-        <a class="btn red bm" id="bm" href="#" title="Coach VGC">▶ Coach VGC</a>
+        <a class="btn red bm" draggable="true" id="bm" href="#" title="Coach VGC">Coach VGC</a>
         <p class="note"><span data-l="es">Para ordenador. Más opciones en </span><span data-l="en">For computers. More options on </span><a href="instalar.html"><span data-l="es">la página de instalación</span><span data-l="en">the install page</span></a>.</p>
       </div>
     </div>
@@ -332,9 +287,9 @@ footer a{color:var(--mut)}
 </section>
 
 <section id="preguntas">
-  <div class="wrap">
-    <div class="center rv"><h2 data-l="es">Preguntas frecuentes</h2><h2 data-l="en">Questions</h2></div>
-    <div class="faq rv">
+  <div class="wrap faqgrid">
+    <h2 class="title"><span data-l="es">Antes de que preguntes</span><span data-l="en">Before you ask</span></h2>
+    <div class="faq">
       <details><summary><span data-l="es">¿Qué es el VGC?</span><span data-l="en">What is VGC?</span></summary>
         <p data-l="es">Son los combates dobles oficiales de Pokémon: cada jugador lleva seis, ve los del rival y elige cuatro. Es el formato de los torneos oficiales y del Campeonato Mundial.</p>
         <p data-l="en">It's official Pokémon doubles: each player brings six, sees the opponent's team and picks four. It's the format of official tournaments and the World Championships.</p></details>
@@ -361,15 +316,12 @@ footer a{color:var(--mut)}
 </section>
 
 <section class="final">
-  <div class="wrap rv">
+  <div class="wrap">
     <div class="row" id="finalRow" aria-hidden="true"></div>
-    <h2 data-l="es">¿Listo para tu próxima partida?</h2><h2 data-l="en">Ready for your next game?</h2>
-    <p class="sub center" style="margin:0 auto 26px" data-l="es">Ábrelo ahora. Es gratis y no tienes que registrarte.</p>
-    <p class="sub center" style="margin:0 auto 26px" data-l="en">Open it now. It's free and there's nothing to sign up for.</p>
-    <a class="btn red" href="app.html" style="font-size:20px;padding:16px 30px"><span data-l="es">▶ Abrir Coach VGC</span><span data-l="en">▶ Open Coach VGC</span></a>
+    <h2 class="title"><span data-l="es">Tu próximo rival ya tiene los seis elegidos</span><span data-l="en">Your next opponent already picked their six</span></h2>
+    <a class="btn yellow" href="app.html"><span data-l="es">Abrir Coach VGC</span><span data-l="en">Open Coach VGC</span></a>
   </div>
 </section>
-
 </main>
 <footer><div class="wrap">
   <div><span data-l="es">Proyecto de fans sin ánimo de lucro. No está afiliado a Nintendo, Game Freak, Creatures ni The Pokémon Company. Pokémon y sus nombres son marcas de sus propietarios. Sprites animados: Smogon Sprite Project, vía Pokémon Showdown.</span><span data-l="en">Non-profit fan project. Not affiliated with Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon and its names are trademarks of their owners. Animated sprites: Smogon Sprite Project, via Pokémon Showdown.</span></div>
@@ -382,15 +334,14 @@ footer a{color:var(--mut)}
 let lang = 'es'; try { lang = localStorage.getItem('coach-lang') || (/^es\b/i.test(navigator.language || '') ? 'es' : 'en'); } catch (e) {}
 const setLang = l => { document.documentElement.lang = l; document.getElementById('lang').textContent = l === 'es' ? 'EN' : 'ES';
   document.title = l === 'es' ? 'Coach VGC · Prepara tus partidas de Pokémon VGC' : 'Coach VGC · Prepare your Pokémon VGC games';
-  try { localStorage.setItem('coach-lang', l); } catch (e) {} };
+  try { localStorage.setItem('coach-lang', l); } catch (e) {} if (window.redraw) window.redraw(); };
 setLang(lang); document.getElementById('lang').onclick = () => setLang(document.documentElement.lang === 'es' ? 'en' : 'es');
 
-/* nav turns solid once you scroll past the top */
-const nav = document.getElementById('nav'); const onScroll = () => nav.classList.toggle('solid', scrollY > 40); addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-/* reveal on scroll */
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-document.querySelectorAll('.rv').forEach(el => io.observe(el));
+/* the list of tools swaps the screen next to it */
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('[data-screen]').forEach(x => x.classList.toggle('on', x.dataset.screen === b.dataset.tool));
+}));
 
 /* device: highlight the matching way to start and show the right phone steps */
 const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
@@ -434,37 +385,56 @@ fetch('data.json').then(r => r.json()).then(D => {
     return el; };
   const top = Object.entries(D.sets || {}).sort((a, b) => (b[1].u || 0) - (a[1].u || 0)).map(([id]) => id).filter(id => byId[id] && byId[id].sp != null);
 
-  /* hero: the most used Pokémon float around the phone */
-  const orbit = document.getElementById('orbit'), small = innerWidth < 900;
-  const spots = small ? [[4,6],[72,2],[0,58],[76,52],[10,84],[70,86]] : [[2,4],[70,0],[-4,40],[78,34],[6,78],[74,74],[38,-6],[36,90]];
-  spots.forEach(([x, y], i) => { const s = spr(top[i], small ? 80 : 104); if (!s) return; const w = document.createElement('div'); w.className = 'mon';
-    w.style.cssText = `left:${x}%;top:${y}%;animation-delay:${-i*0.7}s;animation-duration:${4.5+i%3}s`; w.appendChild(s); orbit.appendChild(w);
-    setTimeout(() => w.classList.add('on'), reduce ? 0 : 200 + i * 140); });
+  const teams = (D.teams || []).filter(t => (t.mons || []).length === 6 && t.mons.every(m => byId[m.id] && byId[m.id].sp != null));
+  const L = () => document.documentElement.lang, name = id => (byId[id] || {})[L()] || (byId[id] || {}).en || id;
+  const tile = (tag, m) => { const el = document.createElement(tag); el.className = 'tile'; const s = spr(m.mega || m.id, 64) || spr(m.id, 64); if (s) { s.setAttribute('aria-hidden', 'true'); el.appendChild(s); }
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = name(m.id); el.appendChild(n); return el; };
 
-  /* final call: a row of the top six */
-  const fr = document.getElementById('finalRow'); top.slice(0, 6).forEach((id, i) => { const s = spr(id, 72); if (s) { s.style.animationDelay = `${-i*0.5}s`; fr.appendChild(s); } });
+  /* hero: two real teams face each other and the visitor picks four */
+  let turn = 0, pair = null, picks = [];
+  const nextPair = () => { const a = teams[turn % teams.length]; let b = null;
+    for (let i = 1; i < teams.length && !b; i++) { const t = teams[(turn + i) % teams.length]; if (t.player !== a.player && t.mons.filter(m => a.mons.some(x => x.id === m.id)).length < 3) b = t; }
+    turn++; return b ? [a, b] : null; };
+  const verdict = () => { const es = L() === 'es', n = picks.length, lead = picks.slice(0, 2).map(i => name(pair[1].mons[i].id)).join(es ? ' y ' : ' and ');
+    $('pickMsg').textContent = n === 0 ? (es ? 'Los dos primeros que toques salen al campo; los otros dos esperan detrás.' : 'The first two you tap lead; the other two wait in the back.')
+      : n < 4 ? (es ? `${n} de 4. ${n >= 2 ? 'Abres con ' + lead + '.' : 'Elige la pareja de salida.'}` : `${n} of 4. ${n >= 2 ? 'You lead ' + lead + '.' : 'Pick your leading pair.'}`)
+      : (es ? `Abres con ${lead}. Ahora mira si el coach haría lo mismo.` : `You lead ${lead}. Now see whether the coach would do the same.`); };
+  const paint = () => { [...$('youRow').children].forEach((el, i) => { const k = picks.indexOf(i); el.setAttribute('aria-pressed', k >= 0);
+      let tag = el.querySelector('.slotn'); if (k < 0) { if (tag) tag.remove(); return; }
+      if (!tag) { tag = document.createElement('span'); tag.className = 'slotn'; el.appendChild(tag); }
+      tag.textContent = k < 2 ? (L() === 'es' ? 'Sale' : 'Lead') : (L() === 'es' ? 'Detrás' : 'Back'); }); verdict(); };
+  // the link hands both teams to the app, the same way its own "share" button does
+  const link = () => { const o = { t: pair[1].mons.map(m => ({ id: m.id, it: m.it, ab: m.ab, nat: m.nat, sp: m.sp, mv: m.mv })), o: pair[0].mons.map(m => m.id) };
+    return 'app.html#s=' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const drawDuel = () => { if (!pair) return; const [a, b] = pair;
+    $('foeRow').replaceChildren(...a.mons.map(m => tile('div', m)));
+    $('youRow').replaceChildren(...b.mons.map((m, i) => { const el = tile('button', m); el.type = 'button';
+      el.onclick = () => { const k = picks.indexOf(i); if (k >= 0) picks.splice(k, 1); else if (picks.length < 4) picks.push(i); paint(); }; return el; }));
+    const who = t => `${t.player || ''}${t.place ? ` · #${t.place}` : ''}`;
+    $('foeWho').textContent = who(a); $('youWho').textContent = who(b);
+    $('duelSrc').textContent = (L() === 'es' ? 'Equipos reales de torneos de esta regulación. Fuente: Limitless' : 'Real teams from this regulation\'s tournaments. Source: Limitless') + when;
+    $('askCoach').href = link(); paint(); };
+  const $ = id => document.getElementById(id);
+  const when = ((D.v || '').match(/\d{2}-\d{2}-\d{4}/) || []).map(d => ` · ${d}`).join('');
+  pair = teams.length > 1 ? nextPair() : null;
+  if (pair) { $('duel').hidden = false; $('again').onclick = () => { pair = nextPair() || pair; picks = []; drawDuel(); }; }
 
-  /* step 1 demo: real tournament teams pop into the six slots */
-  const teams = (D.teams || []).filter(t => (t.mons || []).length === 6);
-  const slots = [...document.querySelectorAll('#six .s')]; let ti = 0, demoOn = false;
-  const fill = () => { const t = teams[ti++ % teams.length]; if (!t) return;
-    slots.forEach(s => { s.classList.remove('in'); s.innerHTML = ''; });
-    t.mons.forEach((m, i) => { const s = spr(m.mega || m.id, 64) || spr(m.id, 64); if (!s) return; slots[i].appendChild(s); setTimeout(() => slots[i].classList.add('in'), reduce ? 0 : 150 + i * 260); }); };
-  new IntersectionObserver(es => { if (es[0].isIntersecting && !demoOn) { demoOn = true; fill(); if (!reduce) setInterval(fill, 4200); } }, { threshold: .4 }).observe(document.getElementById('six'));
+  /* standings: the best finishes, straight from the app's data */
+  const good = teams.filter(t => t.place && t.place <= 4).slice(0, 8);
+  const drawStand = () => { if (good.length < 4) return;
+    $('track').replaceChildren(...good.map(t => { const tr = document.createElement('tr');
+      tr.innerHTML = '<td class="pl"></td><td class="who"><b></b><small></small></td><td class="mons"><div></div></td>';
+      tr.querySelector('.pl').textContent = `${t.place}º`.replace('º', L() === 'es' ? 'º' : ['st', 'nd', 'rd'][t.place - 1] || 'th');
+      tr.querySelector('b').textContent = t.player || ''; tr.querySelector('small').textContent = t.ev || '';
+      t.mons.forEach(m => { const s = spr(m.mega || m.id, 46) || spr(m.id, 46); if (s) tr.querySelector('.mons div').appendChild(s); }); return tr; }));
+    $('src').textContent = (L() === 'es' ? 'Se actualiza cada día. Fuente: Limitless' : 'Updated daily. Source: Limitless') + when;
+    $('meta').hidden = false; };
 
-  /* winning teams marquee */
-  const good = teams.filter(t => t.place && t.place <= 4).slice(0, 14);
-  if (good.length >= 4) {
-    const track = document.getElementById('track');
-    const card = t => { const c = document.createElement('div'); c.className = 'team';
-      c.innerHTML = `<div><span class="place">#${t.place}</span><span class="who"></span></div><div class="ev"></div><div class="row"></div>`;
-      c.querySelector('.who').textContent = t.player || ''; c.querySelector('.ev').textContent = t.ev || '';
-      t.mons.forEach(m => { const s = spr(m.mega || m.id, 46) || spr(m.id, 46); if (s) c.querySelector('.row').appendChild(s); }); return c; };
-    [...good, ...good].forEach(t => track.appendChild(card(t)));
-    const when = (D.v || '').match(/\d{2}-\d{2}-\d{4}/);
-    document.getElementById('src').textContent = (document.documentElement.lang === 'es' ? 'Fuente: Limitless' : 'Source: Limitless') + (when ? ` · ${when[0]}` : '');
-    document.getElementById('meta').hidden = false; document.querySelectorAll('#meta .rv').forEach(el => io.observe(el));
-  }
+  /* closing line: the six most used Pokémon */
+  top.slice(0, 6).forEach(id => { const s = spr(id, 72); if (s) $('finalRow').appendChild(s); });
+
+  window.redraw = () => { drawDuel(); drawStand(); };
+  window.redraw();
 }).catch(() => {});
 </script>
 </body>
