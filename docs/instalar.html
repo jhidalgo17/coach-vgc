@@ -3,31 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121833">
 <title>Coach VGC · Instalar en Showdown</title>
 <meta name="description" content="Pon Coach VGC en Pokémon Showdown con un marcador: apunta y analiza tus combates VGC. Gratis y sin cuenta.">
 <link rel="canonical" href="https://jhidalgo17.github.io/coach-vgc/instalar.html">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,600..900&display=swap" rel="stylesheet">
 <style>
-:root{--fill:light-dark(#d7330f,#b83210);color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#16181d,#f1f1f2);--mut:light-dark(#5d6370,#a3a8b3);--pan:light-dark(#f2f3f5,#1c1e23);--line:light-dark(#dfe1e6,#2c2f36);--red:light-dark(#d7330f,#ff5a36)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif}
-header{background:var(--fill);color:#fff;padding:22px 16px}header a{color:#fff}
-h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}h1{font-size:34px}h2{font-size:24px;margin-bottom:6px}
-.wrap{max-width:760px;margin:0 auto}main{padding:16px}
-.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}.card.rec{border:2px solid var(--red)}
-.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--pan);margin-left:6px;vertical-align:middle}
-.rec .pill{background:var(--fill);color:#fff}
-ol{padding-left:22px;margin:8px 0}li{margin:4px 0}.mut{color:var(--mut)}small{font-size:14px}
-.bm{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;background:var(--fill);color:#fff;font-weight:700;text-decoration:none;cursor:grab;margin:6px 0}
-.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid var(--line);color:inherit;text-decoration:none;margin:4px 6px 4px 0}
-kbd{font:13px ui-monospace,monospace;background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-.lang{float:right;color:#fff;background:transparent;border:1px solid #fff8;border-radius:99px;padding:4px 12px;font:inherit;cursor:pointer}
+:root{color-scheme:light dark;--night:#121833;--foe:#cc2a1f;--hi:#ffd23a;--bg:light-dark(#eef0f6,#0c0f1e);--sheet:light-dark(#fff,#151a31);--ink:light-dark(#121833,#eef0f8);--mut:light-dark(#545b77,#a2a9c6);--line:light-dark(#d3d7e6,#2b3256)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-wrap:break-word}
+a{color:inherit}
+header{background:var(--night);color:#fff;padding:24px 0 28px;border-bottom:4px solid var(--foe)}
+h1,h2{line-height:1.1;margin:0;font-style:italic;font-weight:850;font-stretch:112%;text-transform:uppercase}
+h1{font-size:clamp(26px,6vw,40px);clear:both;padding-top:14px}h2{font-size:20px;margin-bottom:8px}
+.wrap{max-width:760px;margin:0 auto;padding-inline:16px}main{padding-block:16px 32px}
+.back{font-weight:700;text-decoration:none;display:inline-block;padding:6px 0}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px;margin:14px 0}.card.rec{border-top:5px solid var(--hi)}
+.pill{display:inline-block;font:700 12px/1.6 Archivo,sans-serif;font-style:normal;text-transform:none;padding:1px 8px;border-radius:2px;background:var(--hi);color:#1b1600;margin-left:6px;vertical-align:middle}
+ol{padding-left:22px;margin:8px 0}li{margin:6px 0}.mut{color:var(--mut)}small{font-size:14px}
+.bm{display:inline-flex;align-items:center;padding:12px 24px;border-radius:4px;background:var(--foe);color:#fff;font-weight:700;text-decoration:none;cursor:grab;margin:8px 0}
+kbd{font:13px ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.lang{float:right;color:#fff;background:none;border:1px solid #ffffff55;border-radius:3px;min-height:36px;padding:0 12px;font:600 13px Archivo,sans-serif;cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
 [data-l]{display:none}html[lang=es] [data-l=es],html[lang=en] [data-l=en]{display:revert}
 </style>
 </head>
 <body>
-<header><div class="wrap"><button class="lang" id="lang">EN</button>
+<header><div class="wrap"><button class="lang" id="lang">EN</button><a class="back" href="./?inicio">← Coach VGC</a>
   <h1 data-l="es">Coach VGC en Showdown</h1><h1 data-l="en">Coach VGC on Showdown</h1>
   <p data-l="es" style="margin:6px 0 0">Gratis y sin anuncios. Apunta tus combates de Showdown solo y te los deja analizados en <a href="app.html">Coach VGC</a>. Nunca juega por ti.</p>
   <p data-l="en" style="margin:6px 0 0">Free, no ads. It records your Showdown battles by itself and leaves them analysed in <a href="app.html">Coach VGC</a>. It never plays for you.</p>
