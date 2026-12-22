@@ -715,7 +715,41 @@
 "Los turnos clave van marcados. Toca un turno para ver las jugadas.": "Key turns are highlighted. Tap a turn to see the plays.",
 "Pokémon que os quedan": "Pokémon left on each side",
 "Error tuyo": "Your mistake",
-"Tú": "You"
+"Tú": "You",
+"Lo que probablemente saque": "What they will probably bring",
+"Trae a la partida:": "Brings to the game:",
+"Estimación por el papel de cada Pokémon y los duelos, probada con 129 vistas previas reales de Bo3: acierta las dos de salida 1 de cada 5 veces y las tiene entre sus tres primeras la mitad. Los planes de abajo ya la tienen en cuenta.": "An estimate from each Pokémon’s role and the matchups, tested on 129 real Bo3 team previews: it gets both leads right 1 time in 5, and has them in its top three half of the time. The plans below already take it into account.",
+"Con este lead en tu registro:": "With this lead in your log:",
+"Lo cortan:": "Can stop it:",
+"Le pegan fuerte:": "Hit it hard:",
+"Cuidado:": "Watch out:",
+"El lead que mejor te ha ido:": "Your best lead so far:",
+"Contra Espacio Raro": "Against Trick Room",
+"Contra Lluvia": "Against rain",
+"Contra Rillaboom y Campo de Hierba": "Against Rillaboom and Grassy Terrain",
+"Frénalo el turno en que lo ponga (Sorpresa, Mofa, Otra Vez) o gasta sus turnos con Protección y cambios. No uses Viento Afín con Espacio Raro activo.": "Stop it the turn they set it (Fake Out, Taunt, Encore) or stall its turns with Protect and switches. Do not use Tailwind while Trick Room is up.",
+"El clima que manda es el del último en entrar. No dejes tu Mega de sol en el campo si su setter puede volver: guárdala para cuando ya no pueda, o golpéalo antes.": "The last weather setter to come in wins. Do not leave your sun Mega on the field if their setter can come back: keep it for when it cannot, or hit the setter first.",
+"Su Fitoimpulso tiene prioridad y tu Terremoto hace la mitad. No dejes delante a quien sea débil a Planta y esté tocado; presiónalo en cuanto entre.": "Their Grassy Glide has priority and your Earthquake does half. Do not leave a damaged Grass-weak Pokémon in front; pressure Rillaboom as soon as it comes in.",
+"Errores que repites": "Mistakes you repeat",
+"Doble ataque a quien se protege": "Double targeting a Protect",
+"Atacar a una Protección": "Attacking into Protect",
+"Golpe Bajo fallido": "Failed Sucker Punch",
+"Atacar a un inmune": "Attacking an immune target",
+"Protección dos turnos seguidos": "Protect two turns in a row",
+"Prioridad bloqueada": "Blocked priority",
+"Dañar a tu compañero": "Damaging your partner",
+"Perder dos de golpe": "Losing two at once",
+"Cambio castigado": "Punished switch",
+"Si puede protegerse, reparte: un ataque a cada hueco o ataque en área.": "If it can Protect, split: one attack on each slot, or a spread move.",
+"Piensa cuándo le toca protegerse: el primer turno de un Pokémon amenazado es el más probable.": "Think about when they will Protect: a threatened Pokémon’s first turn is the most likely.",
+"No lo repitas si ya lo han visto: esperarán con Protección, cambio o estado.": "Do not repeat it once they have seen it: they will answer with Protect, a switch or a status move.",
+"Revisa tipo y habilidad del que entra antes de elegir objetivo.": "Check the type and ability of what comes in before picking a target.",
+"La segunda falla casi siempre: cambia o ataca.": "The second one nearly always fails: switch or attack.",
+"Con Campo Psíquico o Cola Armadura delante, abre sin depender de prioridad.": "Facing Psychic Terrain or Armor Tail, do not lead relying on priority.",
+"Antes de un ataque que da a todos, mira quién está a tu lado.": "Before a move that hits everyone, check who is next to you.",
+"Contra ataques en área: Protección con uno o abre con quien lo resista.": "Against spread moves: Protect one, or lead something that resists.",
+"Al cambiar, cuenta el ataque que más daño le haría al que entra.": "When switching, count on the attack that hurts the incoming Pokémon most.",
+"Los que ve el análisis automático, en": "Found by the automatic analysis, in"
 },
 "patterns": [
 [
@@ -1797,6 +1831,34 @@
 [
 "{0} se debilita",
 "{0} faints"
+],
+[
+"Si abre con {0}, es más rápido y amenaza fuerte a {1}",
+"If they lead {0}, it is faster and threatens {1}"
+],
+[
+"Lo pone: {0} · tu registro: {1}",
+"Set by: {0} · your record: {1}"
+],
+[
+"Lo pone: {0}",
+"Set by: {0}"
+],
+[
+"{0} bloquea tu prioridad: no cuentes con Bromista ni con Sorpresa a su lado.",
+"{0} blocks your priority: do not count on Prankster or Fake Out into that side."
+],
+[
+"{0} (cambia el clima)",
+"{0} (changes the weather)"
+],
+[
+"en {0#} partidas, {1#} derrotas",
+"in {0} games, {1} losses"
+],
+[
+"Los que ve el análisis automático, en {0#} partidas analizadas.",
+"Found by the automatic analysis, in {0} analysed games."
 ]
 ]
 }

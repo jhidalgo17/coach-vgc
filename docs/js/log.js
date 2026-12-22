@@ -72,6 +72,17 @@ function sessionsOf(games) {
   return out;
 }
 /* ---------- stats (dashboard) ---------- */
+// the mistakes the replay analysis finds, grouped (each game keeps them as «T3 sentence»)
+const MISTAKES = [
+  [/^Doble ataque/, 'Doble ataque a quien se protege', 'Si puede protegerse, reparte: un ataque a cada hueco o ataque en área.'],
+  [/que se protegió/, 'Atacar a una Protección', 'Piensa cuándo le toca protegerse: el primer turno de un Pokémon amenazado es el más probable.'],
+  [/^Golpe Bajo/, 'Golpe Bajo fallido', 'No lo repitas si ya lo han visto: esperarán con Protección, cambio o estado.'],
+  [/inmune/, 'Atacar a un inmune', 'Revisa tipo y habilidad del que entra antes de elegir objetivo.'],
+  [/dos turnos seguidos/, 'Protección dos turnos seguidos', 'La segunda falla casi siempre: cambia o ataca.'],
+  [/Campo Psíquico bloqueó|quedó bloqueada/, 'Prioridad bloqueada', 'Con Campo Psíquico o Cola Armadura delante, abre sin depender de prioridad.'],
+  [/dañó a tu compañero/, 'Dañar a tu compañero', 'Antes de un ataque que da a todos, mira quién está a tu lado.'],
+  [/tumbó a tus dos/, 'Perder dos de golpe', 'Contra ataques en área: Protección con uno o abre con quien lo resista.'],
+  [/golpe supereficaz ese mismo turno/, 'Cambio castigado', 'Al cambiar, cuenta el ataque que más daño le haría al que entra.']];
 const ST = { res:'', lead:'', opp:'', elo:'', fmt:'', ots:'', team:'', ses:'', arch:'' };
 const sixOf = g => (g.mine || []).slice().sort().join('+');
 const pairKey = a => (a || []).slice(0, 2).slice().sort().join('+');
@@ -144,6 +155,9 @@ function renderStats() {
   const R = group(g => g.rival).sort((a, b) => b.n - a.n).slice(0, 8).map(r => Object.assign(r, { html: esc(r.k) }));
   const F = group(g => (g.plan || []).slice().sort().join('+')).filter(r => r.k).sort((a, b) => b.n - a.n).slice(0, 5).map(r => Object.assign(r, { html: sprs(r.k.split('+')) }));
   const TM = teams.length > 1 || ST.team ? group(sixOf).sort((a, b) => b.n - a.n).slice(0, 8).map(r => Object.assign(r, { html: sprs(r.k.split('+')) })) : [];
+  const RG = G.filter(g => g.flags), ER = MISTAKES.map(([re, label, tip]) => { const hit = RG.filter(g => g.flags.some(f => re.test(String(f).replace(/^T\d+ /, ''))));
+    return { label, tip, n: hit.length, lost: hit.filter(g => g.res === 'L').length }; }).filter(e => e.n >= 2).sort((a, b) => b.n - a.n).slice(0, 5);
+  if (ER.length) h += `<div class="card errs" style="margin:0 0 12px"><h3 style="margin:0 0 6px">Errores que repites</h3><p class="small mut" style="margin:0 0 8px">Los que ve el análisis automático, en ${RG.length} partidas analizadas.</p>${ER.map(e => `<div class="err"><p style="margin:0"><b>${esc(e.label)}</b> <span class="small mut">en ${e.n} partidas, ${e.lost} derrotas</span></p><p class="small" style="margin:0">${esc(e.tip)}</p></div>`).join('')}</div>`;
   h += `<div class="st-g">${table('Tus leads más jugados', L, 'lead')}${table('Tus leads que mejor funcionan', bestL, 'lead', 'Con 3 partidas o más.')}`
     + table('Matchups buenos', good, 'opp', 'Pokémon rivales que trajeron a la partida (2 partidas o más).') + table('Matchups malos', bad, 'opp', 'Los que más te cuestan: prepara un plan contra ellos.')
     + table('Contra cada arquetipo', AR, 'arch', 'Según los sets más usados de sus seis (clima por habilidad; Espacio Raro y Viento Afín si al menos un 25 % los lleva). Al lado, el lead que mejor te va contra él (2 partidas o más).')

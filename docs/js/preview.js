@@ -16,7 +16,7 @@ function analyse() {
   if (!S.opp.length || S.team.length < 4) { S.res = null; return; }
   const games = S.fmt === 'bo3' ? S.games.slice(0, S.game).filter(g => g.res) : [];
   const seen = new Set(games.flatMap(g => g.brought));
-  const opp = S.opp.map(o => ({ id:o.id, mega:oMega(o), flags:o.flags, w: !games.length ? 1 : seen.has(o.id) ? 1.35 : 0.75 }));
+  const opp = S.opp.map(o => ({ id:o.id, mega:oMega(o), flags:o.flags, item: o.sheet ? o.sheet.it : undefined, baseAb: o.sheet ? o.sheet.ab : undefined, w: !games.length ? 1 : seen.has(o.id) ? 1.35 : 0.75 }));
   try { S.res = Engine.analyse(D, S.team, opp); } catch (e) { console.error(e); S.res = null; }
 }
 function renderBoard() {
@@ -35,6 +35,61 @@ function renderBoard() {
   $('#pickInfo').textContent = `${list.length} de ${D.mons.length} Pokémon legales. Arriba, los más usados en torneos ${S.fmt === 'bo3' ? 'Bo3' : 'Bo1'} (${D.v}).`;
 }
 function calib() { const c = { Alta:{n:0,w:0}, Media:{n:0,w:0}, Baja:{n:0,w:0} }; S.log.forEach(g => { if (c[g.tier]) { c[g.tier].n++; if (g.res === 'W') c[g.tier].w++; } }); return c; }
+// your own results with that lead (any rival), from the log
+function leadRecord(ids) {
+  const k = ids.slice().sort().join('+'), G = S.log.filter(g => (g.res === 'W' || g.res === 'L') && pairKey(g.lead) === k); if (!G.length) return '';
+  const w = G.filter(g => g.res === 'W').length;
+  return `<p class="small" style="margin:0">Con este lead en tu registro: <b style="color:${w * 2 >= G.length ? 'var(--ok)' : 'var(--bad)'}">${w}-${G.length - w}</b></p>`;
+}
+// what the rival will probably open and bring (Engine.predict, fitted on real team previews)
+function renderGuess() {
+  const el = $('#guess'), r = S.res, P = r && r.pred;
+  if (!P || S.opp.length < 6 || S.team.length < 4) { el.innerHTML = ''; return; }
+  const nm = j => esc(r.oppP[j].mon.es), face = (j, px) => { const o = r.oppP[j]; return spr(o.mega ? o.mega.id : o.id, px); }, pc = p => Math.round(100 * p) + ' %';
+  const order = r.oppP.map((_, j) => j).sort((a, b) => P.bring[b] - P.bring[a]);
+  el.innerHTML = `<div class="card guess"><h3>Lo que probablemente saque</h3>
+    <div class="gleads">${P.leads.slice(0, 3).map((q, k) => `<div class="glead${k ? '' : ' first'}">${q.ix.map(j => face(j, k ? 40 : 52)).join('')}<span class="small"><b>${q.ix.map(nm).join(' + ')}</b> · ${pc(q.p)}</span></div>`).join('')}</div>
+    <p class="small" style="margin:0"><b>Trae a la partida:</b></p>
+    <div class="gbring">${order.map(j => `<div class="${order.indexOf(j) < 4 ? '' : 'out'}" title="${nm(j)}">${face(j, 40)}<span class="small">${pc(P.bring[j])}</span></div>`).join('')}</div>
+    <p class="small mut" style="margin:0">Estimación por el papel de cada Pokémon y los duelos, probada con 129 vistas previas reales de Bo3: acierta las dos de salida 1 de cada 5 veces y las tiene entre sus tres primeras la mitad. Los planes de abajo ya la tienen en cuenta.</p></div>`;
+}
+// a plan against the things that usually cost the most: Trick Room, rain and Rillaboom's terrain
+function renderCounter() {
+  const el = $('#counter'), r = S.res; if (!r || S.team.length < 4) { el.innerHTML = ''; return; }
+  const setters = f => r.oppP.map((o, j) => [o, j]).filter(([o]) => f(o)).map(x => x[1]);
+  const T = [];
+  const tr = setters(o => o.flags.has('trickroom'));
+  if (tr.length) T.push({ name:'Espacio Raro', js:tr, arch:'tr', stop: m => m.moves.filter(x => Engine.TR_ANSWER.includes(x.id)),
+    tip:'Frénalo el turno en que lo ponga (Sorpresa, Mofa, Otra Vez) o gasta sus turnos con Protección y cambios. No uses Viento Afín con Espacio Raro activo.' });
+  const rain = setters(o => o.ab === 'drizzle');
+  if (rain.length) T.push({ name:'Lluvia', js:rain, arch:'rain', stop: m => m.wx && m.wx !== 'rain' ? [{ id:'__wx' }] : [],
+    tip:'El clima que manda es el del último en entrar. No dejes tu Mega de sol en el campo si su setter puede volver: guárdala para cuando ya no pueda, o golpéalo antes.' });
+  const gr = setters(o => o.ab === 'grassysurge');
+  if (gr.length) T.push({ name:'Rillaboom y Campo de Hierba', js:gr, has:'rillaboom', stop: () => [],
+    tip:'Su Fitoimpulso tiene prioridad y tu Terremoto hace la mitad. No dejes delante a quien sea débil a Planta y esté tocado; presiónalo en cuanto entre.' });
+  const armor = r.oppP.filter(o => ['armortail','dazzling','queenlymajesty'].includes(o.ab)).map(o => o.mon.es);
+  const uniq = a => [...new Set(a)];
+  el.innerHTML = T.map(t => {
+    const G = S.log.filter(g => (g.res === 'W' || g.res === 'L') && (t.arch ? archOf(g.opp).includes(t.arch) : (g.opp || []).includes(t.has)));
+    const w = G.filter(g => g.res === 'W').length;
+    const by = new Map(); G.forEach(g => { const k = pairKey(g.lead); if (!k) return; const e = by.get(k) || { k, n:0, w:0 }; e.n++; if (g.res === 'W') e.w++; by.set(k, e); });
+    const best = [...by.values()].filter(e => e.n >= 3 && e.w * 2 >= e.n).sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n)[0];
+    const stop = [], hit = [], fear = [];
+    r.myP.forEach((m, i) => {
+      t.stop(m).forEach(x => stop.push(x.id === '__wx' ? `${m.mon.es} (cambia el clima)` : `${m.mon.es} (${mvEs(x.id)})`));
+      const best = t.js.map(j => r.M[i][j].mine).sort((a, b) => b.v - a.v)[0];
+      if (best && best.v >= 1.4 && best.mv) hit.push([best.v, `${m.mon.es} (${mvEs(best.mv.id)})`]);
+      if (t.js.some(j => r.M[i][j].theirs.v >= 2.2)) fear.push(m.mon.es);
+    });
+    const line = (label, list) => list.length ? `<p class="small" style="margin:0"><b>${label}:</b> ${uniq(list).map(esc).join(', ')}</p>` : '';
+    return `<div class="card counter"><h3>Contra ${esc(t.name)}</h3>
+      <p class="small mut" style="margin:0">Lo pone: ${uniq(t.js.map(j => r.oppP[j].mon.es)).map(esc).join(', ')}${G.length ? ` · tu registro: ${w}-${G.length - w}` : ''}</p>
+      ${line('Lo cortan', stop)}${line('Le pegan fuerte', hit.sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]))}${line('Cuidado', fear)}
+      ${best ? `<p class="small" style="margin:0"><b>El lead que mejor te ha ido:</b> ${best.k.split('+').map(id => esc(mon(id).es)).join(' + ')} (${best.w}-${best.n - best.w})</p>` : ''}
+      ${t.arch === 'tr' && armor.length && r.myP.some(m => m.ab === 'prankster') ? `<p class="small" style="margin:0;color:var(--bad)">${esc(armor.join(', '))} bloquea tu prioridad: no cuentes con Bromista ni con Sorpresa a su lado.</p>` : ''}
+      <p class="small mut" style="margin:0">${esc(t.tip)}</p></div>`;
+  }).join('');
+}
 function renderPlans() {
   const el = $('#plans');
   if (S.team.length < 4) { el.innerHTML = `<div class="empty"><p style="margin:0 0 10px">Primero elige tu equipo: carga uno de los equipos del meta o pega el tuyo.</p><div class="res"><button class="pri" data-goto="teams">Ver equipos del meta</button><button data-goto="team">Pegar mi equipo</button></div></div>`; $('#planNote').textContent = ''; return; }
@@ -48,7 +103,7 @@ function renderPlans() {
       <div class="small"><b>${p.L.map(i => esc(mon(S.team[i].id).es)).join(' + ')}</b> · detrás ${p.back.map(i => esc(mon(S.team[i].id).es)).join(' y ')}</div>
       <div class="meter" title="Puntuación relativa al mejor plan"><i style="width:${pct}%"></i></div>
       <ul class="why">${pos.map(w => `<li class="p">${esc(w[1])}</li>`).join('')}${neg.map(w => `<li class="n">${esc(w[1])}</li>`).join('')}${!pos.length && !neg.length ? '<li class="p">Cubre bien a sus seis por tipos y velocidad</li>' : ''}</ul>
-      <p class="small mut" style="margin:0">${rec}</p>
+      <p class="small mut" style="margin:0">${rec}</p>${leadRecord(p.L.map(i => S.team[i].id))}
       ${S.chosen === k ? `<p class="small" style="margin:0"><b>Elegido.</b> Pulsa «Jugar» y el ayudante empieza con este plan.</p>` : `<button data-choose="${k}">Llevo este plan</button>`}</article>`; }).join('');
   const unk = S.opp.filter(o => !D.sets[o.id]).length;
   $('#planNote').textContent = unk ? `${unk} de sus Pokémon no tienen datos de uso: toca su icono y marca lo que diga su hoja.` : 'Sets según uso de torneos y listas reales; corrígelos con su hoja tocando su icono.';
@@ -119,7 +174,7 @@ function renderCur() {
     <p class="small mut" style="margin:0">${going ? 'Sigue donde lo dejaste.' : TURN_HELP ? 'El ayudante te dice qué llevar y, cada turno, qué hacer con tus dos Pokémon. Con «Solo apuntar» registras la partida sin consejos.' : 'Te dice qué cuatro llevar y con quién abrir; durante la partida apuntas quién sale y qué hace, y al acabar se analiza en Repasar.'}</p>
     <button class="pri cta" data-play>${going ? 'Volver a la partida' : 'Jugar esta partida'}</button>`;
 }
-function renderPreview() { analyse(); renderBoard(); renderCur(); if (S.helper) { renderPlans(); renderOppSpeed(); renderDmgSheet(); renderMatrix(); renderRules(); } renderBo3(); }
+function renderPreview() { analyse(); renderBoard(); renderCur(); if (S.helper) { renderGuess(); renderPlans(); renderCounter(); renderOppSpeed(); renderDmgSheet(); renderMatrix(); renderRules(); } renderBo3(); }
 function openOpp(i) {
   const o = S.opp[i], m = mon(o.id), st = D.sets[o.id], megas = megaOptions(o.id);
   const all = [...new Set([...m.lm.filter(x => FLAGES[x]), ...m.ab])];
