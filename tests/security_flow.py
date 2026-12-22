@@ -10,7 +10,7 @@ APP = 'https://jhidalgo17.github.io/coach-vgc/'
 SD = 'https://play.pokemonshowdown.com/'
 RP = 'https://replay.pokemonshowdown.com/'
 EVIL = 'https://evil.example/'
-TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json'}
+TYPES = {'.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json'}
 issues = []
 def chk(c, msg):
     if not c: issues.append(msg); print('FAIL', msg)

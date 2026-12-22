@@ -115,6 +115,21 @@
       turns: R.turns.length - 1, flags: F.sort((a, b) => a.turn - b.turn), luck: { mine: luckMine, theirs: luckTheirs }, kos, myMega: myMega ? myMega.turn : null,
       firstKO: first ? { turn: first.turn, mine: side(first.who) === opp, sp: first.sp } : null, cause, wasted, myMoves };
   }
+  // One entry per turn for the timeline: what happened, how many were left (four each) and why the turn matters
+  const KEY_MV = ['Tailwind', 'Trick Room', 'Aurora Veil', 'Sunny Day', 'Rain Dance', 'Sandstorm', 'Snowscape'];
+  function timeline(R, A) {
+    let mine = 4, theirs = 4;
+    return R.turns.filter(T => T.n).map(T => {
+      const ev = T.ev.filter(e => e.t === 'move' || e.t === 'switch' || e.t === 'faint' || e.t === 'mega')
+        .map(e => ({ t: e.t, mine: side(e.who) === A.me, sp: e.sp, move: e.move || '', tsp: e.tsp && side(e.target) !== side(e.who) ? e.tsp : '' }));
+      const why = [];
+      ev.forEach(e => { if (e.t === 'faint') { why.push({ k: 'ko', mine: e.mine, sp: e.sp }); if (e.mine) mine--; else theirs--; }
+        else if (e.t === 'mega') why.push({ k: 'mega', mine: e.mine, sp: e.sp });
+        else if (e.t === 'move' && KEY_MV.includes(e.move)) why.push({ k: 'field', mine: e.mine, move: e.move }); });
+      const errors = A.flags.filter(f => f.turn === T.n && f.sev >= 2).length;
+      return { turn: T.n, mine: Math.max(0, mine), theirs: Math.max(0, theirs), ev, why, errors, key: why.length > 0 || errors > 0 };
+    });
+  }
   // Compact text summary for Claude
   function summary(R, A, N) {
     N = N || (x => x);
@@ -123,6 +138,6 @@
     for (const T of R.turns) { if (!T.n) continue; const ms = T.ev.filter(e => e.t === 'move' || e.t === 'faint' || e.t === 'switch' || e.t === 'mega').map(e => e.t === 'move' ? `${side(e.who) === A.me ? 'YO' : 'RIV'} ${N(e.sp)}: ${N(e.move)}${e.tsp ? ' → ' + N(e.tsp) : ''}` : e.t === 'faint' ? `KO ${N(e.sp)}` : e.t === 'mega' ? `MEGA ${N(e.sp)}` : `entra ${N(e.sp)}`); lines.push(`T${T.n}: ` + ms.join('; ')); }
     return lines.join('\n');
   }
-  const api = { parse, analyse, summary };
+  const api = { parse, analyse, timeline, summary };
   if (typeof module !== 'undefined') module.exports = api; else root.Replay = api;
 })(this);
