@@ -162,6 +162,8 @@ details.more>summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--m
 .mine6 button.b{border-color:light-dark(#f59e8b,#7a2b1e)}.mine6 button.l{border-color:var(--red);background:var(--pan)}.mine6 button.l small{color:var(--red);font-weight:700}
 .why{margin:0;padding-left:0;display:grid;gap:4px}.cta{min-height:52px;font-size:17px;width:100%}
 .why li{border:0;padding:0;background:none;list-style:none;position:relative;padding-left:20px}.why li::before{position:absolute;left:0;font-weight:800}.why li.g::before{content:'＋';color:var(--ok)}.why li.b::before{content:'－';color:var(--red)}
+#welcome{display:flex;align-items:center;justify-content:space-between;gap:8px;border-color:var(--red);padding:8px 10px;margin:8px 8px 10px}#welcome button{flex-shrink:0}
+@media(max-width:600px){.band.top{padding-top:12px;padding-bottom:10px}.top .wrap{gap:8px}body:not(.inclaude) #sync{display:none}.seg button{min-height:34px}}
 @media(max-width:600px){.band.top h1{font-size:26px}#sub .desc{display:none}.lang{min-height:34px;padding:6px 10px}.lang.cog{right:66px;padding:6px 9px}.lang svg{width:16px;height:16px}.band.top h1,#sub{padding-right:120px}.subtabs .wrap{gap:5px;scroll-snap-type:x proximity;scrollbar-width:none;padding-inline:10px}.subtabs .wrap::-webkit-scrollbar{display:none}.subtabs .wrap.more{mask-image:linear-gradient(90deg,#000 85%,transparent)}.subtabs button{padding:6px 11px;font-size:14px;scroll-snap-align:start}}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ps{border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px}.ps.empty{border-style:dashed}
 .ps .lbl b{display:flex;align-items:center;gap:4px;font-size:14px}.hpc{display:flex;flex-wrap:wrap;gap:4px}.hpc button{padding:4px 6px;font-size:12px;border-radius:8px;min-height:30px}
@@ -993,7 +995,7 @@ function renderPlay() {
   const g3 = S.fmt === 'bo3' ? `Bo3 P${S.game + 1} · ` : '';
   $('#playStep').textContent = g3 + (P.step === 1 ? 'Paso 1 de 3 · Vista previa' : P.step === 2 ? `Paso 2 de 3 · Turno ${P.turn}` : 'Paso 3 de 3 · Resultado');
   $$('[data-pcoach]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pcoach === '1') === P.coach)));
-  if (S.opp.length < 2 || S.team.length < 4) { el.innerHTML = `<div class="empty"><p style="margin:0 0 10px">${S.team.length < 4 ? 'Primero elige tu equipo: carga uno de los equipos del meta o pega el tuyo.' : 'Añade los seis del rival: búscalos o pega su hoja.'}</p><div class="res">${S.team.length < 4 ? '<button class="pri" data-pgo="teams">Ver equipos del meta</button>' : '<button class="pri" data-pgo="opp">Añadir rival</button><button data-pgo="sheet">Pegar hoja del rival</button>'}</div></div>`; return; }
+  if (S.opp.length < 2 || S.team.length < 4) { el.innerHTML = `<div class="empty"><p style="margin:0 0 10px">${S.team.length < 4 ? 'Primero elige tu equipo: carga uno de los equipos del meta o pega el tuyo.' : 'Añade los seis del rival: búscalos o pega su hoja.'}</p><div class="res">${S.team.length < 4 ? '<button class="pri" data-pgo="teams">Ver equipos del meta</button><button data-pgo="team">Pegar mi equipo</button>' : '<button class="pri" data-pgo="opp">Añadir rival</button><button data-pgo="sheet">Pegar hoja del rival</button>'}</div></div>`; return; }
   if (P.step === 1) {
     const plan = S.res.top[S.chosen != null ? S.chosen : 0], c = S.cur;
     const why = plan.why.filter(w => w[0] === '+').slice(0, 2).concat(plan.why.filter(w => w[0] === '-').slice(0, 1));
@@ -1071,7 +1073,7 @@ function playEvent(d) {
   else if (d.pend !== undefined) P.step = 3;
   else if (d.pback !== undefined) P.step = 2;
   else if (d.pres) { S.cur.oB = Array.from(new Set(P.seen)); S.cur.oL = []; const note = $('#playNote').value; S.cur.hist = P.hist; S.cur.rp = $('#playRp') ? $('#playRp').value.trim() : ''; S.lastCoach = P.coach; S.play = null; $('#play').close(); logResult(d.pres, note); return; }
-  else if (d.pgo) { $('#play').close(); if (d.pgo === 'teams') { S.view = 'teams'; renderHeader(); renderTeams(); } else if (d.pgo === 'sheet') $('#oppPaste').click(); else { S.view = 'preview'; renderHeader(); $('#q').focus(); } return; }
+  else if (d.pgo) { $('#play').close(); if (d.pgo === 'teams') { S.view = 'teams'; renderHeader(); renderTeams(); } else if (d.pgo === 'team') $('[data-view="team"]').click(); else if (d.pgo === 'sheet') $('#oppPaste').click(); else { S.view = 'preview'; renderHeader(); $('#q').focus(); } return; }
   renderPlay(); save();
 }
 
@@ -1184,7 +1186,7 @@ function calcRun() {
     <div><b>${esc(koEs(r.ko) || 'Sin KO en 4 golpes')}</b> · ${r.min}-${r.max} PS de ${r.cur}/${r.hp}${r.ohko > 0 && r.ohko < 1 ? ` · ${Math.round(r.ohko * 16)} de 16 tiradas debilitan` : ''}</div>
     <div class="small mut">Tiradas: ${r.rolls.join(', ')}</div>
     <div class="small">Velocidad: ${esc(a)} ${spA} · ${esc(d)} ${spB} → ${spA > spB ? esc(a) + ' se mueve antes' : spA < spB ? esc(d) + ' se mueve antes' : 'empate'} (sin Viento Afín ni Espacio Raro)</div>
-    ${r.approx.length ? `<div class="small" style="color:var(--warn)">Aproximado: ${esc(r.approx.join('; '))}</div>` : ''}${S.calc.autoNote ? `<div class="small mut">${esc(S.calc.autoNote)}</div>` : ''}
+    ${[S.calc.A, S.calc.B].some(s => (s.mega && megaForItem(s.id, s.it) ? megaForItem(s.id, s.it).ab[0] : s.ab) === 'specialorder') ? '<div class="small" style="color:var(--warn)">La habilidad Special Order no entra en el cálculo: el daño real puede ser distinto.</div>' : ''}${r.approx.length ? `<div class="small" style="color:var(--warn)">Aproximado: ${esc(r.approx.join('; '))}</div>` : ''}${S.calc.autoNote ? `<div class="small mut">${esc(S.calc.autoNote)}</div>` : ''}
     <table class="st"><thead><tr><th>Sus ataques</th><th>Daño</th><th>KO</th></tr></thead><tbody>${S.calc.A.mv.filter(x => D.moves[x] && D.moves[x].c !== 'S').map(x => { const q = calcOne(x); return q.error ? '' : `<tr${x === mv ? ' style="font-weight:700"' : ''}><td><button data-pickmv="${x}" style="min-height:32px;border:0;padding:0;background:none;text-decoration:underline">${esc(mvEs(x))}</button></td><td>${fl(q.pmin)}–${fl(q.pmax)} %</td><td>${esc(koEs(q.ko) || '—')}</td></tr>`; }).join('')}</tbody></table>`;
   $$('[data-pickmv]').forEach(b => b.onclick = () => { S.calc.move = b.dataset.pickmv; S.calc.manual = true; $('#cMove').value = S.calc.move; calcRun(); });
   $('#cCopy').onclick = () => copy(`${a} ${mvEs(mv)} → ${d}: ${fl(r.pmin)}-${fl(r.pmax)} % (${r.min}-${r.max}/${r.hp}) · ${koEs(r.ko)}`);
@@ -2162,7 +2164,7 @@ function bind() {
     $('#tgo').textContent = 'Reiniciar'; PT.tm = setInterval(ptTick, 1000); };
 }
 // «There is a new version»: the installed app works offline from its cache; when sw.js on the site names another version, offer a reload
-const APP_V = 'coach-vgc-v41';
+const APP_V = 'coach-vgc-v42';
 function updWatch() {
   if (typeof window.claude !== 'undefined' || !/github\.io$|^localhost$/.test(location.hostname)) return;
   const check = async () => { if (!navigator.onLine || $('#upd')) return;
@@ -2177,15 +2179,13 @@ function updShow() {
 const newGames = () => [0,1,2].map(() => ({ brought:[], lead:[], plan:null, res:null }));
 function renderAll() { lvGuard(); if (S.view === 'stats') setTimeout(renderStats); if (S.view === 'plan') setTimeout(renderPlanSheet); renderHeader(); renderPreview(); renderTeams(); renderLog(); renderTeam(); $('#sdName').value = S.sdName || ''; if (S.view === 'calc') renderCalc(); }
 
-// first visit: three steps so someone new knows where to start (hidden once closed or once there is a game in the log)
+// first visit: one line so someone new knows where to start (only on the opponent view; hidden once closed or once there is a game in the log)
 function welcome() {
   let seen = false; try { seen = localStorage.getItem('coach-welcome') === '1'; } catch (e) {}
   if (seen || LV.on || EMBED || S.log.length) return;
-  const el = document.createElement('div'); el.className = 'wrap'; el.id = 'welcome';
-  el.innerHTML = `<div class="card" style="margin:12px clamp(10px,3vw,0px);border-color:var(--red)"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">¿Primera vez? Así se usa</h3><button id="welcomeX" aria-label="Cerrar" style="flex-shrink:0">✕</button></div>
-    <ol class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li><b>Mi equipo</b>: pega tu equipo (texto de Showdown o enlace de pokepaste).</li><li><b>Rival</b>: en la vista previa, toca los seis del rival (o prueba «Rival de ejemplo») y mira qué cuatro llevar.</li><li><b>Jugar</b> y, al acabar, <b>Repasar</b>: apunta el resultado o pega la repetición para ver tus fallos.</li></ol>
-    <p class="small mut" style="margin:8px 0 0">Elige arriba si juegas en Champions o en Showdown, y Bo1 o Bo3.</p></div>`;
-  $('main').prepend(el);
+  const el = document.createElement('div'); el.id = 'welcome'; el.className = 'card';
+  el.innerHTML = `<p class="small" style="margin:0"><b>¿Primera vez?</b> <span>Pega tu equipo en «Mi equipo», marca los seis del rival y pulsa Jugar.</span></p><button id="welcomeX" aria-label="Cerrar">✕</button>`;
+  $('#v-preview').prepend(el);
   $('#welcomeX').onclick = () => { try { localStorage.setItem('coach-welcome', '1'); } catch (e) {} el.remove(); };
 }
 (async () => {

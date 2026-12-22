@@ -1,5 +1,8 @@
 {
 "exact": {
+"Pega tu equipo en «Mi equipo», marca los seis del rival y pulsa Jugar.": "Paste your team in “My team”, pick your opponent's six and press Play.",
+"¿Primera vez?": "First time?",
+"La habilidad Special Order no entra en el cálculo: el daño real puede ser distinto.": "The Special Order ability is not part of the calculation: real damage may differ.",
 "¿Primera vez? Así se usa": "First time? Here's how it works",
 ": pega tu equipo (texto de Showdown o enlace de pokepaste).": ": paste your team (Showdown text or a pokepaste link).",
 ": en la vista previa, toca los seis del rival (o prueba «Rival de ejemplo») y mira qué cuatro llevar.": ": at team preview, tap your opponent's six (or try “Sample opponent”) and see which four to bring.",
